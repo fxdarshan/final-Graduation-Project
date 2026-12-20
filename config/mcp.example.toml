@@ -1,0 +1,56 @@
+# Copy to config/mcp.toml (git-ignored) and point it at your Google Docs and Gmail MCP servers.
+# Google sign-in lives in the MCP servers' own config. Never put credentials here.
+#
+# This example uses the Google Workspace MCP server from google-workspace-mcp/ (v2),
+# hosted on Render. One server offers both the Docs and the Gmail tools.
+
+[servers.gws]
+transport = "http"                   # "stdio" (needs command) or "http" (needs url)
+url = "https://mcp-server-groww-reviews-dashboard.onrender.com/mcp"
+# The NAME of the environment variable holding the server's MCP_AUTH_TOKEN. Put the value
+# in .env (git-ignored): PULSE_MCP_TOKEN=... It is sent as "Authorization: Bearer ...",
+# and only over https (or to localhost).
+bearer_token_env = "PULSE_MCP_TOKEN"
+# Render's free plan sleeps when idle and takes about a minute to wake up.
+timeout_seconds = 120
+
+# A local server instead (stdio, started by pulse; no token needed):
+# [servers.gws]
+# transport = "stdio"
+# command = "google-workspace-mcp/.venv/Scripts/python.exe"
+# args = ["google-workspace-mcp/server.py"]
+
+# Map our operations to the real tool names your servers expose.
+# Check them with the server's tool list: `pulse publish` fails fast if one is missing.
+# Send-type tools (any name containing "send") are rejected: the pipeline only drafts.
+#
+# Optional per tool:
+#   args   = { <server argument> = "<placeholder or literal>" }
+#            placeholders: $title $markdown $html $text $doc_id $doc_url $to $folder_id
+#            ($folder_id is left out when [publish] drive_folder_id isn't set)
+#   result = { doc_id = "<dotted path>", doc_url = "...", draft_id = "..." }
+#            where to find ids in the tool's JSON reply; by default common names are tried
+#            (documentId, document_id, id, url, draftId, draft_id, ...).
+# Defaults when args is omitted:
+#   docs.create        { title = "$title", content = "$markdown", folder_id = "$folder_id" }
+#   docs.update        { document_id = "$doc_id", content = "$markdown" }
+#   docs.search        { query = "$title" }
+#   gmail.create_draft { to = "$to", subject = "$title", body = "$text", html_body = "$html" }
+
+[tools."docs.create"]
+server = "gws"
+tool = "create_google_doc"
+
+[tools."docs.update"]
+server = "gws"
+tool = "replace_google_doc_content"
+
+# Finds an existing doc by exact title before creating one (no duplicate after a lost reply).
+[tools."docs.search"]
+server = "gws"
+tool = "find_google_docs"
+args = { title = "$title" }
+
+[tools."gmail.create_draft"]
+server = "gws"
+tool = "create_gmail_draft"

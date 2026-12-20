@@ -16,6 +16,9 @@ data/imports/
 *.jsonl
 !samples/*.csv
 !evals/datasets/*.jsonl
+# Invented reviews carried over with the Pulse tests; each file says SYNTHETIC on line 1.
+!tests/ported/pulse/fixtures/play_reviews_synthetic.csv
+!tests/ported/pulse/eval/classify_labeled.csv
 
 # Tools
 .venv/
