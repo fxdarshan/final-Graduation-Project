@@ -1,0 +1,27 @@
+# graft's local graph cache — regenerable, not committed (run `graft build`).
+/graft/
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Databases, runtime data and real review exports. Only samples/ may hold a CSV.
+*.db
+*.db-*
+*.sqlite3*
+data/local/
+data/imports/
+*.csv
+*.jsonl
+!samples/*.csv
+!evals/datasets/*.jsonl
+
+# Tools
+.venv/
+.cache/
+.claude/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/

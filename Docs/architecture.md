@@ -6,7 +6,7 @@ Version 1.1 · 20 Dec 2026 · Implements [Problem-statement.md](Problem-statemen
 
 *Version 1.1 closes the 28 gaps listed in section 20 of [edge-case.md](edge-case.md). Each change is marked with its gap number.*
 
-**Status: design. No application code exists yet.** Modules marked *port* come from [BoloSIP](https://github.com/fxdarshan/02-BoloSIP) or [Groww Review Pulse](https://github.com/fxdarshan/03-Groww-Reviews-Dashboard). Modules marked *new* have to be written. Figures marked *estimate* have not been measured.
+**Status: design. Phase 0 has started: only a health page and the trials exist.** Modules marked *port* come from [BoloSIP](https://github.com/fxdarshan/02-BoloSIP) or [Groww Review Pulse](https://github.com/fxdarshan/03-Groww-Reviews-Dashboard). Modules marked *new* have to be written. Figures marked *estimate* have not been measured.
 
 ## Contents
 
@@ -1108,11 +1108,12 @@ Limits, thresholds and `first_week` live in `config/settings.toml`, in git. Secr
 
 | Resource | Figure | Basis |
 |---|---|---|
-| Memory | About 0.8 to 1 GB | *Estimate.* BoloSIP measured 680 MB with embeddings, and this adds more |
+| Memory | 948 MB today, so **plan for 1.5 GB** | 948 MB measured on 20 Dec 2026 with the model and an almost empty app. The 1.5 GB is an *estimate* for the finished system |
+| Memory with the compressed model | 333 MB, for the model alone | Measured. BoloSIP's research scored it 81% on user wording, against 93% for the full model, so it is only a fallback |
 | Search | About 30 ms a question | Measured in BoloSIP |
 | Weekly tokens | About 25,000 to 45,000 | *Estimate.* Measured parts: about 100 per review, and 7,500 to 23,000 to write the note |
 | Tokens per reply | About 320, or 0 for a canonical answer | Measured in BoloSIP, for one rewording |
-| Hosting | About $8 to $10 a month | *Estimate.* BoloSIP's plan put it at about $8 |
+| Hosting | About $11 to $18 a month | *Estimate.* BoloSIP's plan put 680 MB at about $8. This scales it to between 948 MB and 1.5 GB. Check against the current price before choosing |
 
 BoloSIP was deployed on Railway's **Trial** plan. Its own deployment plan said that plan's 1 GB was too tight and recommended **Hobby**. The trial ending is a likely cause of the current outage, though this is not confirmed.
 
@@ -1155,11 +1156,25 @@ The design works with the default for all eight questions. This is what would mo
 
 ## 26. To verify before building on it
 
-Assumptions that have not been tested. Each needs a short trial early, in this order.
+Each assumption needs a short trial before anything is built on it.
+
+### 26.1 Results so far (20 Dec 2026)
+
+| # | Result | Evidence |
+|---|---|---|
+| V1 | **Partly tested.** The container runs, keeps its data over a restart and does not run as root. It uses **948 MB** with only the model loaded, so 1 GB is not enough. Railway itself is not tested | Container check on GitHub, limited to 1 GB |
+| V2 | **Passed on GitHub, not yet on the host.** One page of 20 reviews was read | `trials.yml` |
+| V3 | **Passed.** All 5 Groww pages were read, each with its figures beside their labels | `trials.yml` |
+| V4 | **Passed.** One approved line was added in a single call to a new test Doc, and Darshan confirmed it appears exactly once | Tool result `appended`, 48 characters, and a check by eye |
+| V5 | Planned for phase 2 | |
+| V6 | **Not allowed today.** The repository setting for Actions to create pull requests is off, so the fallback (an issue) applies until it is changed | Repository settings |
+| V7 | Not tested. The trial route is ready and needs the host | |
+
+### 26.2 The assumptions
 
 | # | Assumption | If it is wrong |
 |---|---|---|
-| V1 | Railway can host this again, with at least 1 GB of memory | Choose another host with a persistent disk |
+| V1 | Railway can host this again, with about 1.5 GB of memory | Choose another host with a persistent disk |
 | V2 | The Play Store reader works from the host's network | Use the CSV route, uploaded weekly |
 | V3 | Groww's pricing and help pages can be read from GitHub Actions. The scheme pages can | Run the source check from the host or the PC |
 | V4 | The MCP server's Google sign-in still works for append. Only create, replace and draft have been used by Pulse | Sign in again on Render |
