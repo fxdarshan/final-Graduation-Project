@@ -2,7 +2,9 @@
 
 > **Facts-only. No investment advice. Nothing is written or sent without a human approving that specific action.**
 
-Version 1.0 · 20 Dec 2026 · Implements [Problem-statement.md](Problem-statement.md) v1.0 · Requirement ids such as `WL-3` and `AG-4` are defined there.
+Version 1.1 · 20 Dec 2026 · Implements [Problem-statement.md](Problem-statement.md) v1.0 · Requirement ids such as `WL-3` and `AG-4` are defined there.
+
+*Version 1.1 closes the 28 gaps listed in section 20 of [edge-case.md](edge-case.md). Each change is marked with its gap number.*
 
 **Status: design. No application code exists yet.** Modules marked *port* come from [BoloSIP](https://github.com/fxdarshan/02-BoloSIP) or [Groww Review Pulse](https://github.com/fxdarshan/03-Groww-Reviews-Dashboard). Modules marked *new* have to be written. Figures marked *estimate* have not been measured.
 
@@ -150,7 +152,8 @@ final-Graduation-Project/
 │   ├── settings.toml           limits, weeks, thresholds
 │   ├── themes.yaml             the 5 approved themes
 │   ├── question_keys.yaml      question keys, example wordings, owning team
-│   ├── explainers.yaml         explainer topics and the facts each one uses
+│   ├── explainers.yaml         explainer topics, their facts, and the keys the short answer covers
+│   ├── other_providers.yaml    other brokers and fund houses, which are never answered for
 │   └── mcp.toml                tool mapping (no secrets)
 ├── data/
 │   ├── corpus.json             generated: all facts, committed
@@ -220,7 +223,7 @@ erDiagram
 
 | Table | Key columns |
 |---|---|
-| `reviews` | `review_key` (salted hash), `rating`, `text` (redacted), `review_date`, `app_version`, `language`, `was_redacted` |
+| `reviews` | `review_key` (salted hash), `match_key` (date, rating and redacted text), `route` (`play`, `csv`, `pulse_export`), `rating`, `text` (redacted), `review_date`, `app_version`, `language`, `was_redacted` |
 | `themes`, `assignments` | Theme per review, with the taxonomy version, model and prompt version |
 | `review_fee_tags` *(new)* | `review_key`, `fee_topic`, `is_confusion`, `method` |
 
@@ -228,34 +231,37 @@ erDiagram
 
 | Table | Key columns |
 |---|---|
-| `runs` | `run_id`, `iso_week`, `window_from`, `window_to`, `stage`, `status`, `manifest` (counts, tokens, versions) |
+| `runs` | `run_id`, `iso_week`, `mode` (`dry_run` or `live`), `window_from`, `window_to`, `stage`, `status`, `attempts`, `next_attempt_at`, `manifest` (counts, tokens, versions) |
 | `pulses` | `pulse_id`, `iso_week`, `version`, `body`, `word_count`, `status` |
 | `evidence` | `owner_type`, `owner_id`, `section`, `ref_type` (`review`, `question`, `fact`), `ref_id`. **One row for every supporting id**, so a theme of 37 reviews has 37 rows |
 | `explainers` | `explainer_id`, `version`, `topic`, `title`, `bullets`, `short_answer`, `status` |
 | `explainer_facts` | `bullet_no`, `fact_id`, `fact_hash`, `source_url` |
-| `explainer_keys` | `question_key` answered by this explainer |
+| `explainer_keys` | `question_key` answered by this explainer's **short answer**. Not every fee in its bullets (GAP-01) |
 
 **Response loop**
 
 | Table | Key columns |
 |---|---|
-| `questions` | `question_id`, `text` (redacted), `pii_kinds`, `question_key`, `key_method`, `received_at`, `iso_week`, `status`, `outcome`, `origin` (`sample`, `form`, `csv`) |
+| `questions` | `question_id`, `text` (redacted), `pii_kinds`, `question_key`, `key_method`, `key_is_strong`, `received_at`, `iso_week`, `status`, `attempts`, `outcome`, `urgent_reason`, `origin` (`sample`, `form`, `csv`), `submission_id` (**unique**), `follow_up_to` |
+| `imports` | `file_hash` (**unique**), `kind`, `imported_at`, row counts. Stops the same file being loaded twice (GAP-09) |
 | `agent_runs` | `question_id`, `attempt`, `agent`, `started_at`, `ended_at`, `status`, `result` (ids and scores), `error_kind` |
 | `drafts` | `draft_id`, `question_id`, `status`, `current_version` |
-| `draft_versions` | `version`, `text`, `fact_id`, `source_url`, `last_checked`, `origin` (`fact`, `canonical`, `human`), `explainer_ref`, `flags`. **Rows are added, never updated** |
+| `draft_versions` | `version`, `text`, `fact_id`, `fact_hash`, `source_url`, `last_checked`, `origin` (`fact`, `canonical`, `human`), `explainer_ref`, `flags`. **Rows are added, never updated**, except by an erasure (section 6.4) |
 | `routing_notes` | `question_id`, `team`, `reason`, `theme_id`, `asked_this_week`, `flags` |
 
 **Gate and housekeeping**
 
 | Table | Key columns |
 |---|---|
-| `actions` | `action_id`, `type`, `subject_id`, `subject_version`, `destination_key`, `payload`, `payload_hash`, `status` |
+| `actions` | `action_id`, `type`, `subject_id`, `subject_version`, `mode`, `destination_key`, `payload`, `payload_hash`, `status` |
+| `action_facts` | `action_id`, `fact_id`, `fact_hash`. Every fact the payload relies on (GAP-06) |
 | `approvals` | `action_id` (unique), `decision`, `payload_hash`, `approver`, `decided_at` |
 | `executions` | `action_id` (**unique**), `state`, `started_at`, `finished_at`, `result_code`, `external_ref` |
-| `token_ledger` | `day`, `loop`, `stage`, `tokens` |
+| `token_ledger` | `day`, `loop`, `stage`, `tokens`, `state` (`reserved` or `used`) |
+| `erasures` | `subject_type`, `subject_id`, `kind`, `approver`, `erased_at`. Never the erased text |
 | `sessions`, `meta` | Hashed session tokens; salt fingerprint; schema version |
 
-The unique `action_id` in `executions` is what makes "one approval, one action, once" a database fact instead of a promise (AG-4).
+The unique `action_id` in `executions` is what makes "one approval, one action, once" a database fact instead of a promise (AG-4). A second rule allows only **one pending action** per type and subject, so two versions never wait together (GAP-21).
 
 ### 6.2 What is never stored
 
@@ -279,6 +285,8 @@ stateDiagram-v2
         pending_review --> pending_review: edit adds a version
         pending_review --> ready: approved
         pending_review --> rejected: rejected
+        pending_review --> received: source changed
+        failed --> received: approver retries
     }
 ```
 
@@ -288,9 +296,10 @@ stateDiagram-v2
     state "Action" as AC {
         [*] --> pending
         pending --> rejected: human rejects
-        pending --> void: content changed
+        pending --> void: content, facts or mode changed
         pending --> approved: human approves
         approved --> calling: claimed once
+        approved --> void: not started within 1 hour
         calling --> done: confirmed
         calling --> failed: confirmed, nothing changed
         calling --> unknown: no clear answer
@@ -300,6 +309,20 @@ stateDiagram-v2
 ```
 
 A `failed` action is never re-run. "Try again" creates a new action that needs its own approval.
+
+### 6.4 Erasing personal data that slipped through (GAP-18)
+
+No filter is perfect, so there is a way back. An approver can erase the text of a question, a review or a draft.
+
+1. The text is replaced with `[erased]` in **every** table that holds a copy: questions, reviews, draft versions, pulses and action payloads.
+2. Any pending action that contained it becomes `void`. A pulse that quoted an erased review has to be generated again.
+3. An `erasures` row records the id and the kind of data, never the content. Ids and counts stay, so past totals still add up.
+4. An erased review is not brought back by a later import, because its id is checked first.
+5. SQLite's `secure_delete` setting is on and the write-ahead log is cleared, so the old text does not stay in the file.
+
+Backups are kept for **7 days**. A restore also brings back text that was erased after that backup was taken. The app log, which is kept by the host and not in the database, records the id of every erasure, so the restore steps include repeating those before the app is opened to visitors.
+
+The app cannot change Google. If the text had already been written to the Doc, the screen says so, and a person removes it there.
 
 ## 7. The guard
 
@@ -323,15 +346,26 @@ def redact(raw: str) -> SafeText: ...
 
 ### 7.2 Personal data patterns
 
+**Clean first, then check (GAP-16).** An invisible character inside a phone number defeats both of today's filters. Before any pattern runs, the guard makes a cleaned copy:
+
+1. HTML codes are decoded and Unicode forms are unified (NFKC), so full-width digits become ordinary ones.
+2. Invisible characters are removed.
+3. Digits in any script become 0 to 9.
+4. Letters that only look Latin, such as a Cyrillic "А", are mapped to the Latin letter.
+
+Patterns run on the cleaned copy. Each match is mapped back to its position in the original, and **the original is redacted there**. The cleaned copy is then dropped, so a quote still shows exactly what the reviewer wrote.
+
 | Kind | Source |
 |---|---|
 | PAN in any case, spaced or dashed; OTP; IFSC; "name (at) site (dot) com" | BoloSIP |
 | UPI id, @handle, demat id, masked numbers, order, ticket and client ids, URLs | Pulse |
 | Aadhaar, phone, email, account or folio numbers, long digit runs | Both, merged |
-| "acc 12345678"; digits written as words, in English and Hinglish | **New.** Both miss these today |
-| Personal names | Pulse's check. A clear cue ("my name is…", "Mr …", a sign-off) is redacted. A pair of capitalised words is only flagged, because it is often wrong |
+| "acc 12345678"; digits written as words, in English and Hinglish; dots or slashes between phone digits; spaced-out emails; date of birth after "DOB" or "born on" | **New.** Both miss these today |
+| Personal names | Pulse's check. A clear cue ("my name is…", "Mr …", a sign-off) is redacted, in capitals or not. A pair of capitalised words is only flagged, because it is often wrong |
 
-**Not personal data:** rupee amounts, scheme ISINs, toll-free 1800 numbers.
+**Not personal data:** rupee amounts, scheme ISINs, toll-free 1800 numbers, and groups of plausible years such as "2025 2026 2027".
+
+**Allowed in our own output only (GAP-15):** text that comes word for word from an approved fact, links on the allow-list, the running Doc's own link, and the exact reference format `Ref: SD-` plus six characters. Without this, the final scan would report every citation as personal data and nothing could be approved.
 
 ### 7.3 Advice and returns
 
@@ -347,6 +381,10 @@ The current guard blocks real fee questions (finding F4), because "sell" alone c
 
 Steps 1 and 2 are checked first, so "Why are charges high, and should I sell?" is refused.
 
+**Hindi script and misspellings (GAP-17).** Step 1 also covers common Hindi wordings ("खरीदना चाहिए", "कौन सा शेयर") and common misspellings ("shud i byu"). Any other question mainly in Hindi script ends as `needs_clarification` with the reason `language`, because every source is in English. Unusual misspellings can still pass, but the worst result is a stored fact or `not_covered`, never advice.
+
+**Urgent messages (GAP-24).** The same module looks for an account that was taken over, a shared OTP or password, and any sign that the person may harm themselves. It sets `urgent_reason`. See section 10.5.
+
 **Two strictness levels.** The *input* check above is tolerant of context. The *output* check, used on drafts, pulses, explainers and quotes, has no exceptions: any advice wording or return figure blocks the text (SC-2, SC-3).
 
 ### 7.4 Where it runs
@@ -357,14 +395,15 @@ Steps 1 and 2 are checked first, so "Why are charges high, and should I sell?" i
 | Human saves an edit | Redact + output check | Show the problem and do not save personal data |
 | Before any LLM call | Scan again | Block the call |
 | LLM reply | Output check | Discard it and use the source text |
-| Action is created | Full scan of the payload | No action is created |
+| Action is created | Full scan of the payload, with the output allowances in section 7.2 | No action is created |
+| App starts with a newer pattern set | Scan all stored text again | Redact it and record the count |
 | Log line is written | Scan | Replace with `[redacted]` |
 
 ## 8. Corpus and retrieval
 
 ### 8.1 One fact, one record
 
-BoloSIP's chunk format, with five new fields:
+BoloSIP's chunk format, with six new fields:
 
 ```json
 {
@@ -378,6 +417,7 @@ BoloSIP's chunk format, with five new fields:
   "authority": 1,
   "source_url": "https://groww.in/pricing",
   "source_name": "Groww pricing",
+  "valid_from": null,
   "as_of": "20 Dec 2026"
 }
 ```
@@ -388,18 +428,21 @@ BoloSIP's chunk format, with five new fields:
 | `product` | Separates delivery, intraday, F&O, MTF and mutual funds. Their fees differ |
 | `fact_key`, `fact_value` | Finds two pages stating the same fact differently |
 | `authority` | Order of trust. 1 is highest |
+| `valid_from` | The start date of an announced fee. Until then, the current fact is used |
 
-A `fact_hash` is calculated from the text with dates removed, so a new "last checked" date does not look like a changed fact.
+A `fact_hash` is calculated from every field **except `as_of`**, so a new "last checked" date does not look like a changed fact. Dates inside the fact, such as the day a fee starts, do count (GAP-14).
 
 ### 8.2 How each set is maintained
 
 | Set | Method |
 |---|---|
 | **A. HDFC schemes** | BoloSIP's parser reads the 27 scheme pages |
-| **B. Groww charges** | **Curated facts with a live check.** A person writes each fact once and lists the exact phrases the page must contain, such as `₹16.5`. The daily job confirms those phrases are still there |
+| **B. Groww charges** | **Curated facts with a live check.** A person writes each fact once and lists the figures the page must show, **each with its label**, such as `DP charges` with `₹16.5`. The daily job confirms each pair is still there |
 | **C. Regulators** | As set B |
 
 Set B is curated because pricing pages are laid out for people and change shape. A parser that misreads a table produces a confident wrong fee. A missing phrase simply raises a flag.
+
+**A figure alone proves nothing (GAP-13).** "₹20" appears four times on Groww's pricing page, for different charges. A check passes only if the figure is in the same table row or sentence as its label. Amounts are first put into one format, so `₹16.50` equals `Rs 16.5`.
 
 ### 8.3 Daily source check
 
@@ -424,9 +467,13 @@ Pages we do not cite can be listed as **watch only**. Groww's brokerage calculat
 
 ### 8.5 Retrieval
 
-1. Resolve the scheme and product by name, using BoloSIP's alias method.
-2. Search only the relevant set, filtered by product or scheme.
-3. Accept the best match only above that set's threshold. Otherwise it is a miss.
+1. **Check for another provider (GAP-05).** If the question names a broker or fund house from `other_providers.yaml` and does not ask about Groww or HDFC Mutual Fund, every answering agent returns a miss with the reason `other_provider`. This runs before a question key is chosen, so it also stops a canonical answer.
+2. Resolve the scheme and product by name, using BoloSIP's alias method.
+3. **Check the product (GAP-03).** If the fee differs by product and none is named, ask which one. If a product is named that the fact does not cover, it is a miss. No question is asked when the fee is the same for all products or exists for only one.
+4. Search only the relevant set, filtered by product or scheme.
+5. Accept the best match only above that set's threshold. Otherwise it is a miss.
+
+"I moved from Zerodha. What is Groww's DP charge?" names both, but asks about Groww, so it is answered.
 
 **Thresholds must be measured again**, per set. BoloSIP's values (0.70 without a scheme, 0.62 with one) were tuned on fund questions with a thin margin, and adding fee facts changes what sits nearby. A held-out set is kept aside and run once.
 
@@ -445,7 +492,7 @@ It returns `None` on any problem, and **every caller has a plan for `None`**.
 | Assign reviews to themes, with fee fields | Weekly | The run pauses and resumes later |
 | Write theme summaries and action ideas | Weekly | The run pauses and resumes later |
 | Reword a fact to fit the question | Response | The stored fact text is used |
-| Second opinion on advice | Response | Rules decide alone |
+| Second opinion on advice, 4 seconds at most | Response | Rules decide alone |
 
 The second opinion can only make a result **stricter**. It can never clear something the rules refused.
 
@@ -458,7 +505,7 @@ Groq's free plan allows 200,000 tokens a day and 8,000 a minute. The two project
 | Our own daily cap, both loops together | 180,000 tokens |
 | Held for the weekly loop until its run finishes | 60,000 on Mondays |
 | Per-minute pacing | Weekly calls wait. Response calls do not wait and use the source text instead |
-| Where it is counted | `token_ledger`, so a restart does not reset it |
+| Where it is counted | `token_ledger`, so a restart does not reset it. Tokens are reserved before a call and corrected after it |
 | If the count cannot be read | No calls that day |
 
 ### 9.2 Prompt safety
@@ -514,7 +561,8 @@ sequenceDiagram
 @dataclass(frozen=True)
 class AgentInput:
     question: SafeText
-    question_key: str
+    question_key: str | None
+    key_is_strong: bool              # may a canonical answer be used?
     iso_week: str
 
 @dataclass(frozen=True)
@@ -533,13 +581,13 @@ Agents read and return. They do not see each other's results, write to the datab
 
 | Agent | Method | LLM | Can it set the answer? |
 |---|---|---|---|
-| **Canonical answer** | Looks up an active explainer by question key | No | Yes |
-| **Platform charges** | Searches sets B and C | No | Yes |
+| **Canonical answer** | Looks up an active explainer by question key, only if the key is strong (section 12.1) | No | Yes |
+| **Platform charges** | Searches sets B and C | No | Yes, or asks which product |
 | **Scheme facts** | BoloSIP's pipeline over set A | No | Yes, or asks which scheme |
 | **Voice of customer** | Counts this week's matching questions and finds the related theme and reviews | No | No. Routing note only |
 | **Compliance** | Guard rules, then an optional second opinion | Optional | Can only block |
 
-Each agent has 10 seconds. Start and end times are stored, so running in parallel can be shown and not just claimed.
+Each agent has 10 seconds. Inside Compliance, the optional LLM opinion has its own limit of **4 seconds**. If it is slow or fails, the rules decide alone, so a slow LLM can never fail a question (GAP-20). Start and end times are stored, so running in parallel can be shown and not just claimed.
 
 ### 10.3 Orchestrator
 
@@ -550,12 +598,14 @@ The first rule that matches decides:
 | 1 | Compliance returned an error or timed out | Retry. After 3 attempts the question is `failed` and shown to a human |
 | 2 | Compliance blocked it | `refused`, using a fixed reply with an official education link |
 | 3 | An active canonical answer exists | `draft`, word for word (CN-5) |
-| 4 | A scheme is named and Scheme facts has a hit | `draft` from that fact |
-| 5 | Platform or Scheme facts has a hit | `draft` from the one with the larger margin. If equal, Platform |
-| 6 | Scheme facts needs to know which scheme | `needs_clarification` |
+| 4 | A scheme is named, the topic is a **scheme topic** such as exit load, and Scheme facts has a hit | `draft` from that fact |
+| 5 | Scheme facts needs the scheme, or Platform charges needs the product | `needs_clarification`, naming the choices |
+| 6 | Platform or Scheme facts has a hit | `draft` from the one with the larger margin. If equal, Platform |
 | 7 | Nothing matched | `not_covered`, listing every set searched |
 
-An error in any agent other than Compliance counts as a miss and adds a flag. A draft uses **one** fact. If a question asks two things, the reply answers the first and says the other can be asked separately.
+Rule 4 checks the topic because "Does Groww charge brokerage on HDFC Mid Cap?" names a scheme but asks about a platform fee (GAP-04). If **every** answering agent failed, rule 7 does not apply: nothing was searched, so the question is tried again as in rule 1.
+
+Otherwise, an error in any agent except Compliance counts as a miss and adds a flag. A draft uses **one** fact. If a question asks two things, the reply answers the first and says the other can be asked separately.
 
 ### 10.4 Reviewer
 
@@ -573,10 +623,13 @@ It receives the draft and the cited fact, and does not know which agent chose it
 | R8 | The fact was checked in the last 30 days | Flag |
 | R9 | The match was only just above the threshold | Flag |
 | R10 | Personal data was removed from the question | Flag |
+| R11 | LLM wording keeps every protected word in the fact: "not", "no", "up to", "minimum", "maximum", "whichever", "per", "only", "except" | Block |
+| R12 | The text was edited by a person | Flag, and show the difference beside the source |
 
 - A blocked **LLM** wording is replaced by the stored fact text and checked again.
 - A blocked **human** edit is returned with the reason, and the previous version stays.
 - Flags do not stop approval. They appear beside the draft.
+- **Code cannot judge meaning (GAP-23).** Changing "a charge applies" to "no charge applies" alters no number. R11 stops the LLM doing this. For a person's edit, R12 makes the change impossible to overlook, and the approver decides.
 
 ### 10.5 Routing note
 
@@ -589,6 +642,8 @@ It receives the draft and the cited fact, and does not know which agent chose it
 | Flags | Source conflict; personal data removed |
 
 The team comes from `question_keys.yaml`. The note is a separate table and a separate API field, so it cannot end up in a reply by accident.
+
+**Urgent items (GAP-24)** go to the top of the queue with their reason: `account_security`, `shared_secret` or `distress`. For `account_security` and `distress` the outcome is `not_covered`, no standard reply text is offered, and a person handles it. A `distress` question gets the key `sensitive.distress`, which is never counted in a pulse. Reviews of this kind are never quoted.
 
 ## 11. The weekly loop
 
@@ -609,6 +664,8 @@ flowchart LR
 ```
 
 Each stage saves its result before the next begins. A restart or a spent token budget resumes from the last finished stage. The run is **complete at stage 9** (WL-8).
+
+**The pulse and the explainer succeed or fail separately (GAP-22).** If the explainer fails its checks, the pulse still goes to approval and the run shows the explainer's error. If the pulse fails, the run fails.
 
 ### 11.1 Fee confusion (WL-3)
 
@@ -633,15 +690,17 @@ Code writes every heading, count, rating, window and quote. The LLM writes only 
 | 3 verbatim quotes | 65 | 3 review ids |
 | 3 action ideas | 45 | Theme ids |
 | Fee confusion | 25 | Review ids |
-| Repeated questions, up to 2 | 30 | Question ids |
+| Repeated questions, up to 2, marked if they are samples | 30 | Question ids |
 | **Total** | **250 maximum** | |
 
 If it is over 250 words, summaries are shortened first, then the second repeated question becomes "1 more in the app". Quotes are never cut to fit. Each quote must also pass the returns check, which Pulse does not do today (SC-3).
 
 ### 11.3 The explainer (WL-5, WL-6)
 
-- `explainers.yaml` lists which facts a topic uses, in order. **Each bullet is built from one fact.** The LLM is not needed.
-- Checks: 6 bullets or fewer, each bullet linked to a fact, exactly two source pages, and the short answer passes the reviewer (R1 to R6).
+- `explainers.yaml` lists which facts a topic uses, in order, which one fact the short answer comes from, and the question keys that fact answers. A key for another fee, such as STT, is rejected when the file is loaded (GAP-01).
+- **Each bullet is built from one fact.** The LLM is not needed.
+- Checks: 6 bullets or fewer, each bullet linked to a fact, exactly two source pages, no fact older than 30 days, and the short answer passes the reviewer (R1 to R6).
+- With facts from three pages, facts are dropped from the end of the list until two pages remain. With only one page, no explainer is created and the reason is shown.
 - **Last checked** is the oldest date among the facts used, so it is never more optimistic than the evidence.
 - If the content matches the active version, no new version is created and no approval is requested.
 
@@ -653,6 +712,12 @@ If it is over 250 words, summaries are shortened first, then the second repeated
 | Public Play Store reader | The weekly default, from Pulse |
 
 Both use the same redaction and the **same salt** as Pulse, so review ids stay stable. A changed salt stops the import.
+
+**One review, one row (GAP-12).** The two routes create different ids for the same review, so ids alone are not enough:
+
+- **The export from Pulse keeps its existing ids.** Loading it without them would merge 3,619 of the 12,414 reviews, because many short reviews share a date, rating and text.
+- **Across routes**, rows are paired one to one by `match_key`. If the Play Store gave 3 identical reviews and the CSV has 4, one is added, not four.
+- **A CSV with no id column** is accepted, with a warning that gives the number of identical rows merged.
 
 ## 12. The connection
 
@@ -668,13 +733,26 @@ A key looks like `fee.dp_charge.equity_delivery` or `scheme.exit_load.hdfc-mid-c
 
 Step 3 matters: a question nobody planned for is exactly what Product needs to hear about (CN-3). `key_method` records which step matched, and an approver can correct a key.
 
+**Strong and weak keys (GAP-02).** A wrong key would send a wrong canonical answer, word for word, so not every match is trusted equally:
+
+| Match | Strength | Canonical answer allowed? |
+|---|---|---|
+| Phrase, or corrected by an approver | Strong | Yes |
+| Similarity above the strict limit | Strong | Yes |
+| Similarity above the normal limit only | Weak | No. Drafted from the current fact and flagged |
+
+Both limits are measured on labelled wordings in phase 3. Weak keys still count towards repeated questions. A message with no topic, such as a greeting, has no key and is not counted.
+
 ### 12.2 Questions to pulse (CN-1)
 
 ```sql
-SELECT question_key, COUNT(*) AS asked
+SELECT question_key,
+       COUNT(*) AS asked,
+       SUM(origin = 'sample') AS samples
 FROM questions
 WHERE iso_week = :week
-  AND outcome <> 'refused'
+  AND outcome IS NOT 'refused'
+  AND question_key NOT LIKE 'sensitive.%'
 GROUP BY question_key
 HAVING COUNT(*) >= 5;
 ```
@@ -682,6 +760,10 @@ HAVING COUNT(*) >= 5;
 - Weeks run Monday to Sunday in IST, by the time a question was received.
 - Questions refused as advice are not counted. Those not covered are.
 - No identity is stored, so five questions from one person count as five. The pulse says "asked 5 times", never "5 users".
+- A question that has no outcome yet still counts. `IS NOT` is used because `<>` would silently skip it (GAP-10).
+- **Sample questions are labelled (GAP-08).** If any of the count are samples, the pulse, the app and the Doc entry say so: "asked 5 times (5 sample questions)". Invented demand is never shown as real.
+- **Wording shown (GAP-27).** The standard wording for the key, from `question_keys.yaml`. For an unmapped question, the shortest redacted customer wording that passes the output check. If none passes, only the count is shown.
+- An answer to a clarification is linked by `follow_up_to` and is not counted again.
 - A **live preview** of the current week uses the same query, with no LLM. The demonstration relies on it.
 
 ### 12.3 Explainer to replies (CN-4 to CN-6)
@@ -700,6 +782,8 @@ stateDiagram-v2
 - Only one version of a topic can be `active`. A database rule enforces it.
 - **Pausing is automatic.** On every start and corpus reload, each active explainer's stored `fact_hash` values are compared with the current corpus. Any difference pauses it.
 - While paused, the Canonical agent returns a miss. Questions are drafted from the current fact and flagged.
+- **When an explainer is paused, its waiting drafts go back to be drafted again.** They can no longer be approved as they are (GAP-06).
+- An explainer answers only the keys of its short answer (section 11.3), and only for strong keys (section 12.1).
 - Each reuse stores `explainer_ref`, which gives the "reused N times" count.
 
 ## 13. The approval gate
@@ -734,10 +818,10 @@ sequenceDiagram
 
     H->>G: Approve action, with the hash shown on screen
     G->>DB: Begin transaction
-    G->>DB: Still pending? Hash matches the current content and destination?
+    G->>DB: Still pending? Hash matches? Facts and mode unchanged?
     alt anything changed
         G->>DB: Mark void
-        G-->>H: Content changed. Please review again
+            G-->>H: Something changed. Please review again
     else unchanged
         G->>DB: Save approval and one execution row
         G->>DB: Commit
@@ -751,7 +835,10 @@ sequenceDiagram
     end
 ```
 
-- **The hash** covers action type, content, destination and subject version. Editing the content or changing the Doc makes the approval invalid (AG-3).
+- **The hash** covers action type, content, destination, subject version and publishing mode. Editing the content or changing the Doc makes the approval invalid (AG-3).
+- **Facts are checked again at this moment (GAP-06).** Every row in `action_facts` is compared with the current corpus. If a fee changed while the item was waiting, the item is void, even though its text did not change.
+- **The mode must match (GAP-07).** An item created in `dry_run` can never be approved in `live`.
+- **A newer version replaces an older one (GAP-21).** When a run is repeated, the older version's pending items become void. If that week is already in the Doc, the new entry is titled "Revised" and the approver is told.
 - **Double clicks** and two open tabs are harmless: the second request finds the action no longer pending.
 - Internal actions are completed inside the same transaction and never call MCP.
 
@@ -772,7 +859,7 @@ Pulse's MCP client retries up to three times on errors that include **timeouts**
 
 Every appended entry ends with a reference such as `Ref: SD-7F3A21`. For an `unknown` result, the approver looks for that reference in the Doc and chooses "It is there" or "It is not there".
 
-If the app stops mid-action, recovery depends on the saved state. `approved` but not `calling` means nothing was sent, so it continues. `calling` becomes `unknown`.
+If the app stops mid-action, recovery depends on the saved state. `approved` but not `calling` means nothing was sent, so it continues, **but only within 1 hour of the approval** and after the checks in section 13.3 pass again. Later than that, it is void and needs a new approval (GAP-25). `calling` becomes `unknown`.
 
 ### 13.5 Content formats
 
@@ -790,8 +877,11 @@ JSON throughout. Errors are `{"error": "<message>", "code": "<code>"}`.
 | `POST /api/session`, `DELETE /api/session` | Anyone | Sign in, sign out |
 | `GET /api/questions` | Anyone | The queue, with filters for status, outcome and key |
 | `GET /api/questions/{id}` | Anyone | Draft, versions, citation, flags, agent results |
-| `POST /api/questions` | Approver | Add one question |
-| `POST /api/questions/import` | Approver | Add questions from a CSV |
+| `POST /api/questions` | Approver | Add one question. Needs a `submission_id`, created once per form, so a double click adds nothing |
+| `POST /api/questions/import` | Approver | Add questions from a CSV. The same file is refused a second time |
+| `POST /api/questions/{id}/retry` | Approver | Send a failed question through again (GAP-19) |
+| `POST /api/questions/{id}/key` | Approver | Correct the question key, scheme or product. If no reply is approved yet, it is drafted again (GAP-19) |
+| `POST /api/erasures` | Approver | Erase the text of a question, review or draft (section 6.4) |
 | `POST /api/drafts/{id}/versions` | Approver | Save an edit as a new version |
 | `POST /api/drafts/{id}/approve` | Approver | Body: `{payload_hash}`. Marks that version ready |
 | `POST /api/drafts/{id}/reject` | Approver | Reject a draft |
@@ -829,7 +919,7 @@ There is no endpoint that approves several actions at once, and no endpoint that
 | Threat | Protection |
 |---|---|
 | A visitor writes to the owner's Google account | Every changing request needs a session. The public can only read |
-| Passcode guessing | Stored as a scrypt hash in a hosting secret. 5 wrong tries lock that address for 15 minutes |
+| Passcode guessing | Stored as a scrypt hash in a hosting secret. 5 wrong tries lock that address for 15 minutes. The address comes only from the header set by the host's own proxy. If that is missing, tries are slowed down for everyone and nobody is locked out, so a stranger cannot shut out the owner (GAP-26) |
 | Stolen session | Cookie is `HttpOnly`, `Secure` and `SameSite=Strict`. Expires after 12 hours. Stored hashed |
 | Another website triggers an approval | `Origin` and `Host` checks, JSON bodies only, no CORS |
 | Instructions hidden in a review or question | Text is passed as data; the model has no tools; output is checked; only a human can approve |
@@ -837,6 +927,7 @@ There is no endpoint that approves several actions at once, and no endpoint that
 | Spreadsheet formulas in exported CSVs | Cells starting with `=`, `+`, `-` or `@` are escaped |
 | Oversized or malformed uploads | 5 MB and 20,000 row limits. Only mapped columns are read |
 | Personal data in logs or errors | Log guard. Errors carry codes, never the input |
+| Personal data the filters missed | An approver can erase it everywhere (section 6.4). Backups last 7 days |
 | Secrets in git | Only `.env.example` is committed. A test scans for key patterns |
 | The MCP server's `send_email` tool | Not mapped, refused by name, and a test proves no path reaches it |
 
@@ -852,7 +943,14 @@ Approver names are not stored. The audit record uses a role label such as `appro
 | GitHub Actions | Rejected for the weekly run. From 9 to 19 Dec 2026, BoloSIP's scheduled job started about 6 to 20 hours late. Fine for a daily source check, not for "Monday 09:00" |
 | A separate Railway cron service | Rejected. A volume belongs to one service, so it could not open the database |
 
-Every minute the scheduler asks: *is the last completed week missing a finished run, and is it past Monday 09:00 IST?* If the app was down at 09:00, the run starts when it returns. A unique run per week prevents duplicates.
+Every minute the scheduler asks: *is the last completed week missing a finished run, and is it past Monday 09:00 IST?* If the app was down at 09:00, the run starts when it returns. A unique run per week and mode prevents duplicates.
+
+**Limits (GAP-11).** Without these, a failing run would restart every minute and spend the day's token budget:
+
+- A failed run is tried **at most 3 times in total**, 30 minutes apart. Then it waits for a person.
+- Waiting for the token budget is not a failure and does not use up a try.
+- `first_week` in the settings is `2027-W01`. Earlier weeks, which the old pipeline covered, never start by themselves.
+- A `dry_run` run does not count as that week's run in `live` (GAP-07).
 
 ### 17.2 Concurrency
 
@@ -869,6 +967,7 @@ Every source update redeploys the app, so restarts are routine.
 |---|---|
 | Question in `processing` | Back to `received`, then run again. The half-finished attempt left no draft |
 | Weekly run | Resumes from its last finished stage |
+| Action `approved`, not yet `calling` | Continues within 1 hour of the approval. Otherwise void |
 | Action in `calling` | Becomes `unknown`. A human checks |
 | Shutdown signal | Stops new work and waits up to 30 seconds for any write in progress |
 
@@ -883,6 +982,8 @@ Every source update redeploys the app, so restarts are routine.
 | The MCP server is asleep | Connection retries for up to 2 minutes, with "Connecting…" shown |
 | Google sign-in has expired | `failed`, nothing written, with the fix named |
 | An official page disappears | The fact keeps its old date, ages visibly and is flagged |
+| The database is empty or the volume is missing, in `live` mode | The app refuses to start. A marker written by `supportdesk init` proves this is the real database (GAP-28) |
+| The explainer fails its checks | The pulse continues. The explainer's error is shown |
 | The disk is full | Writes stop, reads continue, health reports it |
 | The corpus and vectors do not match | The app refuses to start |
 
@@ -904,6 +1005,7 @@ The audit trail is the `approvals` and `executions` tables. Rows are never updat
 | Structure | The import rules in section 3.1 |
 | Ported suites | 305 BoloSIP and 299 Pulse test functions, kept for every module carried over. The MCP server's 128 tests stay in its own repo |
 | Integration | A fake MCP server that can succeed, refuse, time out, or write and *then* time out |
+| Edge cases | The cases in [edge-case.md](edge-case.md). Each test carries its case id |
 | Browser | The five views, sign-in, approval, phone width |
 
 Tests never call Groq or Google.
@@ -962,7 +1064,7 @@ flowchart LR
 |---|---|
 | Image | BoloSIP's Dockerfile, extended. The embedding model is built in |
 | Copies | One. SQLite and the scheduler both need it |
-| Volume | `/data`, 1 GB, with daily backups |
+| Volume | `/data`, 1 GB, with daily backups kept for 7 days |
 | Health check | `/api/health` |
 | User | Not root |
 | Release check | BoloSIP's smoke test, extended: pages load, a fee question is answered, an approval without sign-in is refused |
@@ -970,17 +1072,20 @@ flowchart LR
 
 **Publishing mode.** `PUBLISH_MODE=dry_run` uses the fake MCP server and labels every result "dry run". This is the default everywhere except the live site, so a test can never touch the real Google account.
 
+**Switching mode (GAP-07).** Moving from `dry_run` to `live` makes every waiting item void and pauses every explainer approved during the rehearsal. The real system starts with nothing approved.
+
 **First launch**
 
 1. Create the running Google Doc by hand and set its id as a secret.
 2. Set the secrets, including the **existing Pulse salt**.
-3. Import the existing reviews as a redacted CSV, with their themes, to avoid classifying them again.
-4. Run the smoke test, then one weekly run in `dry_run`.
-5. Switch to `live`, then switch off the Monday task on the PC.
+3. Run `supportdesk init` once. It creates the database and its marker.
+4. Import the existing reviews as a redacted CSV, with their **ids** and themes, to avoid merging them or classifying them again.
+5. Run the smoke test, then one weekly run in `dry_run`.
+6. Switch to `live`, then switch off the Monday task on the PC.
 
 ## 22. Configuration
 
-Limits and thresholds live in `config/settings.toml`, in git. Secrets are hosting variables only.
+Limits, thresholds and `first_week` live in `config/settings.toml`, in git. Secrets are hosting variables only.
 
 | Secret | Purpose |
 |---|---|
@@ -1029,6 +1134,9 @@ BoloSIP was deployed on Railway's **Trial** plan. Its own deployment plan said t
 | A12 | Pulse text inside the email | Link only | Correct even if the append is not approved |
 | A13 | Only approvers can submit questions | Open public form | Avoids unmoderated public text and quota abuse |
 | A14 | Starlette | Extend BoloSIP's server, FastAPI | Already installed with `mcp`. Extra FastAPI features are not needed |
+| A15 | Canonical answers only for strong keys | Any matching key | A near miss would repeat a wrong answer with authority |
+| A16 | Facts and mode are checked again at approval | Check the content only | Text can stay the same while the fee behind it changes |
+| A17 | Erase text, keep ids and counts | Delete the row | Personal data goes, and past totals still add up |
 
 ## 25. What the mentor's answers could change
 
@@ -1057,6 +1165,7 @@ Assumptions that have not been tested. Each needs a short trial early, in this o
 | V4 | The MCP server's Google sign-in still works for append. Only create, replace and draft have been used by Pulse | Sign in again on Render |
 | V5 | One set of thresholds separates fee facts from fund facts | Choose the set by rule before searching |
 | V6 | GitHub Actions is allowed to open pull requests in this repo | Change the repository setting, or keep using an issue |
+| V7 | The host passes the visitor's address in a header that callers cannot forge | Slow down all sign-in tries instead of locking one address |
 
 ## 27. Requirement coverage
 

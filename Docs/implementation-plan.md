@@ -2,7 +2,7 @@
 
 > **Facts-only. No investment advice. Nothing is written or sent without a human approving that specific action.**
 
-Version 1.0 · 20 Dec 2026 · Builds [architecture.md](architecture.md) v1.0 to meet [Problem-statement.md](Problem-statement.md) v1.0 · **Submission deadline: Thursday 21 Jan 2027**
+Version 1.1 · 20 Dec 2026 · Builds [architecture.md](architecture.md) v1.1 to meet [Problem-statement.md](Problem-statement.md) v1.0, and handles the cases in [edge-case.md](edge-case.md) · **Submission deadline: Thursday 21 Jan 2027**
 
 This plan says what to build, in what order, and how to know each phase is finished. Requirement ids (`WL-3`) come from the problem statement. Assumption ids (`V1`) and section numbers (§) come from the architecture.
 
@@ -47,7 +47,7 @@ flowchart LR
 
 | Phase | Delivers | Target date | Status |
 |---|---|---|---|
-| **0. Trials and setup** | Six assumptions tested, empty app running online | Tue 22 Dec | Not started |
+| **0. Trials and setup** | Assumptions tested, empty app running online | Tue 22 Dec | Not started |
 | **1. Foundation** | One repo, one database, one guard | Sat 26 Dec | Not started |
 | **2. Corpus** | Groww fee questions get cited facts | Tue 29 Dec | Not started |
 | **3. Response loop** | Questions become reviewed drafts | Sat 2 Jan | Not started |
@@ -87,8 +87,8 @@ The year changes during the build. 2026 has a week 53, and it runs into January,
 ## 2. Working rules
 
 1. **A phase ends in something that works** and can be shown, not in code waiting for the next phase.
-2. **A phase is finished only when its exit checklist passes.** Then update the status table above.
-3. **Tests come with the code.** Each test is named after its requirement, such as `test_AG_04_double_approve_writes_once`.
+2. **A phase is finished only when its exit checklist passes**, along with the edge cases listed for that phase in [edge-case.md](edge-case.md#22-coverage-by-phase). Then update the status table above.
+3. **Tests come with the code.** Each test is named after its requirement or edge case, such as `test_AG_04_double_approve_writes_once` or `test_GAT_03_timeout_after_write_is_not_retried`.
 4. **Port first, change second.** Copy a module with its tests, see them pass, commit, and only then edit. If something breaks, it is clear which step did it.
 5. **The main branch always works.** Build on a branch, merge when CI passes. From phase 8, every merge deploys.
 6. **`dry_run` everywhere** until gate G3. No test may reach Google or Groq.
@@ -123,7 +123,7 @@ These need your accounts or judgement. Late items here will block a phase.
 |---|---|
 | **P0.1** Repo skeleton | Folders from architecture §5, `pyproject.toml` for Python 3.12 with `uv`, `.gitignore` (secrets, databases, review files, tool caches), `.env.example` |
 | **P0.2** Automated checks | `tests.yml`: lint, format, tests, and a scan for secrets |
-| **P0.3** Trial V1: hosting | Deploy a page with `/api/health`, the embedding model loaded and a volume attached. Record memory use |
+| **P0.3** Trial V1: hosting | Deploy a page with `/api/health`, the embedding model loaded and a volume attached. Record memory use. Also trial V7: which header carries the visitor's address, and whether a caller can forge it |
 | **P0.4** Trial V2: reviews | From the host, read one page of public Play Store reviews. Store nothing |
 | **P0.5** Trial V3: source pages | From GitHub Actions, fetch Groww's pricing pages and two help pages. Confirm known phrases are present |
 | **P0.6** Trial V4: append | Append one test line to a scratch Google Doc through the MCP server, with Darshan's approval. Confirm it appears once |
@@ -140,6 +140,7 @@ V5, the retrieval thresholds, is tested in phase 2, because it needs the new fac
 | V3 | Run the source check on the host or the PC |
 | V4 | Sign in to Google again on the Render server |
 | V6 | Keep opening an issue, with the differences pasted in |
+| V7 | Slow down all sign-in tries instead of locking one address |
 
 **Exit checklist**
 
@@ -161,9 +162,9 @@ V5, the retrieval thresholds, is tested in phase 2, because it needs the new fac
 |---|---|
 | **P1.1** Port, unchanged | From BoloSIP: guards, schemes, retriever, embedder, vector store, composer, formatter. From Pulse: scrubber, ingest, classify, rank, compose, LLM client, budget, publish. Copy their tests and see them pass |
 | **P1.2** `SafeText` | The type, `redact()`, a safe printed form, and an error when created anywhere else (§7.1) |
-| **P1.3** Personal data patterns | Merge both sets. Add "acc 12345678" and digits written as words, in English and Hinglish. Exempt rupee amounts, ISINs and 1800 numbers |
-| **P1.4** Advice and returns | The five-step rule from §7.3. A tolerant input check and a strict output check |
-| **P1.5** Database | All tables from §6.1, versioned migrations, WAL mode, a unique `action_id` in `executions`, one active explainer per topic |
+| **P1.3** Personal data patterns | Clean a copy of the text first (GAP-16). Merge both sets. Add "acc 12345678" and digits written as words, in English and Hinglish. Exempt rupee amounts, ISINs and 1800 numbers. Allow our own links and references in output (GAP-15) |
+| **P1.4** Advice and returns | The five-step rule from §7.3. A tolerant input check and a strict output check. Hindi wordings, misspellings and urgent messages (GAP-17, GAP-24) |
+| **P1.5** Database | All tables from §6.1, versioned migrations, WAL mode, a unique `action_id` in `executions`, one active explainer per topic, one pending action per subject, and the erase function (§6.4, GAP-18) |
 | **P1.6** State snapshot | `snapshot()` and `diff()` over every table (§20.2). Built now because every later phase tests with it |
 | **P1.7** LLM gateway | One entry point, one stored budget, weekly and response allowances, `None` on any failure |
 | **P1.8** Log guard | Scans every log line and replaces anything that looks personal |
@@ -203,13 +204,13 @@ Keep a fifth of each set aside, unseen while tuning, and run it once at the end 
 | Task | Detail |
 |---|---|
 | **P2.1** Clear the blocked refresh | Review the changed stable facts in set A, 23 in the latest run, then accept or correct them |
-| **P2.2** Extend the fact format | `set`, `product`, `fact_key`, `fact_value`, `authority`, `fact_hash` (§8.1) |
-| **P2.3** Set B: Groww charges | Curate the facts below, each with the exact phrases its page must contain |
+| **P2.2** Extend the fact format | `set`, `product`, `fact_key`, `fact_value`, `authority`, `valid_from`, `fact_hash` (§8.1, GAP-14) |
+| **P2.3** Set B: Groww charges | Curate the facts below. Each figure is checked together with its label (GAP-13) |
 | **P2.4** Set C: regulators | Choose one official page each for STT, stamp duty, SEBI turnover charge, GST, DP charges and the contract note. Record which were checked |
 | **P2.5** Conflict check | Same `fact_key`, different value. Add the brokerage calculator as *watch only* |
 | **P2.6** Daily source check | Port the workflow. A blocked change opens a pull request showing old and new facts |
 | **P2.7** Retrieval by set | Filter by set and product. Measure thresholds again (V5) |
-| **P2.8** Product names | Recognise delivery, intraday, F&O, MTF, SIP and their common spellings |
+| **P2.8** Product names | Recognise delivery, intraday, F&O, MTF, SIP and their common spellings. List other brokers and fund houses (GAP-05) |
 
 ### Set B: facts to curate
 
@@ -249,16 +250,16 @@ The NSE transaction charge is 0.00307% on the pricing page and 0.00297% in the h
 
 | Task | Detail |
 |---|---|
-| **P3.1** Queue | Save redacted questions. Background worker, two at a time. Recover after a restart |
-| **P3.2** Question keys | `question_keys.yaml` with example wordings and teams. Match by phrase, then similarity, then group unknown questions (§12.1) |
-| **P3.3** Agent contract | `AgentInput`, `AgentResult`, parallel running, a 10 second limit, stored start and end times |
+| **P3.1** Queue | Save redacted questions. Background worker, two at a time. Recover after a restart. Ignore double clicks and repeated files (GAP-09) |
+| **P3.2** Question keys | `question_keys.yaml` with example wordings and teams. Match by phrase, then similarity, then group unknown questions. Measure the limits for strong and weak keys (§12.1, GAP-02) |
+| **P3.3** Agent contract | `AgentInput`, `AgentResult`, parallel running, a 10 second limit, 4 seconds for the LLM opinion (GAP-20), stored start and end times |
 | **P3.4** Five agents | Canonical answer (returns a miss until phase 6), Platform charges, Scheme facts, Voice of customer, Compliance |
-| **P3.5** Orchestrator | The seven rules of §10.3, in order |
-| **P3.6** Reviewer | Checks R1 to R10. Blocked LLM wording falls back to the stored fact |
-| **P3.7** Routing note | Team, reason, theme, count, flags. Kept separate from the reply |
+| **P3.5** Orchestrator | The seven rules of §10.3, in order, including the question about the product (GAP-03, GAP-04) |
+| **P3.6** Reviewer | Checks R1 to R12. Blocked LLM wording falls back to the stored fact (GAP-23) |
+| **P3.7** Routing note | Team, reason, theme, count, flags. Kept separate from the reply. Urgent items first (GAP-24) |
 | **P3.8** Drafts and versions | Edits add a version. Every edit goes through the reviewer |
 | **P3.9** Sample questions | 25 invented questions, clearly labelled as samples |
-| **P3.10** API routes | Questions, drafts and versions from §14 |
+| **P3.10** API routes | Questions, drafts and versions from §14, with retry and key correction (GAP-19) |
 
 ### The 25 sample questions
 
@@ -294,15 +295,15 @@ The NSE transaction charge is 0.00307% on the pricing page and 0.00297% in the h
 
 | Task | Detail |
 |---|---|
-| **P4.1** Actions | Five types (§13.1), the stored payload, and a hash over type, content, destination and version |
-| **P4.2** Approvals | One transaction: still pending, hash matches, save approval and execution row |
-| **P4.3** Executor | States `approved`, `calling`, then `done`, `failed` or `unknown`. A recovery step at startup |
+| **P4.1** Actions | Five types (§13.1), the stored payload, the facts it relies on, and a hash over type, content, destination, version and mode (GAP-07) |
+| **P4.2** Approvals | One transaction: still pending, hash matches, facts unchanged (GAP-06), save approval and execution row |
+| **P4.3** Executor | States `approved`, `calling`, then `done`, `failed` or `unknown`. A recovery step at startup. Approvals expire after 1 hour if not started (GAP-25) |
 | **P4.4** MCP client | Add append. **Remove retries from writes.** Keep them for connecting |
 | **P4.5** Plain text format | Doc entries with a closing `Ref: SD-…` line |
 | **P4.6** Fake MCP server | Can succeed, refuse, time out, and *write then time out*. Also used by `dry_run` |
-| **P4.7** Sign-in | Passcode hash, sessions, lockout, `Origin` and `Host` checks |
+| **P4.7** Sign-in | Passcode hash, sessions, lockout by trusted address (GAP-26), `Origin` and `Host` checks |
 | **P4.8** Resolve `unknown` | The approver records whether the entry is in the Doc |
-| **P4.9** API routes | Sessions, actions, draft approval |
+| **P4.9** API routes | Sessions, actions, draft approval, erasures (GAP-18) |
 
 ### Tests that matter most
 
@@ -313,6 +314,8 @@ The NSE transaction charge is 0.00307% on the pricing page and 0.00297% in the h
 | Change the content or destination after viewing | Approval void, nothing written |
 | The server writes, then times out | `unknown`, and **no second call** |
 | The app stops just before the call, and during it | Continues in the first case. `unknown` in the second |
+| A cited fee changes while the item waits | Approval void, though the text is the same |
+| Approve in `live` an item made in `dry_run` | Refused |
 | Approve without signing in | Refused |
 | Map a tool with "send" in its name | The app refuses to start |
 
@@ -335,15 +338,15 @@ The NSE transaction charge is 0.00307% on the pricing page and 0.00297% in the h
 
 | Task | Detail |
 |---|---|
-| **P5.1** Review import | CSV upload and the Play Store reader. Same salt as Pulse. Counts of read, kept, redacted and skipped |
-| **P5.2** Load the existing reviews | Export from the old database, redacted, with ids and themes. **Keep this file out of git** |
+| **P5.1** Review import | CSV upload and the Play Store reader. Same salt as Pulse. Match reviews across routes (GAP-12). Counts of read, kept, redacted and skipped |
+| **P5.2** Load the existing reviews | Export from the old database, redacted, with **its existing ids** and themes. Check that all 12,414 arrive. **Keep this file out of git** |
 | **P5.3** Fee tags | Topic and confusion for each fee review. Label the 51 known reviews first, then measure against them |
 | **P5.4** Fee confusion | Group, rank over 4 weeks, at least 3 reviews, or state that there is none |
 | **P5.5** Evidence | One row for every review id behind each theme, quote and count |
 | **P5.6** Pulse | Add the fee line and repeated questions. Enforce word allowances and the shortening order (§11.2) |
 | **P5.7** Quote check | Reject quotes with return figures or advice |
-| **P5.8** Explainer | Built from facts, 6 bullets or fewer, two sources, short answer, last-checked date |
-| **P5.9** Run control | Nine stages, saved one by one. Resume after a restart or a spent budget |
+| **P5.8** Explainer | Built from facts, 6 bullets or fewer, two sources, last-checked date. The short answer is linked only to its own fee (GAP-01). A failed explainer does not stop the pulse (GAP-22) |
+| **P5.9** Run control | Nine stages, saved one by one. Resume after a restart or a spent budget. A repeat run replaces older waiting items (GAP-21) |
 | **P5.10** Create actions | Pulse to Doc, explainer to Doc, email draft, activate explainer |
 | **P5.11** Year boundary | Tests for W53 to W01: labels, 4-week windows and week-on-week change |
 
@@ -371,11 +374,11 @@ The NSE transaction charge is 0.00307% on the pricing page and 0.00297% in the h
 
 | Task | Detail |
 |---|---|
-| **P6.1** Repeated questions | Count by key and week. Exclude refused questions. Include those not covered |
+| **P6.1** Repeated questions | Count by key and week. Exclude refused questions. Include those not covered or unfinished (GAP-10). Label samples (GAP-08). Use the standard wording (GAP-27) |
 | **P6.2** Live preview | The current week's counts, with no LLM |
-| **P6.3** Canonical answers | Approving an explainer makes it active. The Canonical agent now returns hits |
+| **P6.3** Canonical answers | Approving an explainer makes it active. The Canonical agent now returns hits, for strong keys only (GAP-02) |
 | **P6.4** Reuse | Word for word, labelled with its version, counted |
-| **P6.5** Automatic pause | Compare fact hashes at startup and on reload. Pause after 30 days |
+| **P6.5** Automatic pause | Compare fact hashes at startup and on reload. Pause after 30 days. Send waiting drafts back (GAP-06) |
 | **P6.6** Key correction | An approver can move a question to the right key |
 | **P6.7** Demonstration script | The six-question story as one automated test |
 
@@ -385,6 +388,8 @@ The NSE transaction charge is 0.00307% on the pricing page and 0.00297% in the h
 - [ ] After approval, the sixth asking returns the canonical answer word for word
 - [ ] Five wordings of one question share a key. Five different fee questions do not
 - [ ] Changing a source fact pauses the explainer, and the next question is drafted fresh with a flag
+- [ ] The demonstration's questions are labelled as samples everywhere they are counted
+- [ ] A question about STT never receives the DP charge short answer
 - [ ] A repeated question that is not covered appears in the pulse
 - [ ] Questions asked on Sunday 23:59 and Monday 00:01 IST count in different weeks
 
@@ -433,13 +438,13 @@ Build a plain working version of each view during the phase that needs it: Queue
 | Task | Detail |
 |---|---|
 | **P8.1** Production image | BoloSIP's Dockerfile, extended. Not root. Model built in |
-| **P8.2** Scheduler | Inside the app, checked every minute. Catches up if the app was down. One run per week |
+| **P8.2** Scheduler | Inside the app, checked every minute. Catches up if the app was down. One run per week, 3 tries at most, starting with `2027-W01` (GAP-11) |
 | **P8.3** Safe shutdown | Wait for a write in progress. Mark anything uncertain as `unknown` |
-| **P8.4** Secrets and volume | Entered by Darshan. Daily volume backups on |
+| **P8.4** Secrets and volume | Entered by Darshan. Daily volume backups on, kept 7 days. Run `supportdesk init` once (GAP-28) |
 | **P8.5** Load data | Import the existing reviews and the 25 sample questions |
 | **P8.6** Smoke test | Pages load, a fee question is answered, approval without sign-in is refused |
 | **P8.7** Full rehearsal | One weekly run and every approval, in `dry_run`, on the live site |
-| **P8.8** Switch to `live` | Gate G3, on Darshan's word |
+| **P8.8** Switch to `live` | Gate G3, on Darshan's word. Everything from the rehearsal becomes void (GAP-07) |
 | **P8.9** Retire the old job | Switch off the Monday task on the PC, so the pulse is not published twice |
 
 **Monday 11 Jan, 09:00 IST**
@@ -549,5 +554,5 @@ Cut from the top of this list. Everything below the line is required by the brie
 | AG-1, AG-2, AG-3, AG-4, AG-5, AG-6, AG-7, AG-8 | 4 (display in 7) | E2 |
 | Five views | 7 | Browser tests |
 | E1, E2, E3, E4, E5 | 9 | Reports in `evals/reports/` |
-| Assumptions V1, V2, V3, V4, V6 | 0 | Architecture §26 |
+| Assumptions V1, V2, V3, V4, V6, V7 | 0 | Architecture §26 |
 | Assumption V5 | 2 | Held-out results |

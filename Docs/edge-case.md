@@ -2,7 +2,7 @@
 
 > **Facts-only. No investment advice. Nothing is written or sent without a human approving that specific action.**
 
-Version 1.0 · 20 Dec 2026 · Companion to [Problem-statement.md](Problem-statement.md), [architecture.md](architecture.md) v1.0 and [implementation-plan.md](implementation-plan.md) v1.0
+Version 1.1 · 20 Dec 2026 · Companion to [Problem-statement.md](Problem-statement.md), [architecture.md](architecture.md) v1.1 and [implementation-plan.md](implementation-plan.md) v1.1
 
 This file lists what can go wrong or look unusual, and **what the system must do** in each case. No application code exists yet, so every "expected" entry is a requirement to build and test, not a description of working behaviour.
 
@@ -37,7 +37,7 @@ This file lists what can go wrong or look unusual, and **what the system must do
 
 - Every case has a fixed id, such as `GAT-03`. Name its test after it: `test_GAT_03_timeout_after_write_is_not_retried`.
 - **Phase** is the phase of the implementation plan in which the case is built and tested.
-- **`GAP-nn`** means the architecture does not handle the case yet. Section 20 proposes a change for each.
+- **`GAP-nn`** means architecture v1.0 did not handle the case. All 28 are now settled in v1.1, and section 20 shows where.
 - Earlier cases are written `BS:` for BoloSIP and `GP:` for Groww Pulse, because the two documents reuse some ids.
 
 **When a case is not listed, use these rules, in order:**
@@ -83,7 +83,7 @@ These results come from running the two existing filters, querying the stored re
 | "मुझे कौन सा शेयर खरीदना चाहिए" (which share should I buy) | **Passes** BoloSIP's advice check |
 | "shud i byu hdfc", "kaunsa fund lu" | **Pass** the advice check |
 | "Can you compare delivery and intraday brokerage?", "Where can I see my portfolio charges?" | Wrongly refused as advice |
-| The repeat-count query as written in architecture §12.2 | Leaves out questions that have no outcome yet: counts 4 where 5 were asked |
+| The repeat-count query as written in architecture v1.0 §12.2 | Leaves out questions that have no outcome yet: counts 4 where 5 were asked |
 | Stored reviews sharing the same date, rating and text | 4,570 reviews in 951 groups. Loading them without ids would merge 3,619 of 12,414. The 542 classified ones are all distinct |
 | "₹20" in the visible text of Groww's pricing page | Appears 4 times, for different charges |
 
@@ -128,7 +128,7 @@ These results come from running the two existing filters, querying the stored re
 | PRV-14 | The reference line `Ref: SD-…` is scanned | Allowed, by its exact format only (**GAP-15**) | 4 |
 | PRV-15 | An error message includes the input that caused it | Errors carry a row number and field name only | 1 |
 | PRV-16 | Personal data is found later in a stored question | An approver can erase that text everywhere it was copied. Ids and counts stay (**GAP-18**) | 4 |
-| PRV-17 | The erased text is still in yesterday's backup | Backups are kept for a short, stated time, and a restore repeats recorded erasures (**GAP-18**) | 8 |
+| PRV-17 | The erased text is still in yesterday's backup | Backups are kept for 7 days. Restoring one includes repeating the erasures listed in the app log (**GAP-18**) | 8 |
 | PRV-18 | A pattern is improved after data is stored | All stored text is scanned again at the next start. Anything found is redacted and counted | 1 |
 | PRV-19 | A cleaned copy differs from what the reviewer wrote | Cleaning is for detection only. Quotes are still taken from the original redacted text | 1 |
 
@@ -332,7 +332,7 @@ These results come from running the two existing filters, querying the stored re
 | RUN-01 | The app is down at Monday 09:00 | The run starts when it returns | 8 |
 | RUN-02 | The app is down for two weeks | Only the last complete week runs by itself. Older weeks are listed for a manual start | 8 |
 | RUN-03 | First launch is on Sunday 10 Jan | It must not run `2026-W53`, which the old pipeline already covered. A setting names the first week: `2027-W01` (**GAP-11**) | 8 |
-| RUN-04 | The weekly run fails | Tried again at most twice, 30 minutes apart. Then it waits for a person (**GAP-11**) | 8 |
+| RUN-04 | The weekly run fails | 3 tries in total, 30 minutes apart. Then it waits for a person (**GAP-11**) | 8 |
 | RUN-05 | A rehearsal for a week is finished in `dry_run` | It does not count as that week's real run (**GAP-07**) | 8 |
 | RUN-06 | A manual start and the schedule happen together | One run. The second sees it in progress | 5 |
 | RUN-07 | A deployment happens during the weekly run | It continues from the last finished stage | 8 |
@@ -364,7 +364,7 @@ These results come from running the two existing filters, querying the stored re
 
 | ID | Scenario | Expected behaviour | Phase |
 |---|---|---|---|
-| SAF-01 | Someone guesses the passcode repeatedly | Locked after 5 wrong tries | 4 |
+| SAF-01 | Someone guesses the passcode repeatedly | That address is locked for 15 minutes after 5 wrong tries | 4 |
 | SAF-02 | All visitors appear to share one address, because of the host's proxy | A stranger must not be able to lock the owner out (**GAP-26**) | 4 |
 | SAF-03 | A caller invents the header that carries their address | Only the value added by the host's own proxy is trusted (**GAP-26**) | 4 |
 | SAF-04 | Another website submits an approval in the background | Refused by the origin check and the cookie rules | 4 |
@@ -395,40 +395,40 @@ BoloSIP's [edge-case document](https://github.com/fxdarshan/02-BoloSIP/blob/main
 
 ## 20. Gaps found in the architecture
 
-Writing this document showed **28 places where architecture v1.0 is wrong, silent or incomplete**. The changes below are proposals. They have **not** been made in `architecture.md` yet.
+Writing this document showed **28 places where architecture v1.0 is wrong, silent or incomplete**. **All 28 changes below are now in [architecture.md](architecture.md) v1.1**, in the sections shown, and in the matching tasks of the implementation plan. They are design changes: none is built or tested yet.
 
 **High** means it could cause a wrong answer, a leak, an unapproved write or lost data.
 
-| Gap | Level | Problem in v1.0 | Proposed change | Section | Phase |
+| Gap | Level | Problem in v1.0 | Change made in v1.1 | Section | Phase |
 |---|---|---|---|---|---|
-| **GAP-01** | High | An explainer can be linked to every fee in its bullets, while its short answer covers only one | Link it only to the keys its short answer answers | 6.1, 12.3 | 5 |
+| **GAP-01** | High | An explainer can be linked to every fee in its bullets, while its short answer covers only one | Link it only to the keys its short answer answers | 6.1, 11.3, 12.3 | 5 |
 | **GAP-02** | High | A key found by similarity is trusted as much as an exact one, so a near miss can trigger a canonical reply | Canonical answers need a phrase match, a corrected key or a stricter similarity limit | 12.1, 12.3 | 6 |
-| **GAP-03** | High | Only a missing *scheme* can lead to a clarification, not a missing *product* | Let Platform charges ask for the product when the fee depends on it | 10.2, 10.3 | 3 |
+| **GAP-03** | High | Only a missing *scheme* can lead to a clarification, not a missing *product* | Let Platform charges ask for the product when the fee depends on it | 8.5, 10.2, 10.3 | 3 |
 | **GAP-04** | Medium | Rule 4 prefers scheme facts whenever a scheme is named | Apply it only when the topic is a scheme topic | 10.3 | 3 |
 | **GAP-05** | High | Nothing stops Groww's fee being given for another broker | Keep a list of other brokers. If one is named and Groww is not, `not_covered` | 8.5 | 3 |
-| **GAP-06** | High | Approval checks the content, but not whether its facts are still current | Store fact fingerprints with each action, and check them when Approve is clicked | 13.3 | 4 |
-| **GAP-07** | High | An action does not record whether it was made in `dry_run` | Add the mode to the fingerprint and to each run. Switching mode voids waiting items | 13.1, 21 | 4 |
-| **GAP-08** | High | Sample questions count towards the real pulse. The plan loads 25 on 10 Jan, five of them the same question, so the 11 Jan pulse would report them | Label sample counts wherever they appear | 12.2 | 6 |
+| **GAP-06** | High | Approval checks the content, but not whether its facts are still current | Store fact fingerprints with each action, and check them when Approve is clicked | 6.1, 12.3, 13.3 | 4 |
+| **GAP-07** | High | An action does not record whether it was made in `dry_run` | Add the mode to the fingerprint and to each run. Switching mode voids waiting items | 6.1, 13.3, 21 | 4 |
+| **GAP-08** | High | Sample questions count towards the real pulse. The plan loads 25 on 10 Jan, five of them the same question, so the 11 Jan pulse would report them | Label sample counts wherever they appear | 11.2, 12.2 | 6 |
 | **GAP-09** | High | Double clicks and repeated uploads create extra questions | A one-time id per form, and a fingerprint per uploaded file | 6.1, 14 | 3 |
 | **GAP-10** | Medium | `outcome <> 'refused'` leaves out questions without an outcome | Use `outcome IS NOT 'refused'` | 12.2 | 6 |
 | **GAP-11** | High | The scheduler looks for "no finished run" every minute, so a failing run restarts without end. It would also run W53 at launch | At most 3 attempts, 30 minutes apart, and a first-week setting | 17.1 | 8 |
-| **GAP-12** | High | CSV and Play Store reviews get different ids for the same review. Loading old data without ids merges 3,619 | Accept existing ids on import, and match across routes by date, rating and text | 11.4 | 5 |
+| **GAP-12** | High | CSV and Play Store reviews get different ids for the same review. Loading old data without ids merges 3,619 | Accept existing ids on import, and pair rows across routes one to one by date, rating and text | 6.1, 11.4 | 5 |
 | **GAP-13** | High | The check looks for a figure anywhere on the page. "₹20" appears 4 times | Check the figure together with its label | 8.2 | 2 |
 | **GAP-14** | Medium | All dates are removed before comparing, so a changed start date is missed | Remove only the "last checked" stamp | 8.1 | 2 |
-| **GAP-15** | High | The final scan would block our own links and reference line, so nothing could be approved | Allow text from approved facts, allow-listed links and the exact reference format | 7.4, 13.5 | 4 |
+| **GAP-15** | High | The final scan would block our own links and reference line, so nothing could be approved | Allow text from approved facts, allow-listed links and the exact reference format | 7.2, 7.4 | 4 |
 | **GAP-16** | High | Text is not cleaned before redaction. Invisible characters defeat both filters | Clean a copy first: unify characters, remove invisible ones, map look-alikes. Redact the matching part of the original | 7.2 | 1 |
 | **GAP-17** | Medium | Advice rules cover English and Hinglish, not Hindi script or misspellings | Add common Hindi wordings and misspellings. Other Hindi text gets a clarification | 7.3 | 1 |
-| **GAP-18** | High | There is no way to remove personal data that slips through | Add an erase action covering every copy, recorded without the content | 6.1, 14 | 4 |
+| **GAP-18** | High | There is no way to remove personal data that slips through | Add an erase action covering every copy, recorded without the content | 6.4, 14 | 4 |
 | **GAP-19** | Medium | The API has no route to retry a failed question or correct its key, though the plan needs both | Add both routes | 14 | 3 |
-| **GAP-20** | High | Compliance has 10 seconds in total. A slow LLM could use it all and fail the question | Give the second opinion its own 4-second limit. Then the rules decide | 10.2 | 3 |
-| **GAP-21** | Medium | Repeating a run leaves the older version's items waiting | A new version voids older waiting items. A second entry for a week is titled "Revised" | 13.3 | 5 |
-| **GAP-22** | Medium | It is not stated whether a failed explainer stops the pulse | Check them separately. Each succeeds or fails alone | 11 | 5 |
+| **GAP-20** | High | Compliance has 10 seconds in total. A slow LLM could use it all and fail the question | Give the second opinion its own 4-second limit. Then the rules decide | 9, 10.2 | 3 |
+| **GAP-21** | Medium | Repeating a run leaves the older version's items waiting | A new version voids older waiting items. A second entry for a week is titled "Revised" | 6.1, 13.3 | 5 |
+| **GAP-22** | Medium | It is not stated whether a failed explainer stops the pulse | Check them separately. Each succeeds or fails alone | 11, 18 | 5 |
 | **GAP-23** | Medium | The reviewer checks numbers, not meaning. "No charge applies" passes | Protect a list of words when the LLM rewords. Mark differences for human edits | 10.4 | 3 |
-| **GAP-24** | Medium | Urgent messages are treated like any other | Add an `urgent` flag that puts them first, with no standard reply text | 10.5 | 3 |
+| **GAP-24** | Medium | Urgent messages are treated like any other | Add an `urgent` flag that puts them first, with no standard reply text | 7.3, 10.5 | 3 |
 | **GAP-25** | Medium | An approved item could be written days later, after a long outage | An approval not started within 1 hour expires | 13.4 | 4 |
-| **GAP-26** | Medium | Lockout is per address, but behind a proxy everyone may share one | Read the address from the host's trusted header, and slow down tries rather than block everyone | 16 | 4 |
+| **GAP-26** | Medium | Lockout is per address, but behind a proxy everyone may share one | Read the address from the host's trusted header. If there is none, slow down tries instead of locking. Tested as V7 | 16, 26 | 4 |
 | **GAP-27** | Medium | It is not stated which wording of a repeated question is shown | Use the key's standard wording. Check any customer wording like a quote | 12.2 | 6 |
-| **GAP-28** | Medium | An empty database at startup looks like a new installation | In `live` mode, require a marker from the first setup | 17.3, 18 | 8 |
+| **GAP-28** | Medium | An empty database at startup looks like a new installation | In `live` mode, require a marker from the first setup | 18, 21 | 8 |
 
 ## 21. Accepted limits
 
@@ -462,4 +462,4 @@ A phase is not finished until its cases have passing tests, or a written reason 
 | **8. Go live** | PRV-17, RUN-01 to 05, RUN-07 to 11, RUN-13 to 14 (13) |
 | **9. Evaluate and submit** | SAF-07, SAF-10 (2) |
 
-**214 cases in total.** Those with a gap number need the architecture change first.
+**214 cases in total.**
