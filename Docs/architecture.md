@@ -1,0 +1,1095 @@
+# The Support Desk: Architecture
+
+> **Facts-only. No investment advice. Nothing is written or sent without a human approving that specific action.**
+
+Version 1.0 · 20 Dec 2026 · Implements [Problem-statement.md](Problem-statement.md) v1.0 · Requirement ids such as `WL-3` and `AG-4` are defined there.
+
+**Status: design. No application code exists yet.** Modules marked *port* come from [BoloSIP](https://github.com/fxdarshan/02-BoloSIP) or [Groww Review Pulse](https://github.com/fxdarshan/03-Groww-Reviews-Dashboard). Modules marked *new* have to be written. Figures marked *estimate* have not been measured.
+
+## Contents
+
+1. [Design principles](#1-design-principles)
+2. [System context](#2-system-context)
+3. [Main building blocks](#3-main-building-blocks)
+4. [Technology choices](#4-technology-choices)
+5. [Repository layout and reuse](#5-repository-layout-and-reuse)
+6. [Data model](#6-data-model)
+7. [The guard](#7-the-guard)
+8. [Corpus and retrieval](#8-corpus-and-retrieval)
+9. [LLM gateway](#9-llm-gateway)
+10. [The response loop](#10-the-response-loop)
+11. [The weekly loop](#11-the-weekly-loop)
+12. [The connection](#12-the-connection)
+13. [The approval gate](#13-the-approval-gate)
+14. [HTTP API](#14-http-api)
+15. [Interface](#15-interface)
+16. [Security and privacy](#16-security-and-privacy)
+17. [Scheduling, concurrency and recovery](#17-scheduling-concurrency-and-recovery)
+18. [Failure handling](#18-failure-handling)
+19. [Logs and health](#19-logs-and-health)
+20. [Testing and evaluation](#20-testing-and-evaluation)
+21. [Deployment](#21-deployment)
+22. [Configuration](#22-configuration)
+23. [Capacity and cost](#23-capacity-and-cost)
+24. [Decision log](#24-decision-log)
+25. [What the mentor's answers could change](#25-what-the-mentors-answers-could-change)
+26. [To verify before building on it](#26-to-verify-before-building-on-it)
+27. [Requirement coverage](#27-requirement-coverage)
+
+---
+
+## 1. Design principles
+
+When two of these conflict, the earlier one wins.
+
+| # | Principle | What it means in the design |
+|---|---|---|
+| P1 | **A human approves every write** | One module can reach Google. It accepts only an approval record, never a request from an agent or a schedule |
+| P2 | **Personal data stops at the door** | Text is redacted before it is stored, logged or given to an agent. The type system carries the proof (section 7.1) |
+| P3 | **The source decides the fact** | Facts, numbers and links come from stored source text. The LLM may reword, and code checks the result |
+| P4 | **Fail closed** | If a check cannot run, the item waits for a human. It is never passed |
+| P5 | **Everything is traceable** | Every claim points to a source fact, a review id or a question id, stored as a row rather than only as text |
+| P6 | **Plain code first** | The LLM is used only where language needs it. The system still works, less fluently, with the LLM off |
+| P7 | **Small and inspectable** | One process, one database file, one container |
+
+## 2. System context
+
+```mermaid
+flowchart LR
+    V([Visitor]) -->|read only| APP
+    A([Approver]) -->|sign in, review, approve| APP
+    APP[Support Desk<br/>web app]
+
+    PS[Google Play<br/>public reviews] -->|reviews| APP
+    GH[GitHub Actions<br/>daily source check] -->|checked corpus| APP
+    OFF[Official pages<br/>Groww, SEBI, AMFI,<br/>HDFC MF, exchanges] --> GH
+
+    APP -.->|redacted text only| LLM[Groq<br/>free plan]
+    APP -->|approved actions only| MCP[Google Workspace<br/>MCP server]
+    MCP --> GD[Google Doc]
+    MCP --> GM[Gmail draft]
+```
+
+| Outside party | Trust | What crosses the line |
+|---|---|---|
+| Visitor | Untrusted | Reads redacted content. Cannot submit, edit or approve |
+| Approver | Trusted after sign-in | Submits questions, edits drafts, approves actions |
+| Play Store reviews, question text | Untrusted data | Never treated as instructions. Redacted on entry |
+| Official pages | Trusted for facts, after checks | Text only, through the daily source check |
+| Groq | Third party | Receives redacted text and public facts. Its output is checked before use |
+| MCP server | Trusted, owned by this project | Receives only approved content |
+
+## 3. Main building blocks
+
+```mermaid
+flowchart TB
+    subgraph web["web"]
+        UI[Interface] --- API[HTTP API + sign-in]
+    end
+
+    subgraph loops["Application"]
+        RESP[response<br/>queue, agents, orchestrator, reviewer]
+        WEEK[weekly<br/>themes, pulse, explainer]
+        LINK[link<br/>question keys, repeats, canonical answers]
+        GATE[gate<br/>actions, approvals, executor]
+    end
+
+    subgraph core["Shared core"]
+        GUARD[guard<br/>redaction, advice, returns]
+        CORP[corpus<br/>facts, retrieval, conflicts]
+        LLMG[llm<br/>one gateway, one budget]
+        STORE[(store<br/>SQLite)]
+    end
+
+    SCHED[scheduler] --> WEEK
+    API --> RESP
+    API --> GATE
+    API --> LINK
+    RESP --> LINK
+    WEEK --> LINK
+    RESP --> GATE
+    WEEK --> GATE
+    RESP --> core
+    WEEK --> core
+    GATE --> PUB[publish<br/>MCP client]
+```
+
+### 3.1 Import rules
+
+These are enforced by a test that reads the import statements of every module. A rule that only exists in a document gets broken.
+
+| Rule | Why |
+|---|---|
+| Only `gate.executor` may import `publish` | No other code can write to Google (AG-1) |
+| Only `llm.gateway` may import the Groq client | One budget and one privacy check for every call |
+| Only `guard` may create a `SafeText` | Redacted text cannot be faked (section 7.1) |
+| Agents may not import `gate`, `publish` or the writing half of `store` | Agents return results. They cannot act |
+| `guard` imports nothing from the application | It stays small, pure and easy to test |
+
+## 4. Technology choices
+
+| Concern | Choice | Reason |
+|---|---|---|
+| Language | Python 3.12 | Pulse needs 3.12 or newer, and BoloSIP's container already uses it |
+| Web framework | **Starlette** on **uvicorn** | Both already arrive with the `mcp` package Pulse uses. BoloSIP's hand-written server would need sign-in, uploads and many more routes added |
+| Data checks | Pydantic | Already used in Pulse |
+| Database | **SQLite**, one file, WAL mode | Both projects use it. One transaction can cover a draft, its approval and its audit row |
+| Retrieval | BoloSIP's embeddings (nomic) with ChromaDB; BM25 fallback | Measured at 93% against 69% for keyword search on BoloSIP's question set |
+| Agents | Plain Python functions run with `asyncio` | Five fixed agents need no framework, and state stays in types we control |
+| LLM | Groq, `openai/gpt-oss-120b`, free plan | Both projects already use it |
+| Google access | The existing MCP server on Render | Keeps Google sign-in out of this repo |
+| Interface | Static HTML, CSS and JavaScript, no build step | BoloSIP's approach. Allows a strict content security policy |
+| Tests | pytest. BoloSIP's `unittest` tests run under it unchanged | One command for everything |
+
+## 5. Repository layout and reuse
+
+```
+final-Graduation-Project/
+├── Docs/                       Problem-statement.md, architecture.md, implementation plan
+├── config/
+│   ├── settings.toml           limits, weeks, thresholds
+│   ├── themes.yaml             the 5 approved themes
+│   ├── question_keys.yaml      question keys, example wordings, owning team
+│   ├── explainers.yaml         explainer topics and the facts each one uses
+│   └── mcp.toml                tool mapping (no secrets)
+├── data/
+│   ├── corpus.json             generated: all facts, committed
+│   ├── platform_facts.json     curated: Groww charges (set B) and regulator facts (set C)
+│   ├── official_docs.json      curated: BoloSIP's 10 official notes
+│   └── embeddings.*            generated: vectors and their metadata
+├── src/supportdesk/
+│   ├── guard/                  safetext.py, pii.py, intent.py, output.py
+│   ├── corpus/                 registry, loader, retriever, conflicts, freshness
+│   ├── llm/                    gateway.py, budget.py, prompts.py
+│   ├── store/                  db.py, migrations, snapshot.py
+│   ├── response/               queue.py, agents/, orchestrator.py, reviewer.py, routing.py
+│   ├── weekly/                 ingest/, classify.py, fees.py, rank.py, compose/, explainer.py, run.py
+│   ├── link/                   keys.py, repeats.py, canonical.py
+│   ├── gate/                   actions.py, approvals.py, executor.py
+│   ├── publish/                mcp_client.py, docs.py, gmail.py
+│   ├── web/                    app.py, auth.py, routes/, static/
+│   └── scheduler.py, cli.py, config.py
+├── ingest/                     source refresh: fetch, parse, check, build the corpus
+├── evals/                      E1 to E5, datasets, reports
+├── samples/                    reviews CSV sample, sample questions, submitted outputs
+├── tests/
+└── .github/workflows/          tests.yml, refresh-sources.yml
+```
+
+### 5.1 What is ported and what changes
+
+| New module | From | Change |
+|---|---|---|
+| `guard/pii.py` | BoloSIP `guards.py`, Pulse `scrub.py` | Merged into one pattern set, plus two new patterns |
+| `guard/intent.py` | BoloSIP `guards.py` | Re-tuned for fee questions and Hinglish |
+| `corpus/retriever.py`, embedder, vector store | BoloSIP | Filter by source set as well as scheme. Thresholds measured again |
+| `response/agents/scheme_facts.py` | BoloSIP `pipeline.py`, `schemes.py` | Returns an `AgentResult` instead of a chat reply |
+| Number and wording checks | BoloSIP `composer.py`, `formatter.py` | Used by the reviewer and the explainer |
+| `weekly/ingest`, `classify`, `rank`, `compose` | Pulse | Adds fee fields, all review ids, returns screening and two pulse sections |
+| `llm/` | Pulse `groq_client.py`, `budget.py` | One persistent budget for both loops |
+| `publish/` | Pulse | Adds append. **Removes automatic retry on writes** (section 13.4) |
+| `ingest/` | BoloSIP `ingest.py`, `data_diff.py` | Adds sets B and C. A blocked change opens a pull request |
+| MCP server | Pulse `google-workspace-mcp/` | Not copied. It stays deployed from its own repo |
+| `store`, `link`, `gate`, `web`, `scheduler`, orchestrator, reviewer | None | New |
+
+**Left behind:** Pulse's public dashboard push (an ungated write), its Windows scheduled task and BoloSIP's chat threads.
+
+## 6. Data model
+
+One SQLite file on the hosting volume. Facts are **not** in it: they live in `corpus.json`, in git, so every change to a fact can be reviewed. Rows refer to facts by id plus a fingerprint of the content.
+
+```mermaid
+erDiagram
+    reviews ||--o{ assignments : "has theme"
+    reviews ||--o{ review_fee_tags : "has fee tag"
+    runs ||--o{ pulses : produces
+    runs ||--o{ explainers : produces
+    pulses ||--o{ evidence : cites
+    explainers ||--o{ explainer_facts : "built from"
+    explainers ||--o{ explainer_keys : answers
+    questions ||--o{ agent_runs : "examined by"
+    questions ||--o| drafts : has
+    drafts ||--|{ draft_versions : "has versions"
+    actions ||--o| approvals : "decided by"
+    actions ||--o| executions : "carried out as"
+```
+
+### 6.1 Tables
+
+**Reviews** (ported from Pulse)
+
+| Table | Key columns |
+|---|---|
+| `reviews` | `review_key` (salted hash), `rating`, `text` (redacted), `review_date`, `app_version`, `language`, `was_redacted` |
+| `themes`, `assignments` | Theme per review, with the taxonomy version, model and prompt version |
+| `review_fee_tags` *(new)* | `review_key`, `fee_topic`, `is_confusion`, `method` |
+
+**Weekly output**
+
+| Table | Key columns |
+|---|---|
+| `runs` | `run_id`, `iso_week`, `window_from`, `window_to`, `stage`, `status`, `manifest` (counts, tokens, versions) |
+| `pulses` | `pulse_id`, `iso_week`, `version`, `body`, `word_count`, `status` |
+| `evidence` | `owner_type`, `owner_id`, `section`, `ref_type` (`review`, `question`, `fact`), `ref_id`. **One row for every supporting id**, so a theme of 37 reviews has 37 rows |
+| `explainers` | `explainer_id`, `version`, `topic`, `title`, `bullets`, `short_answer`, `status` |
+| `explainer_facts` | `bullet_no`, `fact_id`, `fact_hash`, `source_url` |
+| `explainer_keys` | `question_key` answered by this explainer |
+
+**Response loop**
+
+| Table | Key columns |
+|---|---|
+| `questions` | `question_id`, `text` (redacted), `pii_kinds`, `question_key`, `key_method`, `received_at`, `iso_week`, `status`, `outcome`, `origin` (`sample`, `form`, `csv`) |
+| `agent_runs` | `question_id`, `attempt`, `agent`, `started_at`, `ended_at`, `status`, `result` (ids and scores), `error_kind` |
+| `drafts` | `draft_id`, `question_id`, `status`, `current_version` |
+| `draft_versions` | `version`, `text`, `fact_id`, `source_url`, `last_checked`, `origin` (`fact`, `canonical`, `human`), `explainer_ref`, `flags`. **Rows are added, never updated** |
+| `routing_notes` | `question_id`, `team`, `reason`, `theme_id`, `asked_this_week`, `flags` |
+
+**Gate and housekeeping**
+
+| Table | Key columns |
+|---|---|
+| `actions` | `action_id`, `type`, `subject_id`, `subject_version`, `destination_key`, `payload`, `payload_hash`, `status` |
+| `approvals` | `action_id` (unique), `decision`, `payload_hash`, `approver`, `decided_at` |
+| `executions` | `action_id` (**unique**), `state`, `started_at`, `finished_at`, `result_code`, `external_ref` |
+| `token_ledger` | `day`, `loop`, `stage`, `tokens` |
+| `sessions`, `meta` | Hashed session tokens; salt fingerprint; schema version |
+
+The unique `action_id` in `executions` is what makes "one approval, one action, once" a database fact instead of a promise (AG-4).
+
+### 6.2 What is never stored
+
+- The original text of a question or review, if it contained personal data
+- Reviewer names, avatars or store ids
+- **The email recipient.** `destination_key` holds a name such as `weekly_recipient`; the address is a hosting secret, shown only to a signed-in approver
+- Visitor IP addresses, which are used in memory for rate limits only
+
+### 6.3 Life cycles
+
+```mermaid
+stateDiagram-v2
+    direction LR
+    state "Question and draft" as Q {
+        [*] --> received
+        received --> processing
+        processing --> pending_review: draft
+        processing --> closed: refused, not covered or clarification
+        processing --> received: restart or retry
+        processing --> failed: 3 attempts
+        pending_review --> pending_review: edit adds a version
+        pending_review --> ready: approved
+        pending_review --> rejected: rejected
+    }
+```
+
+```mermaid
+stateDiagram-v2
+    direction LR
+    state "Action" as AC {
+        [*] --> pending
+        pending --> rejected: human rejects
+        pending --> void: content changed
+        pending --> approved: human approves
+        approved --> calling: claimed once
+        calling --> done: confirmed
+        calling --> failed: confirmed, nothing changed
+        calling --> unknown: no clear answer
+        unknown --> done: human finds it there
+        unknown --> failed: human finds it missing
+    }
+```
+
+A `failed` action is never re-run. "Try again" creates a new action that needs its own approval.
+
+## 7. The guard
+
+One package used by both loops. It replaces two filters that each miss things the other catches (finding F5).
+
+### 7.1 `SafeText`: redaction you cannot skip
+
+```python
+class SafeText:
+    """Text that has been through the guard. Only guard.redact() can create one."""
+    value: str
+    kinds: tuple[str, ...]   # kinds of personal data removed, never the values
+
+def redact(raw: str) -> SafeText: ...
+```
+
+- The store's insert functions, the LLM gateway and every agent accept **`SafeText`, not `str`**, for user and review text.
+- Creating one outside `guard` raises an error, and the import test (section 3.1) checks for attempts.
+- The original string exists only inside the request handler or the review reader, and is dropped when `redact()` returns.
+- `SafeText` prints as `<SafeText 84 chars>`, so a stray log line cannot reveal content.
+
+### 7.2 Personal data patterns
+
+| Kind | Source |
+|---|---|
+| PAN in any case, spaced or dashed; OTP; IFSC; "name (at) site (dot) com" | BoloSIP |
+| UPI id, @handle, demat id, masked numbers, order, ticket and client ids, URLs | Pulse |
+| Aadhaar, phone, email, account or folio numbers, long digit runs | Both, merged |
+| "acc 12345678"; digits written as words, in English and Hinglish | **New.** Both miss these today |
+| Personal names | Pulse's check. A clear cue ("my name is…", "Mr …", a sign-off) is redacted. A pair of capitalised words is only flagged, because it is often wrong |
+
+**Not personal data:** rupee amounts, scheme ISINs, toll-free 1800 numbers.
+
+### 7.3 Advice and returns
+
+The current guard blocks real fee questions (finding F4), because "sell" alone counts as advice. The new one looks for a **decision**, not a word.
+
+| Step | Rule | Example |
+|---|---|---|
+| 1 | Decision wording is refused, in English or Hinglish | "Should I buy…", "which is better", "invest karna chahiye" |
+| 2 | Requests for returns or predictions are refused | "What return will I get?" |
+| 3 | A fee term with a factual frame (what, why, how much, when) passes, even with "sell", "buy" or "profit" | "Why was GST deducted from my profit?" |
+| 4 | "Should I" followed by pay, plus a fee term, is a factual question | "Should I pay AMC for my demat account?" |
+| 5 | A request to judge a fee is refused as opinion | "Is the brokerage too high?" |
+
+Steps 1 and 2 are checked first, so "Why are charges high, and should I sell?" is refused.
+
+**Two strictness levels.** The *input* check above is tolerant of context. The *output* check, used on drafts, pulses, explainers and quotes, has no exceptions: any advice wording or return figure blocks the text (SC-2, SC-3).
+
+### 7.4 Where it runs
+
+| Boundary | Check | If it finds something |
+|---|---|---|
+| Question or review enters | Redact | Continue with redacted text, record the kind |
+| Human saves an edit | Redact + output check | Show the problem and do not save personal data |
+| Before any LLM call | Scan again | Block the call |
+| LLM reply | Output check | Discard it and use the source text |
+| Action is created | Full scan of the payload | No action is created |
+| Log line is written | Scan | Replace with `[redacted]` |
+
+## 8. Corpus and retrieval
+
+### 8.1 One fact, one record
+
+BoloSIP's chunk format, with five new fields:
+
+```json
+{
+  "id": "groww:dp_charge:amount",
+  "set": "platform",
+  "product": "equity_delivery",
+  "topic": "dp_charge",
+  "text": "Groww lists a DP charge of ₹20 plus GST for each sell transaction from a demat account: ₹3.5 to the depository and ₹16.5 to Groww.",
+  "fact_key": "groww.dp_charge.total",
+  "fact_value": "20 INR + GST",
+  "authority": 1,
+  "source_url": "https://groww.in/pricing",
+  "source_name": "Groww pricing",
+  "as_of": "20 Dec 2026"
+}
+```
+
+| New field | Purpose |
+|---|---|
+| `set` | `scheme`, `platform` or `regulator`. Lets a "not covered" reply name what was searched (RL-6) |
+| `product` | Separates delivery, intraday, F&O, MTF and mutual funds. Their fees differ |
+| `fact_key`, `fact_value` | Finds two pages stating the same fact differently |
+| `authority` | Order of trust. 1 is highest |
+
+A `fact_hash` is calculated from the text with dates removed, so a new "last checked" date does not look like a changed fact.
+
+### 8.2 How each set is maintained
+
+| Set | Method |
+|---|---|
+| **A. HDFC schemes** | BoloSIP's parser reads the 27 scheme pages |
+| **B. Groww charges** | **Curated facts with a live check.** A person writes each fact once and lists the exact phrases the page must contain, such as `₹16.5`. The daily job confirms those phrases are still there |
+| **C. Regulators** | As set B |
+
+Set B is curated because pricing pages are laid out for people and change shape. A parser that misreads a table produces a confident wrong fee. A missing phrase simply raises a flag.
+
+### 8.3 Daily source check
+
+```mermaid
+flowchart LR
+    A[Fetch pages] --> B[Parse set A<br/>Check phrases in B and C]
+    B --> C{Safe to publish?}
+    C -->|yes| D[Run tests] --> E[Commit to main] --> F[App redeploys]
+    C -->|too many changes,<br/>phrase missing| G[Open a pull request<br/>showing old and new facts]
+    G --> H([Human reviews]) --> E
+```
+
+- Runs in GitHub Actions, as BoloSIP's does now.
+- **Change from today:** a blocked refresh opens a **pull request with the difference**, not only an issue. The present block has stood since 9 Dec 2026, with nothing prompting a decision.
+- If a page cannot be read, the last good copy is kept with its **old** date, so the interface shows it ageing.
+
+### 8.4 Conflicts
+
+At build time, facts with the same `fact_key` and different values produce a conflict record. The lowest `authority` number is used for answers, and the Sources view shows every conflict (section 6 of the problem statement).
+
+Pages we do not cite can be listed as **watch only**. Groww's brokerage calculator is the first: it shows ₹18.25 where the pricing page shows ₹20.
+
+### 8.5 Retrieval
+
+1. Resolve the scheme and product by name, using BoloSIP's alias method.
+2. Search only the relevant set, filtered by product or scheme.
+3. Accept the best match only above that set's threshold. Otherwise it is a miss.
+
+**Thresholds must be measured again**, per set. BoloSIP's values (0.70 without a scheme, 0.62 with one) were tuned on fund questions with a thin margin, and adding fee facts changes what sits nearby. A held-out set is kept aside and run once.
+
+## 9. LLM gateway
+
+Every model call goes through one function:
+
+```python
+async def complete(task: Task, user: SafeText | FactText, schema: type[M]) -> M | None
+```
+
+It returns `None` on any problem, and **every caller has a plan for `None`**.
+
+| Task | Loop | Without the LLM |
+|---|---|---|
+| Assign reviews to themes, with fee fields | Weekly | The run pauses and resumes later |
+| Write theme summaries and action ideas | Weekly | The run pauses and resumes later |
+| Reword a fact to fit the question | Response | The stored fact text is used |
+| Second opinion on advice | Response | Rules decide alone |
+
+The second opinion can only make a result **stricter**. It can never clear something the rules refused.
+
+### 9.1 One budget
+
+Groq's free plan allows 200,000 tokens a day and 8,000 a minute. The two projects each plan to use most of that alone (finding F8).
+
+| Rule | Value |
+|---|---|
+| Our own daily cap, both loops together | 180,000 tokens |
+| Held for the weekly loop until its run finishes | 60,000 on Mondays |
+| Per-minute pacing | Weekly calls wait. Response calls do not wait and use the source text instead |
+| Where it is counted | `token_ledger`, so a restart does not reset it |
+| If the count cannot be read | No calls that day |
+
+### 9.2 Prompt safety
+
+- Review and question text is passed as **data in a marked field**, with short ids instead of real ones.
+- No prompt offers the model a tool. It cannot reach Google, the database or the web.
+- Output must fit a schema. Ids outside the supplied list are dropped.
+- Numbers, dates and links in the output must exist in the source text.
+
+## 10. The response loop
+
+### 10.1 One question, start to finish
+
+```mermaid
+sequenceDiagram
+    actor H as Approver
+    participant API
+    participant G as Guard
+    participant DB as Store
+    participant AG as Five agents
+    participant O as Orchestrator
+    participant R as Reviewer
+
+    H->>API: Submit question
+    API->>G: redact(raw)
+    G-->>API: SafeText
+    API->>DB: Save question (received)
+    API-->>H: Accepted, with question id
+    Note over DB,AG: A background worker picks it up
+    DB->>AG: SafeText + question key
+    par in parallel
+        AG->>AG: Canonical answer
+    and
+        AG->>AG: Platform charges
+    and
+        AG->>AG: Scheme facts
+    and
+        AG->>AG: Voice of customer
+    and
+        AG->>AG: Compliance
+    end
+    AG-->>O: Five results
+    O->>O: Choose by fixed order
+    O->>R: Draft + cited fact
+    R-->>O: Pass, flags or block
+    O->>DB: Draft, routing note, agent results (one transaction)
+    H->>API: Approve, edit or reject
+```
+
+### 10.2 Agent contract
+
+```python
+@dataclass(frozen=True)
+class AgentInput:
+    question: SafeText
+    question_key: str
+    iso_week: str
+
+@dataclass(frozen=True)
+class AgentResult:
+    agent: str
+    status: Literal["hit", "miss", "block", "clarify", "error"]
+    margin: float = 0.0              # score minus that set's threshold
+    fact_id: str | None = None
+    explainer_ref: str | None = None
+    searched: tuple[str, ...] = ()   # names of the source sets searched
+    reason: str = ""                 # fixed code, never free text
+    review_ids: tuple[str, ...] = ()
+```
+
+Agents read and return. They do not see each other's results, write to the database or call the gate. The question arrives already redacted, and results have no free-text field, so agent state has nowhere to hold personal data (SC-1).
+
+| Agent | Method | LLM | Can it set the answer? |
+|---|---|---|---|
+| **Canonical answer** | Looks up an active explainer by question key | No | Yes |
+| **Platform charges** | Searches sets B and C | No | Yes |
+| **Scheme facts** | BoloSIP's pipeline over set A | No | Yes, or asks which scheme |
+| **Voice of customer** | Counts this week's matching questions and finds the related theme and reviews | No | No. Routing note only |
+| **Compliance** | Guard rules, then an optional second opinion | Optional | Can only block |
+
+Each agent has 10 seconds. Start and end times are stored, so running in parallel can be shown and not just claimed.
+
+### 10.3 Orchestrator
+
+The first rule that matches decides:
+
+| # | Condition | Outcome |
+|---|---|---|
+| 1 | Compliance returned an error or timed out | Retry. After 3 attempts the question is `failed` and shown to a human |
+| 2 | Compliance blocked it | `refused`, using a fixed reply with an official education link |
+| 3 | An active canonical answer exists | `draft`, word for word (CN-5) |
+| 4 | A scheme is named and Scheme facts has a hit | `draft` from that fact |
+| 5 | Platform or Scheme facts has a hit | `draft` from the one with the larger margin. If equal, Platform |
+| 6 | Scheme facts needs to know which scheme | `needs_clarification` |
+| 7 | Nothing matched | `not_covered`, listing every set searched |
+
+An error in any agent other than Compliance counts as a miss and adds a flag. A draft uses **one** fact. If a question asks two things, the reply answers the first and says the other can be asked separately.
+
+### 10.4 Reviewer
+
+It receives the draft and the cited fact, and does not know which agent chose it.
+
+| # | Check | If it fails |
+|---|---|---|
+| R1 | 1 to 3 sentences | Block |
+| R2 | Exactly one link, on the allow-list and matching the cited fact | Block |
+| R3 | Every number and date in the draft is in the fact | Block |
+| R4 | No personal data | Block |
+| R5 | No advice, opinion or return figures | Block |
+| R6 | Formal language: no slang, emoji, exclamation marks or promises | Block |
+| R7 | The fact is not in conflict with another page | Flag |
+| R8 | The fact was checked in the last 30 days | Flag |
+| R9 | The match was only just above the threshold | Flag |
+| R10 | Personal data was removed from the question | Flag |
+
+- A blocked **LLM** wording is replaced by the stored fact text and checked again.
+- A blocked **human** edit is returned with the reason, and the previous version stays.
+- Flags do not stop approval. They appear beside the draft.
+
+### 10.5 Routing note
+
+| Field | Example |
+|---|---|
+| Team | Support, Payments, Trading, Product (pricing), Compliance |
+| Reason | `fee_question_canonical` |
+| Related theme | Charges & fees, with review ids |
+| Asked this week | 5 times, 14 to 20 Dec 2026 |
+| Flags | Source conflict; personal data removed |
+
+The team comes from `question_keys.yaml`. The note is a separate table and a separate API field, so it cannot end up in a reply by accident.
+
+## 11. The weekly loop
+
+```mermaid
+flowchart LR
+    A[1. Ingest<br/>and redact] --> B[2. Classify<br/>themes + fee fields]
+    B --> C[3. Rank<br/>top 3]
+    B --> D[4. Fee confusion]
+    Q[(Questions)] --> E[5. Repeated<br/>questions]
+    C --> F[6. Compose<br/>pulse]
+    D --> F
+    E --> F
+    D --> G[7. Build<br/>explainer]
+    F --> H[8. Check]
+    G --> H
+    H --> I[9. Create<br/>approval items]
+    I --> J([Waiting for approval])
+```
+
+Each stage saves its result before the next begins. A restart or a spent token budget resumes from the last finished stage. The run is **complete at stage 9** (WL-8).
+
+### 11.1 Fee confusion (WL-3)
+
+This runs separately from theme ranking, because fees reached the top three in only one of five weeks (finding F6).
+
+1. **Select** reviews in the *Charges & fees* theme, plus any other review that matches a fee term.
+2. **Tag** each with a `fee_topic` (brokerage, DP charge, statutory charge, penalty, MTF, subscription, bank charge, unexplained deduction) and `is_confusion`: the reviewer did not know about, understand or see the charge. A complaint that a fee is high is **not** confusion.
+3. **Group** fee topics into explainer topics using `explainers.yaml`. "Charges when you sell shares" covers brokerage, DP, statutory and unexplained deductions.
+4. **Choose** the group with the most confusion over the **last 4 weeks**, with at least 3 reviews. One week has only about 7 to 15 fee reviews, too few to rank alone.
+5. If nothing qualifies, the pulse says no recurring fee confusion was found. It never invents one.
+
+The 51 fee reviews already read by hand become the labelled test set for this step.
+
+### 11.2 The pulse (WL-4)
+
+Code writes every heading, count, rating, window and quote. The LLM writes only theme summaries and action ideas, which may not contain digits.
+
+| Section | Word allowance *(estimate)* | Evidence stored |
+|---|---|---|
+| Header with window and review counts | 25 | Review ids |
+| Top 3 themes | 60 | All review ids per theme |
+| 3 verbatim quotes | 65 | 3 review ids |
+| 3 action ideas | 45 | Theme ids |
+| Fee confusion | 25 | Review ids |
+| Repeated questions, up to 2 | 30 | Question ids |
+| **Total** | **250 maximum** | |
+
+If it is over 250 words, summaries are shortened first, then the second repeated question becomes "1 more in the app". Quotes are never cut to fit. Each quote must also pass the returns check, which Pulse does not do today (SC-3).
+
+### 11.3 The explainer (WL-5, WL-6)
+
+- `explainers.yaml` lists which facts a topic uses, in order. **Each bullet is built from one fact.** The LLM is not needed.
+- Checks: 6 bullets or fewer, each bullet linked to a fact, exactly two source pages, and the short answer passes the reviewer (R1 to R6).
+- **Last checked** is the oldest date among the facts used, so it is never more optimistic than the evidence.
+- If the content matches the active version, no new version is created and no approval is requested.
+
+### 11.4 Getting reviews in
+
+| Route | Use |
+|---|---|
+| CSV upload | The brief's route. Also loads the existing reviews once, already redacted |
+| Public Play Store reader | The weekly default, from Pulse |
+
+Both use the same redaction and the **same salt** as Pulse, so review ids stay stable. A changed salt stops the import.
+
+## 12. The connection
+
+### 12.1 Question keys (CN-2)
+
+A key looks like `fee.dp_charge.equity_delivery` or `scheme.exit_load.hdfc-mid-cap`.
+
+| Step | Method |
+|---|---|
+| 1 | Match phrases from `question_keys.yaml` |
+| 2 | Otherwise, compare with each key's example wordings using the same embeddings |
+| 3 | Otherwise, compare with this week's other unmatched questions. Close ones share an `unmapped.*` key |
+
+Step 3 matters: a question nobody planned for is exactly what Product needs to hear about (CN-3). `key_method` records which step matched, and an approver can correct a key.
+
+### 12.2 Questions to pulse (CN-1)
+
+```sql
+SELECT question_key, COUNT(*) AS asked
+FROM questions
+WHERE iso_week = :week
+  AND outcome <> 'refused'
+GROUP BY question_key
+HAVING COUNT(*) >= 5;
+```
+
+- Weeks run Monday to Sunday in IST, by the time a question was received.
+- Questions refused as advice are not counted. Those not covered are.
+- No identity is stored, so five questions from one person count as five. The pulse says "asked 5 times", never "5 users".
+- A **live preview** of the current week uses the same query, with no LLM. The demonstration relies on it.
+
+### 12.3 Explainer to replies (CN-4 to CN-6)
+
+```mermaid
+stateDiagram-v2
+    direction LR
+    [*] --> proposed: weekly loop
+    proposed --> active: approved as canonical
+    proposed --> rejected: rejected
+    active --> superseded: newer version approved
+    active --> paused: source changed or over 30 days old
+    paused --> active: approved again
+```
+
+- Only one version of a topic can be `active`. A database rule enforces it.
+- **Pausing is automatic.** On every start and corpus reload, each active explainer's stored `fact_hash` values are compared with the current corpus. Any difference pauses it.
+- While paused, the Canonical agent returns a miss. Questions are drafted from the current fact and flagged.
+- Each reuse stores `explainer_ref`, which gives the "reused N times" count.
+
+## 13. The approval gate
+
+### 13.1 Action types
+
+| Type | What approval does | Leaves the system? |
+|---|---|---|
+| `append_pulse` | Appends the pulse to the running Google Doc | Yes |
+| `append_explainer` | Appends the explainer to the same Doc | Yes |
+| `create_email_draft` | Creates one Gmail draft | Yes |
+| `activate_explainer` | Makes the explainer canonical | No |
+| `mark_reply_ready` | Marks a reply as ready for support to use | No |
+
+Each is separate (AG-1). Nothing is linked: approving one cannot start another.
+
+**When the action row is created.** The weekly loop creates its actions when it finishes. A reply's action is created at the moment the approver decides, from the draft version shown on screen. An edit to a draft therefore changes that draft and nothing else (E2).
+
+### 13.2 What the approver sees
+
+The exact text, the destination by name, the tool to be called, the evidence, any flags, and the word or bullet count. The screen shows **the stored payload itself**, not a fresh rendering, so what is seen is what is written (AG-2).
+
+### 13.3 Approving
+
+```mermaid
+sequenceDiagram
+    actor H as Approver
+    participant G as Gate
+    participant DB as Store
+    participant X as Executor
+    participant M as MCP server
+
+    H->>G: Approve action, with the hash shown on screen
+    G->>DB: Begin transaction
+    G->>DB: Still pending? Hash matches the current content and destination?
+    alt anything changed
+        G->>DB: Mark void
+        G-->>H: Content changed. Please review again
+    else unchanged
+        G->>DB: Save approval and one execution row
+        G->>DB: Commit
+        G->>X: Execute
+        X->>M: Connect and check tools (may be retried)
+        X->>DB: State = calling
+        X->>M: Write, once
+        M-->>X: Result
+        X->>DB: done, failed or unknown
+        X-->>H: Result
+    end
+```
+
+- **The hash** covers action type, content, destination and subject version. Editing the content or changing the Doc makes the approval invalid (AG-3).
+- **Double clicks** and two open tabs are harmless: the second request finds the action no longer pending.
+- Internal actions are completed inside the same transaction and never call MCP.
+
+### 13.4 Writing exactly once (AG-5)
+
+Pulse's MCP client retries up to three times on errors that include **timeouts**. That is safe when replacing a whole document. For an append it is not: a timeout can arrive *after* Google added the text, and a retry would add it twice.
+
+| Phase | Retry? |
+|---|---|
+| Connecting, waking the server, listing tools | Yes. Nothing has been written |
+| The write call itself | **Never** |
+
+| Response | Result |
+|---|---|
+| Success, with the expected document or draft id | `done` |
+| A refusal that states nothing changed: rate limit, sign-in, permission, not found, invalid input | `failed` |
+| `OUTCOME_UNKNOWN`, a timeout, a dropped connection, or any 5xx | `unknown` |
+
+Every appended entry ends with a reference such as `Ref: SD-7F3A21`. For an `unknown` result, the approver looks for that reference in the Doc and chooses "It is there" or "It is not there".
+
+If the app stops mid-action, recovery depends on the saved state. `approved` but not `calling` means nothing was sent, so it continues. `calling` becomes `unknown`.
+
+### 13.5 Content formats
+
+- **Doc entry:** the MCP append tool inserts plain text, so entries use plain headings and full URLs, not Markdown.
+- **Email draft:** contains the **pulse itself** and a link to the running Doc. A link alone would mislead if the append had not been approved yet.
+- **Draft only:** the tool mapping rejects any tool whose name contains "send", when loaded and again when called (AG-7).
+
+## 14. HTTP API
+
+JSON throughout. Errors are `{"error": "<message>", "code": "<code>"}`.
+
+| Method and path | Who | Purpose |
+|---|---|---|
+| `GET /api/health` | Anyone | Version, corpus age, scheduler state, LLM on or off |
+| `POST /api/session`, `DELETE /api/session` | Anyone | Sign in, sign out |
+| `GET /api/questions` | Anyone | The queue, with filters for status, outcome and key |
+| `GET /api/questions/{id}` | Anyone | Draft, versions, citation, flags, agent results |
+| `POST /api/questions` | Approver | Add one question |
+| `POST /api/questions/import` | Approver | Add questions from a CSV |
+| `POST /api/drafts/{id}/versions` | Approver | Save an edit as a new version |
+| `POST /api/drafts/{id}/approve` | Approver | Body: `{payload_hash}`. Marks that version ready |
+| `POST /api/drafts/{id}/reject` | Approver | Reject a draft |
+| `GET /api/pulses`, `GET /api/pulses/{week}` | Anyone | Pulse, themes, counts and evidence ids |
+| `GET /api/pulses/preview` | Anyone | Live counts for the current week |
+| `POST /api/runs/weekly` | Approver | Start or resume the weekly loop |
+| `POST /api/reviews/import` | Approver | Import a reviews CSV |
+| `GET /api/sources` | Anyone | Claims, facts, dates, conflicts, corpus age |
+| `GET /api/explainers` | Anyone | Versions, status, keys, reuse counts |
+| `GET /api/actions` | Anyone | Pending and past actions. Destinations are masked for visitors |
+| `POST /api/actions/{id}/approve` | Approver | Body: `{payload_hash}` |
+| `POST /api/actions/{id}/reject` | Approver | Reject |
+| `POST /api/actions/{id}/resolve` | Approver | For `unknown` only: `{found: true or false}` |
+
+There is no endpoint that approves several actions at once, and no endpoint that publishes directly.
+
+## 15. Interface
+
+| View | Contents |
+|---|---|
+| **Queue** | List on the left, selected question on the right: draft, citation with date, flags, routing note, agent results, version history. Approve, edit, reject |
+| **Weekly pulse** | The pulse as it will be written, word count and window. Each count opens the review or question ids behind it. A live panel shows this week's repeated questions |
+| **Sources** | Every claim in use and its source, date and status. Conflicts and ageing facts come first. Shows whether a refresh is blocked |
+| **Approvals** | Pending items with exact text, destination and tool. One decision per item. History below |
+| **Canonical explainers** | Versions, short answer, bullets, sources, keys, status, times reused |
+
+- The disclaimer is in a fixed header on every view.
+- Text is inserted with `textContent`, never as HTML. Links are built only from the allow-list.
+- Approve shows a confirmation naming the action and destination: "Append this pulse to *Support Desk log*?"
+- Works at phone width, by keyboard and in light and dark themes. Meets WCAG AA contrast.
+- Visitors see the same views without action buttons.
+
+## 16. Security and privacy
+
+| Threat | Protection |
+|---|---|
+| A visitor writes to the owner's Google account | Every changing request needs a session. The public can only read |
+| Passcode guessing | Stored as a scrypt hash in a hosting secret. 5 wrong tries lock that address for 15 minutes |
+| Stolen session | Cookie is `HttpOnly`, `Secure` and `SameSite=Strict`. Expires after 12 hours. Stored hashed |
+| Another website triggers an approval | `Origin` and `Host` checks, JSON bodies only, no CORS |
+| Instructions hidden in a review or question | Text is passed as data; the model has no tools; output is checked; only a human can approve |
+| Script injection | `textContent` only, plus a strict content security policy |
+| Spreadsheet formulas in exported CSVs | Cells starting with `=`, `+`, `-` or `@` are escaped |
+| Oversized or malformed uploads | 5 MB and 20,000 row limits. Only mapped columns are read |
+| Personal data in logs or errors | Log guard. Errors carry codes, never the input |
+| Secrets in git | Only `.env.example` is committed. A test scans for key patterns |
+| The MCP server's `send_email` tool | Not mapped, refused by name, and a test proves no path reaches it |
+
+Approver names are not stored. The audit record uses a role label such as `approver-1`.
+
+## 17. Scheduling, concurrency and recovery
+
+### 17.1 The weekly schedule runs inside the app
+
+| Option | Verdict |
+|---|---|
+| **A scheduler inside the app** | **Chosen.** It can use the database directly and catch up after downtime |
+| GitHub Actions | Rejected for the weekly run. From 9 to 19 Dec 2026, BoloSIP's scheduled job started about 6 to 20 hours late. Fine for a daily source check, not for "Monday 09:00" |
+| A separate Railway cron service | Rejected. A volume belongs to one service, so it could not open the database |
+
+Every minute the scheduler asks: *is the last completed week missing a finished run, and is it past Monday 09:00 IST?* If the app was down at 09:00, the run starts when it returns. A unique run per week prevents duplicates.
+
+### 17.2 Concurrency
+
+- One process, one container. SQLite has one writer at a time, with a 5 second wait.
+- A background worker handles **2 questions at once**. Five agents each is comfortable for local search.
+- Only one weekly run at a time, held by a database lock with a heartbeat.
+- A weekly run does not block the queue. They share only the token budget, which has separate allowances.
+
+### 17.3 Restarts
+
+Every source update redeploys the app, so restarts are routine.
+
+| Interrupted work | On restart |
+|---|---|
+| Question in `processing` | Back to `received`, then run again. The half-finished attempt left no draft |
+| Weekly run | Resumes from its last finished stage |
+| Action in `calling` | Becomes `unknown`. A human checks |
+| Shutdown signal | Stops new work and waits up to 30 seconds for any write in progress |
+
+## 18. Failure handling
+
+| Failure | What happens |
+|---|---|
+| Groq is down or the budget is spent | Replies use the stored fact text. The weekly run pauses and resumes |
+| Embedding model fails to load | The app refuses to start, so the weaker keyword search is never used silently |
+| Fewer than 30 detailed reviews in the week | The window widens to 2, then 4 weeks, and the pulse states it |
+| The pulse fails its checks after 2 retries | Run is `failed`, with reasons shown. No action is created |
+| The MCP server is asleep | Connection retries for up to 2 minutes, with "Connecting…" shown |
+| Google sign-in has expired | `failed`, nothing written, with the fix named |
+| An official page disappears | The fact keeps its old date, ages visibly and is flagged |
+| The disk is full | Writes stop, reads continue, health reports it |
+| The corpus and vectors do not match | The app refuses to start |
+
+## 19. Logs and health
+
+One JSON line per event: time, event name, ids, outcome code, duration, counts, tokens. **Never** question, review or draft text.
+
+`GET /api/health` reports corpus age, blocked refresh, last weekly run, next due time, pending approvals, `unknown` actions, and tokens used today. The same facts appear in the interface footer, so a stale system is visible to anyone.
+
+The audit trail is the `approvals` and `executions` tables. Rows are never updated after they reach a final state.
+
+## 20. Testing and evaluation
+
+### 20.1 Test layers
+
+| Layer | Covers |
+|---|---|
+| Unit | Guard tables, question keys, ranking, limits, hashes |
+| Structure | The import rules in section 3.1 |
+| Ported suites | 305 BoloSIP and 427 Pulse test functions, kept for every module carried over |
+| Integration | A fake MCP server that can succeed, refuse, time out, or write and *then* time out |
+| Browser | The five views, sign-in, approval, phone width |
+
+Tests never call Groq or Google.
+
+### 20.2 State comparison
+
+The edit tests (E2) depend on one tool:
+
+```python
+before = snapshot(db)      # {table: {row_id: hash_of_row}}
+client.post(f"/api/drafts/{draft}/reject")
+changed = diff(before, snapshot(db))
+assert changed == {
+    "drafts":    {draft: "updated"},
+    "actions":   {ANY: "added"},      # the decision record for this draft
+    "approvals": {ANY: "added"},
+}
+```
+
+Here `ANY` matches exactly one new row. The comparison covers **every** table, so an unexpected side effect fails the test even if nobody thought to look for it.
+
+### 20.3 Evaluation map
+
+| Eval | How it runs |
+|---|---|
+| **E1 Feasibility** | Loads the sample queue and one real week. Checks every outcome, limit and review id. Runs the weekly loop 3 times |
+| **E2 Edits** | The state comparison for edit, reject, approve, double approve and change-after-approve |
+| **E3 Grounding** | Samples 15 claims with a fixed seed across both loops. Code checks that each trace exists, and **a person confirms the source says the same thing** |
+| **E3 Compliance** | Plants marked PAN, account and phone values in questions *and* reviews, then searches the database file, logs, agent results and outputs for them |
+| **E4 Connection** | The six-question demonstration, then a changed source fact |
+| **E5 Regression** | All ported suites |
+
+Each run writes a dated report to `evals/reports/` with the commit and corpus version.
+
+## 21. Deployment
+
+```mermaid
+flowchart LR
+    subgraph GitHub
+        REPO[Repository] --> CI[Tests]
+        REF[Daily source check] --> REPO
+    end
+    subgraph Railway
+        C[One container<br/>app + embedding model] --- V[(Volume /data<br/>database, vectors)]
+    end
+    subgraph Render
+        M[MCP server]
+    end
+    CI -->|deploy main| C
+    C -->|approved writes| M
+    M --> G[Google Docs, Gmail]
+    C -.-> L[Groq]
+```
+
+| Item | Setting |
+|---|---|
+| Image | BoloSIP's Dockerfile, extended. The embedding model is built in |
+| Copies | One. SQLite and the scheduler both need it |
+| Volume | `/data`, 1 GB, with daily backups |
+| Health check | `/api/health` |
+| User | Not root |
+| Release check | BoloSIP's smoke test, extended: pages load, a fee question is answered, an approval without sign-in is refused |
+| Rollback | Redeploy the previous image. Database changes only ever add, so the older version still runs |
+
+**Publishing mode.** `PUBLISH_MODE=dry_run` uses the fake MCP server and labels every result "dry run". This is the default everywhere except the live site, so a test can never touch the real Google account.
+
+**First launch**
+
+1. Create the running Google Doc by hand and set its id as a secret.
+2. Set the secrets, including the **existing Pulse salt**.
+3. Import the existing reviews as a redacted CSV, with their themes, to avoid classifying them again.
+4. Run the smoke test, then one weekly run in `dry_run`.
+5. Switch to `live`, then switch off the Monday task on the PC.
+
+## 22. Configuration
+
+Limits and thresholds live in `config/settings.toml`, in git. Secrets are hosting variables only.
+
+| Secret | Purpose |
+|---|---|
+| `APPROVER_PASSCODE_HASH` | Sign-in |
+| `SESSION_SECRET` | Protects sessions |
+| `PULSE_SALT` | Keeps review ids stable. Must match Pulse's |
+| `GROQ_API_KEY` | LLM. The app runs without it, but the weekly loop waits |
+| `PULSE_MCP_TOKEN` | Access to the MCP server |
+| `RUNNING_DOC_ID` | Where entries are appended |
+| `WEEKLY_RECIPIENT` | Gmail draft recipient |
+
+| Variable | Default |
+|---|---|
+| `PUBLISH_MODE` | `dry_run` |
+| `LLM_MODE` | `auto` |
+| `DATA_DIR` | `/data` |
+| `PUBLIC_HOST` | Set by hosting |
+
+## 23. Capacity and cost
+
+| Resource | Figure | Basis |
+|---|---|---|
+| Memory | About 0.8 to 1 GB | *Estimate.* BoloSIP measured 680 MB with embeddings, and this adds more |
+| Search | About 30 ms a question | Measured in BoloSIP |
+| Weekly tokens | About 25,000 to 45,000 | *Estimate.* Measured parts: about 100 per review, and 7,500 to 23,000 to write the note |
+| Tokens per reply | About 320, or 0 for a canonical answer | Measured in BoloSIP, for one rewording |
+| Hosting | About $8 to $10 a month | *Estimate.* BoloSIP's plan put it at about $8 |
+
+BoloSIP was deployed on Railway's **Trial** plan. Its own deployment plan said that plan's 1 GB was too tight and recommended **Hobby**. The trial ending is a likely cause of the current outage, though this is not confirmed.
+
+## 24. Decision log
+
+| # | Decision | Alternatives | Reason |
+|---|---|---|---|
+| A1 | One app, one process, one database | Separate services per loop | The link between the loops is then a query, not an integration. One transaction covers a decision and its record |
+| A2 | Plain Python agents | LangGraph, CrewAI | Five fixed agents with typed results. A framework's saved state would be one more place for personal data |
+| A3 | Copy the modules into a new repo | Submodules, packages | Both projects need edits. The originals stay as submitted |
+| A4 | `SafeText` type | Call `redact()` where needed | Forgetting becomes an error, not a leak |
+| A5 | Curated fee facts with live phrase checks | Parse the pricing page | A wrong fee is worse than a flagged one |
+| A6 | Facts in git, not the database | Facts in SQLite | Every change is a reviewable difference |
+| A7 | Explainer built from facts by code | Written by the LLM | Grounding is guaranteed and it costs no tokens |
+| A8 | Never retry a write | Retry on timeout | An append could be written twice |
+| A9 | Scheduler inside the app | GitHub Actions, cron service | Punctual, can catch up, can use the database |
+| A10 | Hash the content and destination at approval | Approve by id alone | What was seen is what is written |
+| A11 | 4-week window for fee confusion | The single week | 7 to 15 fee reviews a week is too few to rank |
+| A12 | Pulse text inside the email | Link only | Correct even if the append is not approved |
+| A13 | Only approvers can submit questions | Open public form | Avoids unmoderated public text and quota abuse |
+| A14 | Starlette | Extend BoloSIP's server, FastAPI | Already installed with `mcp`. Extra FastAPI features are not needed |
+
+## 25. What the mentor's answers could change
+
+The design works with the default for all eight questions. This is what would move if an answer differs.
+
+| Question | If the answer is different | Sections |
+|---|---|---|
+| 1. Extend the corpus | Sets B and C are dropped. The explainer must use a fund fee, such as exit load, which reviews hardly mention. **The largest change** | 8, 11.1, 11.3 |
+| 2. Explainer and gate are new work | None. Both are needed either way | |
+| 3. Agents may be plain code | Add LLM steps to more agents. The contract stays. The token budget gets tight | 9, 10.2 |
+| 4. Loop is complete at "waiting" | Only the wording of E1 | 11 |
+| 5. Short answer for replies | Replies quote chosen bullets instead | 11.3, 12.3 |
+| 6. Order of trust | Change the `authority` values | 8.4 |
+| 7. Sample data | Swap the files in `samples/` | 20 |
+| 8. Evaluator access | Add an evaluator role fixed to `dry_run` | 14, 16 |
+
+## 26. To verify before building on it
+
+Assumptions that have not been tested. Each needs a short trial early, in this order.
+
+| # | Assumption | If it is wrong |
+|---|---|---|
+| V1 | Railway can host this again, with at least 1 GB of memory | Choose another host with a persistent disk |
+| V2 | The Play Store reader works from the host's network | Use the CSV route, uploaded weekly |
+| V3 | Groww's pricing and help pages can be read from GitHub Actions. The scheme pages can | Run the source check from the host or the PC |
+| V4 | The MCP server's Google sign-in still works for append. Only create, replace and draft have been used by Pulse | Sign in again on Render |
+| V5 | One set of thresholds separates fee facts from fund facts | Choose the set by rule before searching |
+| V6 | GitHub Actions is allowed to open pull requests in this repo | Change the repository setting, or keep using an issue |
+
+## 27. Requirement coverage
+
+| Requirements | Section |
+|---|---|
+| WL-1 | 11.4, 7.4 |
+| WL-2 | 6.1, 11 |
+| WL-3 | 11.1 |
+| WL-4 | 11.2 |
+| WL-5, WL-6 | 11.3 |
+| WL-7 | 17.1 |
+| WL-8 | 11, 17.3 |
+| RL-1 | 7.1, 10.1, 14 |
+| RL-2 | 10.1 to 10.4 |
+| RL-3 | 10.3 |
+| RL-4 | 10.4 |
+| RL-5 | 10.5 |
+| RL-6 | 8.1, 10.3 |
+| RL-7 | 10.4, 14 |
+| CN-1 | 12.2 |
+| CN-2, CN-3 | 12.1, 12.2 |
+| CN-4, CN-5, CN-6 | 12.3 |
+| SC-1 | 6.2, 7.1, 7.2, 7.4, 10.2 |
+| SC-2, SC-3 | 7.3, 10.4, 11.2 |
+| SC-4 | 10.4 |
+| SC-5 | 8, 10.4 |
+| AG-1 | 3.1, 13.1 |
+| AG-2 | 13.2 |
+| AG-3 | 13.3 |
+| AG-4 | 6.1, 13.3 |
+| AG-5 | 13.4 |
+| AG-6 | 6.1, 19 |
+| AG-7 | 13.5, 16 |
+| AG-8 | 14, 16 |
+| E1 to E5 | 20 |
+| Interface views | 15 |
