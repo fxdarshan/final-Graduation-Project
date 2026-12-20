@@ -69,7 +69,9 @@ jobs:
           [ "$code" -eq 0 ] || [ "$code" -eq 3 ]
 
       - name: Tests with the real model
-        run: uv run pytest -q -n 4 tests/ported/bolosip tests/corpus
+        run: |
+          uv run pytest -q -n 4 tests/ported/bolosip tests/corpus -k "not test_speed"
+          uv run pytest -q tests/ported/bolosip/test_retrieval.py -k test_speed # needs the machine to itself
 
       - uses: actions/upload-artifact@v5
         with:
