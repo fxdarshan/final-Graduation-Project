@@ -13,7 +13,7 @@ approved: false
 sources:
   nse_levies:
     name: "NSE: SEBI turnover fees, STT and other levies"
-    url: https://www.nseindia.com/static/invest/first-time-investor-sebi-turnover-fees-stt-other-levies
+    url: https://www.nseindia.in/static/invest/first-time-investor-sebi-turnover-fees-stt-other-levies
     set: regulator
     authority: 1
   nse_circular:
@@ -122,9 +122,9 @@ facts:
     products: [intraday]
     key: groww.dp_charge.intraday
     value: "0 INR"
-    text: "Groww lists a DP charge of ₹0 for intraday trades. It applies only when shares leave your demat account."
+    text: "Groww lists a DP charge of ₹0 for intraday trades."
     source: help_report
-    show: [["Intraday Charges:", "DP Charges (per sell transaction): ₹0"]]
+    show: [["Intraday Charges:", "Brokerage:", "whichever is lower", "2.5% of your trade value", "External Charges:", "Stamp Duty: 0.003%", "SEBI Turnover Charges:", "DP Charges (per sell transaction): ₹0"]]
   - id: dp_charge_fno
     topic: dp_charge
     products: [futures, options]
