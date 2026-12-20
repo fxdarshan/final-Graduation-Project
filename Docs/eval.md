@@ -101,6 +101,19 @@ First runs, before any fix.
 
 The two wrong facts were both the DP charge: once for "how many times", and once for a rejected order. The fixes are in the code, and all 100 questions are now regression tests. As in phase 1, one author wrote the questions and the code, so the fresh batch is the better guide. The 10 questions from a second person (H2) matter more than these.
 
+**All sets with the real search model**, on GitHub at commit `5c00477`. The fee rows are after the fixes. The scheme rows are BoloSIP's own questions, unchanged.
+
+| Set | Correct | Safe miss | **Wrong** | In the top 3 |
+|---|---|---|---|---|
+| fees | 35 of 35 | 0 | 0 | - |
+| fees_holdout | 40 of 40 | 0 | 0 | - |
+| fees_fresh | 60 of 60 | 0 | 0 | - |
+| facts | 324 of 324 | 0 | 0 | 100% |
+| paraphrases | 79 of 81 | 2 | 0 | 100% |
+| general | 22 of 23 | 1 | 0 | 100% |
+| holdout | 59 of 60 | 1 | 0 | 100% |
+| holdout2 | 40 of 40 | 0 | 0 | 100% |
+
 ## 4. Question sets
 
 ### 4.1 Carried over from BoloSIP
