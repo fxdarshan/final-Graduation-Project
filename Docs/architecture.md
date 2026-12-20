@@ -419,7 +419,7 @@ BoloSIP's chunk format, with six new fields:
   "text": "Groww lists a DP charge of ₹20 plus GST for each sell transaction from a demat account: ₹3.5 to the depository and ₹16.5 to Groww.",
   "fact_key": "groww.dp_charge.total",
   "fact_value": "20 INR + GST",
-  "authority": 1,
+  "authority": 2,
   "source_url": "https://groww.in/pricing",
   "source_name": "Groww pricing",
   "valid_from": null,
@@ -478,9 +478,11 @@ Pages we do not cite can be listed as **watch only**. Groww's brokerage calculat
 4. Search only the relevant set, filtered by product or scheme.
 5. Accept the best match only above that set's threshold. Otherwise it is a miss.
 
+**Fees are found by name, not by similarity (changed in phase 2).** Steps 4 and 5 describe the scheme facts. The 34 fee facts differ mostly by product, such as STT on futures and STT on options, and a similarity score ranks such neighbours almost equally. `corpus/search.py` therefore looks for the name of a fee and a product. A question that names no known fee is a miss, never a guess. Scheme facts keep their own index and thresholds, so adding fees cannot change them.
+
 "I moved from Zerodha. What is Groww's DP charge?" names both, but asks about Groww, so it is answered.
 
-**Thresholds must be measured again**, per set. BoloSIP's values (0.70 without a scheme, 0.62 with one) were tuned on fund questions with a thin margin, and adding fee facts changes what sits nearby. A held-out set is kept aside and run once.
+**Thresholds must be measured again**, if scheme facts change. BoloSIP's values (0.70 without a scheme, 0.62 with one) were tuned on fund questions with a thin margin, and adding fee facts changes what sits nearby. A held-out set is kept aside and run once.
 
 ## 9. LLM gateway
 

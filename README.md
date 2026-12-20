@@ -4,7 +4,7 @@
 
 One system that answers fee questions with a cited official fact and turns weekly app reviews into a pulse and a fee explainer. It combines [BoloSIP](https://github.com/fxdarshan/02-BoloSIP) and [Groww Review Pulse](https://github.com/fxdarshan/03-Groww-Reviews-Dashboard).
 
-**Status: Phase 1, foundation.** The shared guard, database and LLM gateway exist. There is no user interface yet, only a health page.
+**Status: Phase 2, corpus.** The guard, database, LLM gateway and fee facts exist. There is no user interface yet, only a health page.
 
 | Document | Contents |
 |---|---|
@@ -12,6 +12,7 @@ One system that answers fee questions with a cited official fact and turns weekl
 | [Architecture](Docs/architecture.md) | How it is designed |
 | [Implementation plan](Docs/implementation-plan.md) | Phases and progress |
 | [Edge cases](Docs/edge-case.md) | What must happen when things go wrong |
+| [Facts to check](Docs/fact-review.md) | Fee facts and fund changes that wait for a person |
 | [Evaluation plan](Docs/eval.md) | What is measured, how, and what counts as a pass |
 
 ## Run it
@@ -22,6 +23,7 @@ Needs [uv](https://docs.astral.sh/uv/).
 uv sync
 uv run pytest -n 4
 uv run python -m evals.run guard
+uv run python -m supportdesk.corpus.sources --no-write
 uv run python -m supportdesk
 ```
 

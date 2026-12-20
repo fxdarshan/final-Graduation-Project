@@ -90,6 +90,17 @@ All of these questions are now known to the code and pass, so they are used up. 
 
 **What this means.** The held-back fifth came from the same author and the same sitting as the rest, so it measured little. The fresh batches are the better guide: the guard misses roughly a third of advice requests in new wording. The limits on harm are elsewhere: replies only quote stored facts, the output check is strict, and a person reviews each draft. E3 must therefore check the **final reply**, not only this filter. For the next measurement, questions should come from someone else.
 
+### 3.2 Phase 2 results (20 Dec 2026)
+
+First runs, before any fix.
+
+| Set | Right | Wrongly "not covered" | Wrong fact given |
+|---|---|---|---|
+| Held-out fee questions | 40 of 40 | 0 | 0 |
+| Fresh batch, messier wording and traps | 48 of 60 | 10 | **2** |
+
+The two wrong facts were both the DP charge: once for "how many times", and once for a rejected order. The fixes are in the code, and all 100 questions are now regression tests. As in phase 1, one author wrote the questions and the code, so the fresh batch is the better guide. The 10 questions from a second person (H2) matter more than these.
+
 ## 4. Question sets
 
 ### 4.1 Carried over from BoloSIP
