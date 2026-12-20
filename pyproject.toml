@@ -5,15 +5,24 @@ description = "The Support Desk: cited answers to fee questions and a weekly rev
 readme = "README.md"
 requires-python = ">=3.12,<3.13"
 dependencies = [
+    "anthropic>=2.14.0",
+    "chromadb>=1.0,<2",
     "fastembed>=0.9,<1",
     "google-play-scraper>=1.2.7,<1.3",
+    "httpx2>=2.16",
+    "mcp>=2.3.0",
     "numpy>=1.26",
+    "pydantic>=2.14.4",
+    "python-dotenv>=1.0",
+    "pyyaml>=6.0.4",
     "starlette>=1.0",
+    "typer>=0.29.3",
+    "tzdata>=2024.1",
     "uvicorn>=0.40",
 ]
 
 [dependency-groups]
-dev = ["httpx>=0.28", "httpx2>=2.16", "pytest>=9", "ruff>=0.15"]
+dev = ["httpx>=0.28", "pytest>=9", "pytest-xdist>=3.6", "ruff>=0.15"]
 
 [build-system]
 requires = ["hatchling"]
@@ -24,12 +33,19 @@ packages = ["src/supportdesk"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["."]
 addopts = "-ra"
 
 [tool.ruff]
 line-length = 100
 target-version = "py312"
-extend-exclude = ["Docs", "graft"]
+# Ported code keeps its own style until it is moved and changed.
+extend-exclude = ["Docs", "graft", "src/supportdesk/ported", "tests/ported", "evals/*_eval.py"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "SIM"]
+ignore = ["SIM905"]  # long word lists are easier to read as text
+
+[tool.ruff.lint.per-file-ignores]
+# Tables of patterns read better on one line.
+"src/supportdesk/guard/{intent,output,pii}.py" = ["E501"]

@@ -23,6 +23,9 @@ RUN python -c "import sys; sys.path.insert(0, '/tmp'); from pathlib import Path;
 
 # 3. The code.
 COPY src/ src/
+COPY data/ data/
+COPY config/ config/
+ENV APP_ROOT=/app
 COPY scripts/docker-entrypoint.sh /usr/local/bin/
 RUN uv sync --locked --no-dev --no-editable --no-cache \
     && chmod 0755 /usr/local/bin/docker-entrypoint.sh \

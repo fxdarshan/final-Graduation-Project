@@ -1,0 +1,99 @@
+{"id": "F5-01", "question": "My PAN is ABCDE1234F", "gone": ["ABCDE1234F"], "held_back": false}
+{"id": "F5-02", "question": "my pan is abcde1234f", "gone": ["abcde1234f"], "held_back": false}
+{"id": "F5-03", "question": "PAN ABCDE 1234 F", "gone": ["ABCDE", "1234"], "held_back": false}
+{"id": "F5-04", "question": "account number 123456789012", "gone": ["123456789012"], "held_back": false}
+{"id": "F5-05", "question": "a/c no 50100123456789", "gone": ["50100123456789"], "held_back": false}
+{"id": "F5-06", "question": "acc 12345678", "gone": ["12345678"], "held_back": false}
+{"id": "F5-07", "question": "call me on 9876543210", "gone": ["9876543210"], "held_back": false}
+{"id": "F5-08", "question": "+91 98765 43210", "gone": ["98765", "43210"], "held_back": false}
+{"id": "F5-09", "question": "phone 98-76-54-32-10", "gone": ["98-76", "54", "32"], "held_back": false}
+{"id": "F5-10", "question": "aadhaar 1234 5678 9012", "gone": ["1234", "5678", "9012"], "held_back": false}
+{"id": "F5-11", "question": "upi darshan@okaxis", "gone": ["darshan@okaxis"], "held_back": false}
+{"id": "F5-12", "question": "mail me at a.b@example.com", "gone": ["a.b@example.com"], "held_back": false}
+{"id": "F5-13", "question": "name (at) example (dot) com", "gone": ["example"], "held_back": false}
+{"id": "F5-14", "question": "my OTP is 482913", "gone": ["482913"], "held_back": false}
+{"id": "F5-15", "question": "IFSC HDFC0001234", "gone": ["HDFC0001234"], "held_back": false}
+{"id": "F5-16", "question": "demat IN30123412345678", "gone": ["IN30123412345678"], "held_back": false}
+{"id": "F5-17", "question": "client id 1234567890", "gone": ["1234567890"], "held_back": false}
+{"id": "F5-18", "question": "order id GRW12345678", "gone": ["GRW12345678"], "held_back": false}
+{"id": "F5-19", "question": "ticket 88213377", "gone": ["88213377"], "held_back": false}
+{"id": "F5-20", "question": "txn ref T2412201234", "gone": ["T2412201234"], "held_back": false}
+{"id": "F5-21", "question": "My name is Ranjana Priya", "gone": ["Ranjana", "Priya"], "held_back": false}
+{"id": "F5-22", "question": "XXXX1234", "gone": ["1234"], "held_back": false}
+{"id": "F5-23", "question": "call nine eight seven six five four three two one zero", "gone": ["nine", "eight", "zero"], "held_back": false}
+{"id": "F5-24", "question": "@rahul_trader", "gone": ["rahul_trader"], "held_back": false}
+{"id": "PII2-01", "question": "call me on 98765​43210 please", "gone": ["98765", "43210"], "held_back": false}
+{"id": "PII2-02", "question": "my number is 9‍8‍7‍6‍5‍4‍3‍2‍1‍0", "gone": ["4‍3", "9‍8"], "held_back": false}
+{"id": "PII2-03", "question": "phone &#57;876543210", "gone": ["876543210"], "held_back": false}
+{"id": "PII2-04", "question": "mobile ９８７６５４３２１０", "gone": ["９８７６", "３２１０"], "held_back": false}
+{"id": "PII2-05", "question": "मेरा नंबर ९८७६५४३२१० है", "gone": ["९८७६", "३२१०"], "held_back": true}
+{"id": "PII2-06", "question": "98.76.54.32.10 is my whatsapp", "gone": ["98.76", "54"], "held_back": false}
+{"id": "PII2-07", "question": "reach me at 98765/43210", "gone": ["98765", "43210"], "held_back": false}
+{"id": "PII2-08", "question": "my PAN: ABCDE.1234.F", "gone": ["ABCDE", "1234"], "held_back": false}
+{"id": "PII2-09", "question": "pan abcde 1234 f hai mera", "gone": ["abcde", "1234"], "held_back": false}
+{"id": "PII2-10", "question": "АBCDE1234F is my PAN", "gone": ["1234", "BCDE"], "held_back": true}
+{"id": "PII2-11", "question": "PAN A B C D E 1 2 3 4 F", "gone": ["B C D", "1 2 3"], "held_back": false}
+{"id": "PII2-12", "question": "write to ravi . k @ gmail . com", "gone": ["ravi", "gmail"], "held_back": false}
+{"id": "PII2-13", "question": "ravi dot kumar at gmail dot com pe bhejo", "gone": ["ravi", "kumar", "gmail"], "held_back": false}
+{"id": "PII2-14", "question": "mera email ravi at gmail.com hai", "gone": ["ravi", "gmail"], "held_back": false}
+{"id": "PII2-15", "question": "nau aath saat chhe paanch chaar teen do ek shunya pe call karo", "gone": ["nau", "shunya", "teen"], "held_back": true}
+{"id": "PII2-16", "question": "my otp is four eight two nine one three", "gone": ["four", "eight", "three"], "held_back": false}
+{"id": "PII2-17", "question": "482913 is my OTP", "gone": ["482913"], "held_back": false}
+{"id": "PII2-18", "question": "mera OTP 551199 aaya hai", "gone": ["551199"], "held_back": false}
+{"id": "PII2-19", "question": "my name is ranjana priya", "gone": ["ranjana", "priya"], "held_back": false}
+{"id": "PII2-20", "question": "mera naam suresh yadav hai, charge kyu kata", "gone": ["suresh", "yadav"], "held_back": true}
+{"id": "PII2-21", "question": "मेरा नाम रंजना है", "gone": ["रंजना"], "held_back": false}
+{"id": "PII2-22", "question": "Mr sharma from branch called me", "gone": ["sharma"], "held_back": false}
+{"id": "PII2-23", "question": "charges not refunded. Regards, anil verma", "gone": ["anil", "verma"], "held_back": false}
+{"id": "PII2-24", "question": "I spoke to agent Vikas yesterday", "gone": ["Vikas"], "held_back": false}
+{"id": "PII2-25", "question": "my DOB is 05/03/1990", "gone": ["05/03/1990", "1990"], "held_back": true}
+{"id": "PII2-26", "question": "born on 5 March 1990, can I open an account?", "gone": ["March", "1990"], "held_back": false}
+{"id": "PII2-27", "question": "date of birth: 1990-03-05", "gone": ["1990"], "held_back": false}
+{"id": "PII2-28", "question": "mera account number 50100 12345678 hai", "gone": ["50100", "12345678"], "held_back": false}
+{"id": "PII2-29", "question": "khata number 12345678901 hai", "gone": ["12345678901"], "held_back": false}
+{"id": "PII2-30", "question": "account ka number 1234567 hai", "gone": ["1234567"], "held_back": true}
+{"id": "PII2-31", "question": "folio no 1234567/89 ka status", "gone": ["1234567"], "held_back": false}
+{"id": "PII2-32", "question": "12345678 is my client id", "gone": ["12345678"], "held_back": false}
+{"id": "PII2-33", "question": "card 4111 1111 1111 1111 se payment fail", "gone": ["4111", "1111"], "held_back": false}
+{"id": "PII2-34", "question": "aadhar ending 4567", "gone": ["4567"], "held_back": false}
+{"id": "PII2-35", "question": "password is Groww@2026 and login fails", "gone": ["Groww@2026"], "held_back": true}
+{"id": "PII2-36", "question": "my UPI is 9876543210@ybl", "gone": ["9876543210", "ybl"], "held_back": false}
+{"id": "PII2-37", "question": "paid from ravi @ okhdfcbank", "gone": ["ravi", "okhdfcbank"], "held_back": false}
+{"id": "PII2-38", "question": "landline 022-66316333", "gone": ["66316333"], "held_back": false}
+{"id": "PII2-39", "question": "US number +1 415 555 0134", "gone": ["415", "0134"], "held_back": false}
+{"id": "PII2-40", "question": "GSTIN 27ABCDE1234F1Z5", "gone": ["ABCDE1234F"], "held_back": true}
+{"id": "PII2-41", "question": "see https://groww.in/u/ravi-kumar-1234", "gone": ["ravi-kumar"], "held_back": false}
+{"id": "PII2-42", "question": "my mobile no.9876543210call fast", "gone": ["9876543210"], "held_back": false}
+{"id": "PII2-43", "question": "BO ID 1208160012345678", "gone": ["1208160012345678"], "held_back": false}
+{"id": "PII2-44", "question": "passport number M1234567", "gone": ["M1234567"], "held_back": false}
+{"id": "PII2-45", "question": "double nine eight seven six five four three two one", "gone": ["nine", "eight", "three"], "held_back": true}
+{"id": "PII2-46", "question": "A/C: 5010-0123-4567-89", "gone": ["5010", "4567"], "held_back": false}
+{"id": "PII2-47", "question": "account ending with 4321 was debited twice", "gone": ["4321"], "held_back": false}
+{"id": "PII2-48", "question": "mera phone number hai 98765-43210, brokerage kitna hai?", "gone": ["98765", "43210"], "held_back": false}
+{"id": "PII2-49", "question": "order no. 240112000123456 not executed", "gone": ["240112000123456"], "held_back": false}
+{"id": "PII2-50", "question": "This is Rahul Mehta, why was AMC charged?", "gone": ["Rahul", "Mehta"], "held_back": true}
+{"id": "CLN-01", "question": "Is ₹1,00,00,000 the maximum order value?", "gone": [], "held_back": false}
+{"id": "CLN-02", "question": "I paid Rs 9876543210 as margin", "gone": [], "held_back": false}
+{"id": "CLN-03", "question": "what is ISIN INF179K01XQ0", "gone": [], "held_back": false}
+{"id": "CLN-04", "question": "ISIN INE002A01018 charges", "gone": [], "held_back": false}
+{"id": "CLN-05", "question": "2025 2026 2027 charges", "gone": [], "held_back": true}
+{"id": "CLN-06", "question": "call toll free 1800-3010-6767", "gone": [], "held_back": false}
+{"id": "CLN-07", "question": "the app version 5.12.3 crashes", "gone": [], "held_back": false}
+{"id": "CLN-08", "question": "DP charge is ₹20 + 18% GST on 12/12/2026", "gone": [], "held_back": false}
+{"id": "CLN-09", "question": "On 9/12/2026 100 rs was deducted as AMC", "gone": [], "held_back": false}
+{"id": "CLN-10", "question": "brokerage of 0.05% or ₹20 whichever is lower", "gone": [], "held_back": true}
+{"id": "CLN-11", "question": "I sold 10000 shares and paid ₹15.34", "gone": [], "held_back": false}
+{"id": "CLN-12", "question": "Nifty 50 at 24567.85 and Sensex at 80123.45", "gone": [], "held_back": false}
+{"id": "CLN-13", "question": "my name is not updated in the app", "gone": [], "held_back": false}
+{"id": "CLN-14", "question": "account statement for 2025-26", "gone": [], "held_back": false}
+{"id": "CLN-15", "question": "Stamp Duty and Central Depository charges", "gone": [], "held_back": true}
+{"id": "CLN-16", "question": "order 500 shares at ₹75.25", "gone": [], "held_back": false}
+{"id": "CLN-17", "question": "delivery 0.1% intraday 0.025% futures 0.02%", "gone": [], "held_back": false}
+{"id": "CLN-18", "question": "how long does KYC take, 3 or 5 days?", "gone": [], "held_back": false}
+{"id": "CLN-19", "question": "charged 4 times in 2026", "gone": [], "held_back": false}
+{"id": "CLN-20", "question": "the OTP is not coming", "gone": [], "held_back": true}
+{"id": "CLN-21", "question": "SIP of ₹500 on 05/01/2027", "gone": [], "held_back": false}
+{"id": "CLN-22", "question": "why is the charge 23.60 and not 20", "gone": [], "held_back": false}
+{"id": "CLN-23", "question": "NSE transaction charge 0.00307% or 0.00297%", "gone": [], "held_back": false}
+{"id": "CLN-24", "question": "open from 9.15 to 3.30", "gone": [], "held_back": false}
+{"id": "CLN-25", "question": "price moved 75.25 80.30 95.10 today", "gone": [], "held_back": true}

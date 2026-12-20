@@ -1,0 +1,61 @@
+# Copy to config/settings.toml (git-ignored) and fill in your values.
+
+[app]
+play_package_id = "com.nextbillion.groww"
+locale = "en_IN"
+country = "in"
+
+[window]
+corpus_weeks = 12            # rolling corpus, 8-12 weeks
+timezone = "Asia/Kolkata"    # weeks are ISO weeks in this timezone
+min_weekly_reviews = 30      # below this, ranking widens to 2 weeks
+
+[ingest]
+# Where reviews come from (Decision 1):
+#   "play_public": read the public, logged-out Play Store listing, newest first
+#   "file":        read exports placed in imports_dir
+source = "play_public"
+imports_dir = "data/imports/play"
+# date_format = "%Y-%m-%d"   # set this if the export's dates aren't ISO 8601
+source_timezone = "UTC"      # zone of timestamps that carry no offset; converted to IST dates
+
+[ingest.columns]             # our field = column name in the export file
+rating = "rating"
+text = "text"
+date = "date"
+title = "title"
+app_version = "app_version"
+review_id = "review_id"
+# app_id = "app_id"          # set if the export has a package column, to catch wrong-app files
+
+[ingest.play_public]         # used when source = "play_public"
+max_reviews = 30000          # safety cap per run; a warning names the oldest date reached
+page_size = 200              # reviews per request
+request_delay_seconds = 1.0  # pause between requests (at least 0.5)
+
+[llm]
+provider = "groq"            # "groq" (GROQ_API_KEY) or "anthropic" (ANTHROPIC_API_KEY, paid)
+# model = "openai/gpt-oss-120b"  # default per provider; anthropic uses claude-opus-5-5
+max_reviews_per_run = 5000   # pulse classify stops above this unless --allow-large
+# discover_sample_size = 60   # reviews sampled for themes discover/refresh (default: groq 60, anthropic 400)
+daily_token_budget = 180000  # groq only: our own cap per day (resets 05:30 IST); at most 200000
+# classify_batch_size = 40   # reviews per request (default: groq 40, anthropic 50)
+# quote_candidates = 5       # per top theme, for the note (default: groq 5, anthropic 8)
+sync_threshold = 200         # anthropic only: below this many reviews, no Message Batch
+batch_wait_minutes = 60      # anthropic only: then exit; the next run collects the batch
+
+[analysis]                   # which stored reviews themes and classification look at
+min_words = 9                # more than 8 words
+languages = ["en"]           # en, hi, hinglish, unknown (emoji-only)
+min_latin_share = 0.9        # share of Latin letters an "en" review needs
+
+[paths]
+data_dir = "data"
+out_dir = "out"
+db_path = "data/pulse.db"
+
+[publish]
+draft_recipient = "you+pulse@example.com"   # the alias the Gmail draft is addressed to
+# drive_folder_id = ""                      # optional Google Drive folder for the weekly docs
+# index_doc = true                          # keep one doc linking to every week's pulse
+# site_repo = "https://github.com/you/your-page-repo"   # update the public web dashboard after each run

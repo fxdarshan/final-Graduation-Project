@@ -20,6 +20,10 @@ FILLED = re.compile(
     r"|RUNNING_DOC_ID|WEEKLY_RECIPIENT)[ \t]*=[ \t]*[\"']?[^\s\"'#]",
     re.M,
 )
+SYNTHETIC = {
+    "tests/ported/pulse/fixtures/play_reviews_synthetic.csv",
+    "tests/ported/pulse/eval/classify_labeled.csv",
+}
 BLOCKED = re.compile(r"(^|/)\.env(?!\.example$)|\.(db|sqlite3?)(-\w+)?$|\.csv$|\.jsonl$", re.I)
 ALLOWED = re.compile(r"^(samples/[^/]+\.csv|evals/datasets/[^/]+\.jsonl)$")
 
@@ -31,7 +35,8 @@ def tracked() -> list[str]:
 
 
 def problem(name: str, text: str) -> str | None:
-    if BLOCKED.search(name) and not ALLOWED.match(name):
+    invented = name in SYNTHETIC and text.startswith("# SYNTHETIC")
+    if BLOCKED.search(name) and not ALLOWED.match(name) and not invented:
         return "blocked file type"
     return "looks like a secret" if KEYS.search(text) or FILLED.search(text) else None
 
@@ -50,6 +55,7 @@ def test_SAF_09_nothing_private_is_tracked():
         (".env.local", ""),
         ("data/pulse.db", ""),
         ("data/reviews.csv", ""),
+        ("tests/ported/pulse/eval/classify_labeled.csv", "review_id,text"),
         ("notes.md", "gsk_" + "a" * 40),
         ("notes.md", "PULSE_SALT=" + "abc"),
     ],
