@@ -1,9 +1,11 @@
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
 from starlette.testclient import TestClient
 
 from supportdesk import config, guard, logs
+from supportdesk.corpus import fees
 from supportdesk.store import db, write
 from supportdesk.web.app import create_app
 
@@ -91,3 +93,16 @@ def test_SC_1_a_pan_reaches_neither_the_database_nor_the_log_nor_the_screen(tmp_
     assert b"ABCDE1234F" not in files
     assert b"[redacted]" in files  # the search itself works
     assert "ABCDE1234F" not in caplog.text + page + shown
+
+
+def test_D5_unapproved_facts_cannot_go_live(tmp_path, monkeypatch):
+    real = fees.load(Path(__file__).parents[1] / "data")
+    for approved in (True, False):
+        corpus = replace(real, approved=approved)
+        monkeypatch.setattr(fees, "load", lambda data, corpus=corpus: corpus)
+        if approved:
+            with make(tmp_path, PUBLISH_MODE="live") as client:
+                assert client.get("/api/health").json()["fee_facts"] >= 30
+        else:
+            with pytest.raises(fees.CorpusError, match="not approved"):
+                make(tmp_path, PUBLISH_MODE="live").__enter__()

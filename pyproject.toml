@@ -40,7 +40,7 @@ addopts = "-ra"
 line-length = 100
 target-version = "py312"
 # Ported code keeps its own style until it is moved and changed.
-extend-exclude = ["Docs", "graft", "src/supportdesk/ported", "tests/ported", "evals/*_eval.py"]
+extend-exclude = ["Docs", "graft", "src/supportdesk/ported", "tests/ported", "evals/*_eval.py", "evals/build_truth.py"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "SIM"]
@@ -49,3 +49,4 @@ ignore = ["SIM905"]  # long word lists are easier to read as text
 [tool.ruff.lint.per-file-ignores]
 # Tables of patterns read better on one line.
 "src/supportdesk/guard/{intent,output,pii}.py" = ["E501"]
+"src/supportdesk/corpus/search.py" = ["E501"]

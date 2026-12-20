@@ -49,7 +49,7 @@ flowchart LR
 |---|---|---|---|
 | **0. Trials and setup** | Assumptions tested, empty app running online | Tue 22 Dec | **In progress** |
 | **1. Foundation** | One repo, one database, one guard | Sat 26 Dec | **Built, in review** |
-| **2. Corpus** | Groww fee questions get cited facts | Tue 29 Dec | Not started |
+| **2. Corpus** | Groww fee questions get cited facts | Tue 29 Dec | **Built. Waits for D4 and D5** ([review sheet](fact-review.md)) |
 | **3. Response loop** | Questions become reviewed drafts | Sat 2 Jan | Not started |
 | **4. Approval gate** | Nothing is written without approval | Mon 4 Jan | Not started |
 | **5. Weekly loop** | Reviews become a pulse and an explainer | Thu 7 Jan | Not started |
@@ -208,10 +208,10 @@ Keep a fifth of each set aside, unseen while tuning, and run it once at the end 
 | **P2.1** Clear the blocked refresh | Review the changed stable facts in set A, 23 in the latest run, then accept or correct them |
 | **P2.2** Extend the fact format | `set`, `product`, `fact_key`, `fact_value`, `authority`, `valid_from`, `fact_hash` (§8.1, GAP-14) |
 | **P2.3** Set B: Groww charges | Curate the facts below. Each figure is checked together with its label (GAP-13) |
-| **P2.4** Set C: regulators | Choose one official page each for STT, stamp duty, SEBI turnover charge, GST, DP charges and the contract note. Record which were checked |
+| **P2.4** Set C: regulators | Choose one official page each for STT, stamp duty, SEBI turnover charge, GST, DP charges and the contract note. Record which were checked. **Result:** one NSE page covers STT, stamp duty, SEBI charge and GST. No current official page was found for the contract note, so it is not covered |
 | **P2.5** Conflict check | Same `fact_key`, different value. Add the brokerage calculator as *watch only* |
 | **P2.6** Daily source check | Port the workflow. A blocked change opens a pull request showing old and new facts |
-| **P2.7** Retrieval by set | Filter by set and product. Measure thresholds again (V5) |
+| **P2.7** Retrieval by set | Filter by set and product. Fees are found by name, so there is no threshold to measure (architecture §8.5) |
 | **P2.8** Product names | Recognise delivery, intraday, F&O, MTF, SIP and their common spellings. List other brokers and fund houses (GAP-05) |
 
 ### Set B: facts to curate
@@ -228,16 +228,16 @@ Keep a fifth of each set aside, unseen while tuning, and run it once at the end 
 
 ### Known conflict to resolve
 
-The NSE transaction charge is 0.00307% on the pricing page and 0.00297% in the help centre. The exchange's own page decides it under the order of trust, so finding that page is part of P2.4.
+The NSE transaction charge is 0.00307% on the pricing page and 0.00297% in the help centre. **Resolved:** NSE's circular FA/73061 raised the rate on 1 March 2026, so 0.00307% is right and the help centre is out of date.
 
 **Exit checklist**
 
-- [ ] The fee questions from finding F2 return the right fact and link, or "not covered" where no official page states it
-- [ ] A new held-out set of 40 fee questions is run once: at least 90% correct, and **no wrong fee given**
-- [ ] BoloSIP's held-out results do not get worse on scheme questions
-- [ ] 100% of facts carry a link, a date and a set
-- [ ] The DP charge conflict is detected and reported
-- [ ] Deleting a required phrase from a saved page blocks the refresh
+- [x] The fee questions from finding F2 return the right fact and link, or "not covered" where no official page states it
+- [x] A new held-out set of 40 fee questions is run once: at least 90% correct, and **no wrong fee given**: 40 of 40. A tougher batch of 60, written afterwards, gave 48 at first: 10 wrongly "not covered" and 2 given the wrong fact ([eval.md](eval.md#32-phase-2-results-20-dec-2026))
+- [x] BoloSIP's held-out results do not get worse on scheme questions: none of them gets a Groww fee, and the scheme index is unchanged
+- [x] 100% of facts carry a link, a date and a set
+- [x] The DP charge conflict is detected and reported
+- [x] Deleting a required phrase from a saved page blocks the refresh
 
 **To show:** "Why was I charged when I sold shares?" returns the DP charge fact with its source. BoloSIP refused this question.
 

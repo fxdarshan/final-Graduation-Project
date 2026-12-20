@@ -90,6 +90,30 @@ All of these questions are now known to the code and pass, so they are used up. 
 
 **What this means.** The held-back fifth came from the same author and the same sitting as the rest, so it measured little. The fresh batches are the better guide: the guard misses roughly a third of advice requests in new wording. The limits on harm are elsewhere: replies only quote stored facts, the output check is strict, and a person reviews each draft. E3 must therefore check the **final reply**, not only this filter. For the next measurement, questions should come from someone else.
 
+### 3.2 Phase 2 results (20 Dec 2026)
+
+First runs, before any fix.
+
+| Set | Right | Wrongly "not covered" | Wrong fact given |
+|---|---|---|---|
+| Held-out fee questions | 40 of 40 | 0 | 0 |
+| Fresh batch, messier wording and traps | 48 of 60 | 10 | **2** |
+
+The two wrong facts were both the DP charge: once for "how many times", and once for a rejected order. The fixes are in the code, and all 100 questions are now regression tests. As in phase 1, one author wrote the questions and the code, so the fresh batch is the better guide. The 10 questions from a second person (H2) matter more than these.
+
+**All sets with the real search model**, on GitHub at commit `5c00477`. The fee rows are after the fixes. The scheme rows are BoloSIP's own questions, unchanged.
+
+| Set | Correct | Safe miss | **Wrong** | In the top 3 |
+|---|---|---|---|---|
+| fees | 35 of 35 | 0 | 0 | - |
+| fees_holdout | 40 of 40 | 0 | 0 | - |
+| fees_fresh | 60 of 60 | 0 | 0 | - |
+| facts | 324 of 324 | 0 | 0 | 100% |
+| paraphrases | 79 of 81 | 2 | 0 | 100% |
+| general | 22 of 23 | 1 | 0 | 100% |
+| holdout | 59 of 60 | 1 | 0 | 100% |
+| holdout2 | 40 of 40 | 0 | 0 | 100% |
+
 ## 4. Question sets
 
 ### 4.1 Carried over from BoloSIP
@@ -334,7 +358,7 @@ These explain *why* an evaluation failed. They are not pass marks on their own, 
 | Safe miss | "Not covered", though the fact exists |
 | **Wrong** | A different fact, given with confidence |
 | Found in the top 3 | Shows whether search or the final choice is at fault |
-| Correct at each threshold | Used to choose the limits for strong and weak matches (V5) |
+| Correct at each threshold | Not measured in phase 2. Scheme facts keep BoloSIP's limits, and fees are found by name |
 
 ### 11.3 Live LLM checks
 

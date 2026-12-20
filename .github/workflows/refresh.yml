@@ -1,0 +1,120 @@
+# Every day: do the official pages still say what our facts say? (architecture section 8.3)
+#
+# Safe changes are tested and committed. Anything else opens a pull request with the old and
+# new facts, for a person to decide. A failed run changes nothing.
+name: Source check
+
+on:
+  schedule:
+    - cron: "30 4 * * *" # 10:00 in India
+  workflow_dispatch:
+  # Until this is on main: a trial run that reads and tests everything but saves nothing.
+  push:
+    branches: [phase-2]
+
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+
+concurrency:
+  group: source-check
+
+env:
+  GH_TOKEN: ${{ github.token }}
+  BOLOSIP_MODEL_CACHE: .cache/models
+  BOLOSIP_RETRIEVER: embed
+  SAVE: ${{ github.ref == 'refs/heads/main' }}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          python-version: "3.12"
+      - uses: actions/cache@v4
+        with:
+          path: .cache/models
+          key: nomic-embed-text-v1.5-fastembed-1
+      - run: uv sync --locked
+      - run: cp data/corpus.json "$RUNNER_TEMP/before.json"
+
+      # 0: all pages agree. 1: some could not be read, their old dates stay. 3: look at it.
+      - name: Fee pages
+        id: fees
+        run: |
+          code=0
+          uv run python -m supportdesk.corpus.sources --summary "$RUNNER_TEMP/report.md" || code=$?
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          [ "$code" -eq 0 ] || [ "$code" -eq 1 ] || [ "$code" -eq 3 ]
+
+      - name: Scheme pages
+        run: |
+          code=0
+          uv run python -m supportdesk.ported.bolosip.ingest || code=$?
+          [ "$code" -le 1 ]
+          uv run python -m evals.build_truth
+
+      - name: What changed
+        id: schemes
+        run: |
+          code=0
+          uv run python -m supportdesk.ported.bolosip.data_diff "$RUNNER_TEMP/before.json" data/corpus.json \
+            --summary "$RUNNER_TEMP/report.md" || code=$?
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          cat "$RUNNER_TEMP/report.md" >> "$GITHUB_STEP_SUMMARY"
+          [ "$code" -eq 0 ] || [ "$code" -eq 3 ]
+
+      - name: Tests with the real model
+        run: |
+          uv run pytest -q -n 4 tests/ported/bolosip tests/corpus -k "not test_speed"
+          uv run pytest -q tests/ported/bolosip/test_retrieval.py -k test_speed # needs the machine to itself
+
+      - uses: actions/upload-artifact@v5
+        with:
+          name: refreshed-data
+          path: |
+            data/
+            evals/datasets/facts.jsonl
+
+      - name: Save safe changes
+        if: env.SAVE == 'true' && steps.fees.outputs.code != '3' && steps.schemes.outputs.code == '0'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data evals/datasets/facts.jsonl
+          git diff --cached --quiet && exit 0
+          git commit -qm "Refresh facts from the official pages"
+          git push origin HEAD:main
+
+      - name: Ask a person about the rest
+        if: env.SAVE == 'true' && (steps.fees.outputs.code == '3' || steps.schemes.outputs.code == '3')
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c source-check
+          git add data evals/datasets/facts.jsonl
+          git commit -qm "Facts that changed on the official pages, for review" --allow-empty
+          git push --force origin source-check # this branch belongs to this job only
+          title="Official pages changed: please review"
+          if [ -n "$(gh pr list --head source-check --json number -q '.[].number')" ]; then
+            gh pr edit source-check --body-file "$RUNNER_TEMP/report.md"
+          elif ! gh pr create --base main --head source-check --title "$title" --body-file "$RUNNER_TEMP/report.md"; then
+            # The repository setting that lets Actions open pull requests is off (trial V6).
+            echo "Open the pull request: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/main...source-check" >> "$RUNNER_TEMP/report.md"
+            n=$(gh issue list --state open --search "$title in:title" --json number -q '.[0].number')
+            if [ -n "$n" ]; then gh issue edit "$n" --body-file "$RUNNER_TEMP/report.md"
+            else gh issue create --title "$title" --body-file "$RUNNER_TEMP/report.md"; fi
+          fi
+
+      - name: Say that the check itself failed
+        if: failure() && env.SAVE == 'true'
+        run: |
+          title="The daily source check failed"
+          link="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          n=$(gh issue list --state open --search "$title in:title" --json number -q '.[0].number')
+          if [ -n "$n" ]; then gh issue comment "$n" --body "Again: $link"
+          else gh issue create --title "$title" --body "Nothing was changed. $link"; fi
