@@ -18,9 +18,26 @@ jobs:
       matrix:
         trial: [pages, reviews]
     steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v6
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
         with:
           python-version: "3.12"
       - run: uv sync --locked --no-dev
       - run: uv run --no-dev python -m supportdesk.trials ${{ matrix.trial }}
+
+  memory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        model: [full, small]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          python-version: "3.12"
+      - run: uv sync --locked --no-dev
+      - run: uv run --no-dev python scripts/measure-model.py ${{ matrix.model }} download
+      - run: uv run --no-dev python scripts/measure-model.py ${{ matrix.model }}
+      - run: uv run --no-dev python scripts/measure-model.py ${{ matrix.model }} noarena
