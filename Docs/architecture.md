@@ -1165,7 +1165,7 @@ Each assumption needs a short trial before anything is built on it.
 | V1 | **Partly tested.** The container runs, keeps its data over a restart and does not run as root. It uses **948 MB** with only the model loaded, so 1 GB is not enough. Railway itself is not tested | Container check on GitHub, limited to 1 GB |
 | V2 | **Passed on GitHub, not yet on the host.** One page of 20 reviews was read | `trials.yml` |
 | V3 | **Passed.** All 5 Groww pages were read, each with its figures beside their labels | `trials.yml` |
-| V4 | Not tested. Needs an approved write | |
+| V4 | **Accepted by Google.** One approved line was added in a single call to a new test Doc. Whether it appears exactly once still needs a person to look, because the app cannot read a Doc back | Tool result: `appended`, 48 characters |
 | V5 | Planned for phase 2 | |
 | V6 | **Not allowed today.** The repository setting for Actions to create pull requests is off, so the fallback (an issue) applies until it is changed | Repository settings |
 | V7 | Not tested. The trial route is ready and needs the host | |
