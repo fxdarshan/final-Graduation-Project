@@ -47,7 +47,7 @@ flowchart LR
 
 | Phase | Delivers | Target date | Status |
 |---|---|---|---|
-| **0. Trials and setup** | Assumptions tested, empty app running online | Tue 22 Dec | Not started |
+| **0. Trials and setup** | Assumptions tested, empty app running online | Tue 22 Dec | **In progress** |
 | **1. Foundation** | One repo, one database, one guard | Sat 26 Dec | Not started |
 | **2. Corpus** | Groww fee questions get cited facts | Tue 29 Dec | Not started |
 | **3. Response loop** | Questions become reviewed drafts | Sat 2 Jan | Not started |
@@ -145,9 +145,9 @@ V5, the retrieval thresholds, is tested in phase 2, because it needs the new fac
 **Exit checklist**
 
 - [ ] The empty app answers at a public address and keeps a file after a redeploy
-- [ ] Memory use is recorded and fits the plan (G2)
+- [ ] Memory use is recorded (done: 948 MB, see architecture §26.1) and fits the chosen plan (G2)
 - [ ] Every trial has a written result, pass or fallback, in architecture §26
-- [ ] CI passes on an empty test suite
+- [x] CI passes (22 tests, lint, secret scan and the container check)
 
 ---
 
