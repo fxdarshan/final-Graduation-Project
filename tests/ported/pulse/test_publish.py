@@ -15,7 +15,7 @@ from mcp.server import MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
 from typer.testing import CliRunner
 
-import supportdesk.ported.pulse.cli as cli
+import tests.ported.pulse.left_behind.cli as cli
 from supportdesk.ported.pulse.config import McpConfig
 from supportdesk.ported.pulse.publish import mcp_client
 from supportdesk.ported.pulse.publish.docs import DOC_URL

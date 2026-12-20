@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import sqlite3
 from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager
 from typing import Any
@@ -15,6 +16,10 @@ from starlette.routing import Route
 from supportdesk import __version__, trials
 from supportdesk.config import Settings
 from supportdesk.corpus import embedder
+from supportdesk.llm.budget import Ledger
+from supportdesk.llm.gateway import Gateway
+from supportdesk.store.db import FILE, open_database
+from supportdesk.store.erase import rescan
 from supportdesk.store.volume import record_start
 
 DISCLAIMER = "Facts-only. No investment advice."
@@ -36,12 +41,30 @@ def memory_mb() -> int | None:
     return int(line.split()[1]) // 1024
 
 
+def prepare_database(settings: Settings) -> bool:
+    """Open and migrate the database, then scan it again if the privacy patterns are newer.
+
+    False if the folder can't be used. A failed migration raises, so the app doesn't start.
+    """
+    try:
+        db = open_database(settings.data_dir)
+    except (OSError, sqlite3.OperationalError):
+        return False
+    try:
+        rescan(db)
+    finally:
+        db.close()
+    return True
+
+
 def create_app(settings: Settings, load_model: Callable[..., Any] = embedder.load) -> Starlette:
     @asynccontextmanager
     async def lifespan(app: Starlette) -> AsyncIterator[None]:
         app.state.model = await run_in_threadpool(load_model, settings.model_cache)
         if settings.require_model and app.state.model is None:
             raise RuntimeError("the embedding model didn't load")
+        app.state.database = await run_in_threadpool(prepare_database, settings)
+        app.state.llm = Gateway(Ledger(settings.data_dir / FILE), mode=settings.llm_mode)
         app.state.starts = record_start(settings.data_dir)
         app.state.reviews_trial = None
         yield
@@ -51,13 +74,15 @@ def create_app(settings: Settings, load_model: Callable[..., Any] = embedder.loa
 
     async def health(request: Request) -> JSONResponse:
         state = request.app.state
-        ok = state.starts is not None
+        ok = state.starts is not None and state.database
         body = {
             "status": "ok" if ok else "storage unavailable",
             "version": __version__,
             "mode": settings.publish_mode,
             "embeddings": state.model is not None,
             "starts": state.starts,
+            "llm": (state.llm.waiting_for() or state.llm.problem or "ok") if ok else None,
+            "tokens_today": state.llm.ledger.used_today() if ok else None,
             "memory_mb": memory_mb(),
         }
         return JSONResponse(body, status_code=200 if ok else 503)

@@ -13,7 +13,7 @@ import pytest
 import yaml
 from typer.testing import CliRunner
 
-import supportdesk.ported.pulse.cli as cli
+import tests.ported.pulse.left_behind.cli as cli
 from supportdesk.ported.pulse.analyze.discover import TaxonomyError, approve, read_taxonomy_file
 from supportdesk.ported.pulse.analyze.evaluate import load_labeled
 from supportdesk.ported.pulse.analyze.reference import UNASSIGNED, check_shares, load_reference

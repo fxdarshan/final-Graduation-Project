@@ -239,11 +239,13 @@ class GroqClient:
                 if status == 429:
                     delay = max(parse_duration(response.headers.get("retry-after")), 1.0)
                     if delay > LONGEST_WAIT:
-                        raise LimitReached(
+                        limit = LimitReached(
                             "Groq's usage limit is reached; it resets in about "
                             f"{math.ceil(delay / 60)} minutes. Finished work is saved, so run "
                             "the same command again later."
                         )
+                        limit.retry_after = delay
+                        raise limit
                     problem = "Groq's rate limit (429)"
                 elif status >= 500:
                     problem = f"Groq error {status}"

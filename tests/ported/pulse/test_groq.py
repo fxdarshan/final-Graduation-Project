@@ -11,7 +11,7 @@ import httpx2
 import pytest
 from pydantic import ValidationError
 
-import supportdesk.ported.pulse.cli as cli
+import tests.ported.pulse.left_behind.cli as cli
 from supportdesk.ported.pulse.analyze.classify import ClassifyResult, classify
 from supportdesk.ported.pulse.config import Settings
 from supportdesk.ported.pulse.llm.budget import DailyBudget

@@ -50,6 +50,8 @@ class LLMError(Exception):
 class LimitReached(LLMError):
     """The provider's daily limit is used up. Finished work is saved; continue later."""
 
+    retry_after: float | None = None  # seconds, when the provider says so
+
 
 class Refused(LLMError):
     """The model declined, even after the server-side fallback."""

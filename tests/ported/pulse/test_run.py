@@ -21,7 +21,7 @@ from zoneinfo import ZoneInfo
 import pytest
 from typer.testing import CliRunner
 
-import supportdesk.ported.pulse.cli as cli
+import tests.ported.pulse.left_behind.cli as cli
 import supportdesk.ported.pulse.compose.pipeline as compose_pipeline
 from supportdesk.ported.pulse.analyze.discover import approve
 from supportdesk.ported.pulse.compose.pipeline import parse_week, write_together
@@ -443,7 +443,7 @@ def test_example_settings_need_no_weekly_export():
 def test_piped_windows_output_never_crashes_on_symbols():
     env = {**os.environ, "PYTHONIOENCODING": "cp1252", "PYTHONUTF8": "0"}
     code = (
-        "import typer, supportdesk.ported.pulse.cli as c\n"
+        "import typer, tests.ported.pulse.left_behind.cli as c\n"
         "c.app.command('symbols')(lambda: typer.echo('\\u25b27 pts'))\n"
         "c.app(['symbols'])"
     )

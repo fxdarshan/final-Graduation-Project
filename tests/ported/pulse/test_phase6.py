@@ -6,13 +6,13 @@ from datetime import timedelta
 
 from typer.testing import CliRunner
 
-import supportdesk.ported.pulse.cli as cli
+import tests.ported.pulse.left_behind.cli as cli
 from supportdesk.ported.pulse.analyze.discover import Proposal
 from supportdesk.ported.pulse.analyze.refresh import compare, describe
 from supportdesk.ported.pulse.analyze.trends import load_trends, version_key
 from supportdesk.ported.pulse.analyze.weeks import last_complete_week
 from supportdesk.ported.pulse.config import Settings, Theme
-from supportdesk.ported.pulse.dashboard import render_dashboard
+from tests.ported.pulse.left_behind.dashboard import render_dashboard
 from supportdesk.ported.pulse.privacy.audit import audit_outputs
 from supportdesk.ported.pulse.publish.index import INDEX_TITLE
 from supportdesk.ported.pulse.store.analysis import active_taxonomy, save_assignments

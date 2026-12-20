@@ -14,7 +14,8 @@ import argparse
 import json
 import sys
 
-from supportdesk.ported.bolosip import config, llm, pipeline
+from supportdesk.ported.bolosip import config, pipeline
+from tests.ported.bolosip.left_behind import llm
 from supportdesk.ported.bolosip.textutil import utf8_output
 
 

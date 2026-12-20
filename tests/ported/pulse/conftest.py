@@ -73,7 +73,7 @@ def row(**fields: Any) -> dict[str, Any]:
 @pytest.fixture(autouse=True)
 def no_real_env_file(monkeypatch):
     """Tests never read the developer's .env, so they behave the same locally and in CI."""
-    monkeypatch.setattr("supportdesk.ported.pulse.cli.load_dotenv", lambda *_args, **_kwargs: False)
+    monkeypatch.setattr("tests.ported.pulse.left_behind.cli.load_dotenv", lambda *_args, **_kwargs: False)
 
 
 @pytest.fixture

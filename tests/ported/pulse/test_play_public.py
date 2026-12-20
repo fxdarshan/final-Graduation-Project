@@ -15,7 +15,7 @@ from zoneinfo import ZoneInfo
 import pytest
 from typer.testing import CliRunner
 
-from supportdesk.ported.pulse.cli import app
+from tests.ported.pulse.left_behind.cli import app
 from supportdesk.ported.pulse.config import ConfigError, PlayPublicSettings, Settings, load_settings
 from supportdesk.ported.pulse.ingest import play_public
 from supportdesk.ported.pulse.ingest.base import IngestError

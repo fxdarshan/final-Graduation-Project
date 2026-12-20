@@ -53,7 +53,7 @@ from supportdesk.ported.pulse.compose.pipeline import (
 )
 from supportdesk.ported.pulse.compose.quotes import QuoteError
 from supportdesk.ported.pulse.config import ConfigError, Settings, load_mcp_config, load_settings
-from supportdesk.ported.pulse.dashboard import render_dashboard
+from tests.ported.pulse.left_behind.dashboard import render_dashboard
 from supportdesk.ported.pulse.ingest.base import IngestError
 from supportdesk.ported.pulse.ingest.pipeline import default_window, make_adapter, run_ingest
 from supportdesk.ported.pulse.llm.budget import DailyBudget
@@ -65,9 +65,9 @@ from supportdesk.ported.pulse.privacy.audit import Finding, audit_database, audi
 from supportdesk.ported.pulse.publish.index import update_index
 from supportdesk.ported.pulse.publish.mcp_client import PublishError, Target
 from supportdesk.ported.pulse.publish.pipeline import PublishReport, check_config, publish_week
-from supportdesk.ported.pulse.publish.site import publish_site
+from tests.ported.pulse.left_behind.publish_site import publish_site
 from supportdesk.ported.pulse.runlog import Session, duration
-from supportdesk.ported.pulse.site import SiteError, render_site, site_data
+from tests.ported.pulse.left_behind.site import SiteError, render_site, site_data
 from supportdesk.ported.pulse.store.analysis import active_taxonomy, theme_counts
 from supportdesk.ported.pulse.store.db import DatabaseError, connect, connect_readonly, set_meta
 

@@ -3,5 +3,7 @@
 !uv.lock
 !README.md
 !src
+!data
+!config
 !scripts
 **/__pycache__

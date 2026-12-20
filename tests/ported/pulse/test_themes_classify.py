@@ -17,7 +17,7 @@ import pytest
 import yaml
 from typer.testing import CliRunner
 
-import supportdesk.ported.pulse.cli as cli
+import tests.ported.pulse.left_behind.cli as cli
 from supportdesk.ported.pulse.analyze import classify as classify_mod
 from supportdesk.ported.pulse.analyze.classify import ClassifyError, ClassifyResult, ReviewResult, classify
 from supportdesk.ported.pulse.analyze.corpus import is_eligible, load_corpus, word_count

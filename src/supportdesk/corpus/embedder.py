@@ -1,4 +1,4 @@
-"""Loads the embedding model. Phase 1 replaces this with BoloSIP's full embedder."""
+"""Loads the embedding model. Phase 2 joins this with BoloSIP's full embedder in `ported`."""
 
 from __future__ import annotations
 

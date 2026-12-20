@@ -4,7 +4,7 @@ from pathlib import Path
 
 from typer.testing import CliRunner
 
-from supportdesk.ported.pulse.cli import app
+from tests.ported.pulse.left_behind.cli import app
 from tests.ported.pulse.conftest import FIXTURE, SALT, row, write_csv
 
 runner = CliRunner()

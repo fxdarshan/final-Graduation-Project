@@ -176,7 +176,7 @@ class TestCli(unittest.TestCase):
         import os
         from unittest import mock
 
-        from supportdesk.ported.bolosip import __main__ as cli
+        from tests.ported.bolosip.left_behind import main as cli
         buf = io.StringIO()
         with mock.patch.dict(os.environ, {"BOLOSIP_RETRIEVER": "bm25"}), contextlib.redirect_stdout(buf):
             pipeline_retriever = Retriever(mode="bm25")

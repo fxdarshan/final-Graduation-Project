@@ -12,7 +12,7 @@ import subprocess
 from pathlib import Path
 
 from supportdesk.ported.pulse.privacy.audit import audit_file
-from supportdesk.ported.pulse.site import SiteError
+from tests.ported.pulse.left_behind.site import SiteError
 
 PAGE = "docs/index.html"
 TIMEOUT_S = 120

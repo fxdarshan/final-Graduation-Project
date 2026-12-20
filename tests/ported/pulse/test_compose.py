@@ -15,7 +15,7 @@ from pathlib import Path
 import pytest
 from typer.testing import CliRunner
 
-import supportdesk.ported.pulse.cli as cli
+import tests.ported.pulse.left_behind.cli as cli
 from supportdesk.ported.pulse.analyze.rank import RankError, Ranking, ThemeStat, Window, rank
 from supportdesk.ported.pulse.analyze.weeks import IsoWeek, week_of
 from supportdesk.ported.pulse.compose.note import compose_note, compose_user

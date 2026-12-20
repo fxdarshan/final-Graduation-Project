@@ -8,6 +8,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 MODES = ("dry_run", "live")
+LLM_MODES = ("auto", "off")
 
 
 @dataclass(frozen=True)
@@ -18,13 +19,18 @@ class Settings:
     require_model: bool  # refuse to start without embeddings
     trials: bool  # Phase 0 trial routes
     port: int
+    llm_mode: str = "auto"
 
 
 def load(env: Mapping[str, str] = os.environ) -> Settings:
     mode = env.get("PUBLISH_MODE", "dry_run")
     if mode not in MODES:
         raise ValueError(f"PUBLISH_MODE must be one of {', '.join(MODES)}")
+    llm_mode = env.get("LLM_MODE", "auto")
+    if llm_mode not in LLM_MODES:
+        raise ValueError(f"LLM_MODE must be one of {', '.join(LLM_MODES)}")
     return Settings(
+        llm_mode=llm_mode,
         publish_mode=mode,
         data_dir=Path(env.get("DATA_DIR", "data/local")),
         model_cache=Path(env.get("MODEL_CACHE", ".cache/models")),

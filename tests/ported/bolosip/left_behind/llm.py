@@ -25,7 +25,7 @@ from dataclasses import dataclass, field
 
 from supportdesk.ported.bolosip import config
 
-log = logging.getLogger("supportdesk.ported.bolosip.llm")
+log = logging.getLogger("tests.ported.bolosip.left_behind.llm")
 
 NOT_IN_SOURCE = "NOT_IN_SOURCE"
 

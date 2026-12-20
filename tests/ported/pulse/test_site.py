@@ -8,9 +8,9 @@ import subprocess
 
 import pytest
 
-import supportdesk.ported.pulse.cli as cli
+import tests.ported.pulse.left_behind.cli as cli
 from supportdesk.ported.pulse.privacy.audit import audit_outputs
-from supportdesk.ported.pulse.site import public_text, render_site
+from tests.ported.pulse.left_behind.site import public_text, render_site
 from tests.ported.pulse.test_run import Project, project  # noqa: F401 (fixture)
 
 

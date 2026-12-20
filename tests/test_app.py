@@ -3,7 +3,8 @@ from pathlib import Path
 import pytest
 from starlette.testclient import TestClient
 
-from supportdesk import config
+from supportdesk import config, guard, logs
+from supportdesk.store import db, write
 from supportdesk.web.app import create_app
 
 
@@ -59,3 +60,34 @@ def test_address_trial_shows_only_the_callers_own_headers(tmp_path):
 def test_unknown_publish_mode_is_refused():
     with pytest.raises(ValueError):
         config.load({"PUBLISH_MODE": "on"})
+
+
+def test_the_app_starts_with_the_llm_off(tmp_path):
+    with make(tmp_path, LLM_MODE="off") as client:
+        body = client.get("/api/health").json()
+    assert (body["status"], body["llm"], body["tokens_today"]) == ("ok", "llm_off", 0)
+
+
+def test_RUN_12_the_app_does_not_start_after_a_failed_change(tmp_path, monkeypatch):
+    with make(tmp_path):
+        pass
+    monkeypatch.setattr(db, "migrations", lambda: {1: "", 2: "NOT SQL"})
+    with pytest.raises(db.DatabaseError), make(tmp_path):
+        pass
+    assert list((tmp_path / "backups").iterdir())
+
+
+def test_SC_1_a_pan_reaches_neither_the_database_nor_the_log_nor_the_screen(tmp_path, caplog):
+    with make(tmp_path, LLM_MODE="off") as client, caplog.at_level("DEBUG"):
+        safe = guard.redact("My PAN is ABCDE1234F. Why was I charged a DP fee?")
+        connection = db.connect(tmp_path / db.FILE)
+        question = write.add_question(connection, safe, origin="form")
+        shown = connection.execute("SELECT text FROM questions").fetchone()[0]
+        logs.event("question", id=question, kinds=len(safe.kinds))
+        page = client.get("/").text + client.get("/api/health").text
+        connection.close()
+        files = b"".join(p.read_bytes() for p in tmp_path.rglob("*") if p.is_file())
+    assert shown == "My PAN is [redacted]. Why was I charged a DP fee?"
+    assert b"ABCDE1234F" not in files
+    assert b"[redacted]" in files  # the search itself works
+    assert "ABCDE1234F" not in caplog.text + page + shown

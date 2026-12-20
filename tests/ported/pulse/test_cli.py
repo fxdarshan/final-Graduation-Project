@@ -5,7 +5,7 @@ from pathlib import Path
 from typer.testing import CliRunner
 
 from supportdesk.ported.pulse import __version__
-from supportdesk.ported.pulse.cli import app
+from tests.ported.pulse.left_behind.cli import app
 
 runner = CliRunner()
 

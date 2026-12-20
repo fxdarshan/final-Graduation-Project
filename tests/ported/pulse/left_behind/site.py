@@ -155,7 +155,7 @@ def site_data(
 
 
 def render_site(data: dict[str, Any]) -> str:
-    page = resources.files("supportdesk.ported.pulse").joinpath("web/site.html").read_text(encoding="utf-8")
+    page = resources.files("tests.ported.pulse.left_behind").joinpath("web/site.html").read_text(encoding="utf-8")
     if page.count(PLACEHOLDER) != 1:
         raise SiteError("web/site.html has no single place for the data.")
     # "<" is escaped so that no review text can close the script or open a tag.

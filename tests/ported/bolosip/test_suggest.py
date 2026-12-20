@@ -7,7 +7,8 @@ be worse than none (chatbot-flow-design: suggest the bot's actual capabilities).
 import json
 import unittest
 
-from supportdesk.ported.bolosip import config, pipeline, registry, suggest
+from supportdesk.ported.bolosip import config, pipeline, registry
+from tests.ported.bolosip.left_behind import suggest
 from supportdesk.ported.bolosip.formatter import validate
 from supportdesk.ported.bolosip.retriever import Retriever
 from evals.answer_eval import answered_chunk

@@ -12,7 +12,8 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest import mock
 
-from supportdesk.ported.bolosip import composer, config, llm, pipeline
+from supportdesk.ported.bolosip import composer, config, pipeline
+from tests.ported.bolosip.left_behind import llm
 from supportdesk.ported.bolosip.retriever import Retriever
 
 ROOT = Path(__file__).resolve().parents[3]
