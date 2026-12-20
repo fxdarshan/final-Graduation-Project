@@ -1,0 +1,86 @@
+"""The web app. Phase 0 has a home page and a health check, plus temporary trial routes."""
+
+from __future__ import annotations
+
+from collections.abc import AsyncIterator, Callable
+from contextlib import asynccontextmanager
+from typing import Any
+
+from starlette.applications import Starlette
+from starlette.concurrency import run_in_threadpool
+from starlette.requests import Request
+from starlette.responses import HTMLResponse, JSONResponse
+from starlette.routing import Route
+
+from supportdesk import __version__, trials
+from supportdesk.config import Settings
+from supportdesk.corpus import embedder
+from supportdesk.store.volume import record_start
+
+DISCLAIMER = "Facts-only. No investment advice."
+HOME = f"""<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Support Desk</title></head>
+<body><h1>The Support Desk</h1><p><strong>{DISCLAIMER}</strong></p>
+<p>This site is being built.</p></body></html>"""
+
+
+def memory_mb() -> int | None:
+    """Memory in use now. Linux only, which is what the host runs."""
+    try:
+        with open("/proc/self/status") as status:
+            line = next(x for x in status if x.startswith("VmRSS:"))
+    except (OSError, StopIteration):
+        return None
+    return int(line.split()[1]) // 1024
+
+
+def create_app(settings: Settings, load_model: Callable[..., Any] = embedder.load) -> Starlette:
+    @asynccontextmanager
+    async def lifespan(app: Starlette) -> AsyncIterator[None]:
+        app.state.model = await run_in_threadpool(load_model, settings.model_cache)
+        if settings.require_model and app.state.model is None:
+            raise RuntimeError("the embedding model didn't load")
+        app.state.starts = record_start(settings.data_dir)
+        app.state.reviews_trial = None
+        yield
+
+    async def home(request: Request) -> HTMLResponse:
+        return HTMLResponse(HOME)
+
+    async def health(request: Request) -> JSONResponse:
+        state = request.app.state
+        ok = state.starts is not None
+        body = {
+            "status": "ok" if ok else "storage unavailable",
+            "version": __version__,
+            "mode": settings.publish_mode,
+            "embeddings": state.model is not None,
+            "starts": state.starts,
+            "memory_mb": memory_mb(),
+        }
+        return JSONResponse(body, status_code=200 if ok else 503)
+
+    async def address_trial(request: Request) -> JSONResponse:
+        """V7: show callers the address headers of their own request."""
+        names = ("x-forwarded-for", "x-real-ip", "x-envoy-external-address", "forwarded")
+        seen = {n: request.headers.getlist(n) for n in names if n in request.headers}
+        peer = request.client.host if request.client else None
+        return JSONResponse({"headers": seen, "peer": peer})
+
+    async def reviews_trial(request: Request) -> JSONResponse:
+        """V2: one attempt per start, so visitors can't make the host call Google repeatedly."""
+        state = request.app.state
+        if state.reviews_trial is None:
+            state.reviews_trial = {"ok": False, "detail": "running"}
+            state.reviews_trial = await run_in_threadpool(trials.reviews)
+        return JSONResponse(state.reviews_trial)
+
+    routes = [Route("/", home), Route("/api/health", health)]
+    if settings.trials:
+        routes += [
+            Route("/api/trial/address", address_trial),
+            Route("/api/trial/reviews", reviews_trial),
+        ]
+    return Starlette(routes=routes, lifespan=lifespan)
