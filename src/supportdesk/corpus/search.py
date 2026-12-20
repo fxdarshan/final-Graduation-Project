@@ -20,7 +20,7 @@ from supportdesk.corpus.fees import Fact, FeeCorpus
 
 SEARCHED = ("platform", "regulator")
 _CHARGE = (
-    r"(?:charg\w*|fees?|cost\w*|rates?|pric\w*|pay\w*|kitn\w+|how much|percent\w*|%|interest"
+    r"(?:charg\w*|fees?|cost\w*|rates?|pric\w*|pay\w*|paid|kitn\w+|how much|percent\w*|%|interest"
     r"|penalt\w*|paise|paisa|free|commission|amount|lagt\w*|leta|deduct\w*|cut|kat\w*|taken?)"
 )
 
@@ -28,12 +28,12 @@ _CHARGE = (
 _TOPICS = [
     ("dp_counting", r"\b(?:dp|depository|demat)\b.*\b(?:per (?:stock|order|share|scrip|company|day)"
                     r"|how (?:many|often)|each|every|twice|once|two|2|multiple|separate|times|baar)\b"
-                    r"|\b(?:twice|two|2|multiple|many|double)\b.*\b(?:dp|depository)\b"),
+                    r"|\b(?:twice|two|2|multiple|many|double|\d+ times|\d+x)\b.*\b(?:dp|depository)\b"),
     ("mtf_interest", r"\binterest\b.*\b(?:mtf|margin trad\w+|funded|pay later)\b"
                      r"|\b(?:mtf|margin trad\w+|funded|pay later)\b.*\binterest\b"),
     ("physical_delivery", r"\bphysical(?:ly)? (?:deliver\w+|settle\w+)\b"),
     ("auto_square_off", r"\bsquared?\s?-?\s?off\b"
-                        r"|\bposition\b.*\b(?:closed|cut)\b.*\b(?:system|automatic\w*|groww)\b"),
+                        r"|\b(?:closed|exited)\b.*\bintra\s?day\b|\bposition\b.*\b(?:closed|cut)\b.*\b(?:system|automatic\w*|groww)\b"),
     ("delayed_payment", r"\b(?:delay\w*|late)\s+payment\b|\bdpc\b"),
     ("cash_shortfall", r"\bshort\s?fall\b"),
     ("auction", r"\bauction\b|\bshort delivery\b"),
@@ -48,11 +48,11 @@ _TOPICS = [
     ("investor_protection", r"\bipft?\b|\binvestor protection\b"),
     ("exchange_charge", rf"\b(?:exchange|nse|bse)\b.*\b(?:{_CHARGE}|txn|transaction)"
                         r"|\b(?:transaction|txn) charges?\b"),
-    ("gst", r"\bgst\b|\bgoods and services? tax\b"),
-    ("dp_charge", r"\bdp\b|\bdeposit[oa]ry\b|\bdemat\b.*\b(?:debit|sell\w*|sold|sale)\b"),
+    ("gst", r"\bgst\b|\bgoods and services? tax\b|\b18\s?(?:%|percent)"),
+    ("dp_charge", r"\bdp\b|\bdepos\w*ry\b|\bdemat\b.*\b(?:debit|sell\w*|sold|sale)\b"),
     ("brokerage", r"\bbroke?ra+ge?\b|\bbroker(?:age)? (?:fee|charge)s?\b"
                   r"|\b(?:per|flat|each)\b.*\b(?:order|fee|lot)\b.*\b(?:charge|fee|cost|order)s?\b"
-                  r"|\bgroww\b.*\b(?:take|charge|fee|cost)s?\b.*\bper order\b"),
+                  r"|\b(?:rs|rupees?|₹)\b.*\bper order\b|\bgroww\b.*\b(?:take|charge|fee|cost)s?\b.*\bper order\b"),
 ]  # fmt: skip
 # These need a word about cost too: "how do I open an account" is not a question about a fee.
 _NEEDS_COST = {"account_opening", "account_maintenance", "pledge", "ddpi", "api", "auction"}
@@ -80,13 +80,13 @@ _OUTSIDE = re.compile(
     r"\bus stocks?\b|\bamerican\b|\bipos?\b|\bnri\b|\bcrypto\w*|\bbitcoin\b|\bcommodit\w+|\bmcx\b"
     r"|\bcurrency\b|\bbuy\s?-?backs?\b|\bofs\b|\bcapital gains?\b|\b[ls]tcg\b|\bincome tax\b"
     r"|\b(?:short|long)[ -]term gains?\b|\bwithdraw\w*\b.*\b(?:money|bank|balance|funds?)\b"
-    r"|\b(?:money|bank|balance)\b.*\bwithdraw\w*|\btransfer\w*\b|\bloan\b|\bbonds?\b|\bupi\b"
+    r"|\b(?:money|bank|balance)\b.*\bwithdraw\w*|\btransfer\w*\b|\breject\w*|\bcancel\w*|\bloan\b|\bbonds?\b|\bupi\b"
 )
 # "Charged when I sold shares" names no fee. The one that applies only to selling is the DP charge.
 _CHARGED = re.compile(
-    r"\b(?:charg\w*|deduct\w*|cut|kat\w*|debit\w*|fees?|taken|extra|rupees?|paise|paisa|less)\b"
+    r"\b(?:charg\w*|deduct\w*|cut|kat\w*|debit\w*|fees?|taken|extra|rupees?|paise|paisa|less|took)\b"
 )
-_SOLD = re.compile(r"\b(?:sold|sell\w*|sale|bech\w*|becha)\b")
+_SOLD = re.compile(r"\b(?:sold|sell\w*|sale|bech\w*|exited)\b")
 _FUND_FEE = re.compile(r"\b(?:groww|platform|app|commission)\b")
 _FUND_COST = re.compile(r"\b(?:expense|exit load|ter|nav|benchmark|stamp|minimum|lock)\b")
 _OURS = re.compile(r"\bgroww\w*\b|\bhdfc (?:mutual fund|mf)\b")
@@ -140,8 +140,10 @@ def topic_of(text: str) -> str | None:
         return None  # the fund's own cost, answered from the scheme facts
     if "mutual_fund" in products_of(text):
         return "brokerage" if _FUND_FEE.search(text) else None
-    if _CHARGED.search(text) and _SOLD.search(text):
+    if _SOLD.search(text) and (_CHARGED.search(text) or re.search(r"\bwom[ae]n\b", text)):
         return "dp_charge"
+    if {"futures", "options", "mtf"} & set(products_of(text)) and _COST.search(text):
+        return "brokerage"  # what Groww itself charges for the product
     return None
 
 

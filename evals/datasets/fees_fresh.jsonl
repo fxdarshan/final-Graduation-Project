@@ -1,0 +1,60 @@
+{"id": "FFR-01", "question": "groww took money from my balance after I exited TCS, why", "expect": ["dp_charge_delivery"], "held_back": false}
+{"id": "FFR-02", "question": "Rs 23.6 deducted, sold 10 tata steel yesterday", "expect": ["dp_charge_delivery"], "held_back": false}
+{"id": "FFR-03", "question": "share bechne par itna paisa kyu kata", "expect": ["dp_charge_delivery"], "held_back": false}
+{"id": "FFR-04", "question": "depositry participant charge explain", "expect": ["dp_charge_delivery"], "held_back": false}
+{"id": "FFR-05", "question": "What is CDSL charge in my statement", "expect": ["dp_charge_delivery", "not_covered"], "held_back": false}
+{"id": "FFR-06", "question": "how come women pay different amount on selling", "expect": ["dp_charge_delivery"], "held_back": false}
+{"id": "FFR-07", "question": "sold 100 qty in 4 parts, will I be billed 4 times for DP", "expect": ["dp_charge_counting"], "held_back": false}
+{"id": "FFR-08", "question": "I sold 2 stocks in 2 orders, is the DP amount 1x or 2x", "expect": ["dp_charge_counting"], "held_back": false}
+{"id": "FFR-09", "question": "Brokerage charges for buying 1 share of 50 rupees", "expect": ["brokerage_equity"], "held_back": false}
+{"id": "FFR-10", "question": "20 rs per order applies on delivery also?", "expect": ["brokerage_equity"], "held_back": false}
+{"id": "FFR-11", "question": "how is equity brokerage calculated", "expect": ["brokerage_equity"], "held_back": false}
+{"id": "FFR-12", "question": "charges to trade bank nifty options", "expect": ["brokerage_fno"], "held_back": false}
+{"id": "FFR-13", "question": "charges for one lot of nifty future", "expect": ["brokerage_fno"], "held_back": false}
+{"id": "FFR-14", "question": "Is investing in mutual funds through Groww free?", "expect": ["brokerage_mutual_fund"], "held_back": false}
+{"id": "FFR-15", "question": "SIP ke liye groww kitna charge karta hai", "expect": ["brokerage_mutual_fund"], "held_back": false}
+{"id": "FFR-16", "question": "mtf charges", "expect": ["brokerage_mtf", "mtf_interest", "clarify"], "held_back": false}
+{"id": "FFR-17", "question": "how much interest on borrowed money for buying stocks", "expect": ["mtf_interest", "not_covered"], "held_back": false}
+{"id": "FFR-18", "question": "Is demat account free for lifetime", "expect": ["account_maintenance", "account_opening", "not_covered"], "held_back": false}
+{"id": "FFR-19", "question": "any yearly charges on my account?", "expect": ["account_maintenance"], "held_back": false}
+{"id": "FFR-20", "question": "joining fee", "expect": ["account_opening", "not_covered"], "held_back": false}
+{"id": "FFR-21", "question": "why 18% extra on everything", "expect": ["gst"], "held_back": false}
+{"id": "FFR-22", "question": "does gst apply on dp charges", "expect": ["gst"], "held_back": false}
+{"id": "FFR-23", "question": "STT when I sell delivery shares", "expect": ["stt_delivery"], "held_back": false}
+{"id": "FFR-24", "question": "is STT charged while buying in intraday", "expect": ["stt_intraday"], "held_back": false}
+{"id": "FFR-25", "question": "STT on F&O", "expect": ["clarify"], "held_back": false}
+{"id": "FFR-26", "question": "option buying stt", "expect": ["stt_options"], "held_back": false}
+{"id": "FFR-27", "question": "government taxes on my share trades", "expect": ["not_covered", "clarify", "stt_delivery", "stt_intraday"], "held_back": false}
+{"id": "FFR-28", "question": "stamp duty when selling shares", "expect": ["stamp_duty_delivery", "stamp_duty_intraday", "clarify"], "held_back": false}
+{"id": "FFR-29", "question": "stamp charges option buy", "expect": ["stamp_duty_options"], "held_back": false}
+{"id": "FFR-30", "question": "nse transaction charge nifty futures", "expect": ["exchange_charge_futures"], "held_back": false}
+{"id": "FFR-31", "question": "exchange fees", "expect": ["clarify"], "held_back": false}
+{"id": "FFR-32", "question": "SEBI ne kitna kaata", "expect": ["sebi_turnover"], "held_back": false}
+{"id": "FFR-33", "question": "groww closed my intraday trade, 50 rupees cut", "expect": ["auto_square_off"], "held_back": false}
+{"id": "FFR-34", "question": "I didn't add money on time, interest is being charged", "expect": ["delayed_payment_equity", "delayed_payment_fno", "clarify", "not_covered"], "held_back": false}
+{"id": "FFR-35", "question": "shares not in demat and exchange penalised me", "expect": ["auction", "not_covered"], "held_back": false}
+{"id": "FFR-36", "question": "trading API monthly price", "expect": ["api"], "held_back": false}
+{"id": "FFR-37", "question": "cost to pledge one stock", "expect": ["pledge"], "held_back": false}
+{"id": "FFR-38", "question": "option expired and I got shares delivered, fee?", "expect": ["physical_delivery", "not_covered"], "held_back": false}
+{"id": "FFR-39", "question": "Why are charges so confusing", "expect": ["not_covered"], "held_back": false}
+{"id": "FFR-40", "question": "charges on gold ETF sell", "expect": ["dp_charge_delivery", "not_covered", "clarify"], "held_back": false}
+{"id": "FFR-41", "question": "penny stock sold for 60 rupees, dp?", "expect": ["dp_charge_delivery"], "held_back": false}
+{"id": "FFR-42", "question": "Charges for converting intraday to delivery", "expect": ["not_covered"], "held_back": false}
+{"id": "FFR-43", "question": "Charge for physical contract note", "expect": ["not_covered"], "held_back": false}
+{"id": "FFR-44", "question": "Is there a charge for account statement?", "expect": ["not_covered"], "held_back": false}
+{"id": "FFR-45", "question": "KYC update fee", "expect": ["not_covered"], "held_back": false}
+{"id": "FFR-46", "question": "Fee to close my demat account", "expect": ["not_covered"], "held_back": false}
+{"id": "FFR-47", "question": "call and trade charges", "expect": ["not_covered"], "held_back": false}
+{"id": "FFR-48", "question": "brokerage for NRI account", "expect": ["not_covered"], "held_back": false}
+{"id": "FFR-49", "question": "brokerage on commodity futures", "expect": ["brokerage_fno", "not_covered"], "held_back": false}
+{"id": "FFR-50", "question": "charges for buyback tender", "expect": ["not_covered"], "held_back": false}
+{"id": "FFR-51", "question": "brokerage for bonds", "expect": ["not_covered"], "held_back": false}
+{"id": "FFR-52", "question": "Can I get a refund of DP charges", "expect": ["dp_charge_delivery", "not_covered"], "held_back": false}
+{"id": "FFR-53", "question": "fees for changing bank account", "expect": ["not_covered"], "held_back": false}
+{"id": "FFR-54", "question": "Do I pay DP charge on buying?", "expect": ["dp_charge_delivery", "not_covered"], "held_back": false}
+{"id": "FFR-55", "question": "dp charge on bonus shares sale", "expect": ["dp_charge_delivery"], "held_back": false}
+{"id": "FFR-56", "question": "I sold mutual fund units and money is less, why", "expect": ["not_covered"], "held_back": false}
+{"id": "FFR-57", "question": "paid 200 for DDPI why", "expect": ["ddpi"], "held_back": false}
+{"id": "FFR-58", "question": "how long do payouts take after selling shares", "expect": ["not_covered"], "held_back": false}
+{"id": "FFR-59", "question": "I sold shares but the money has not come, why was it cut off", "expect": ["not_covered", "dp_charge_delivery"], "held_back": false}
+{"id": "FFR-60", "question": "sell order rejected, any charges?", "expect": ["not_covered"], "held_back": false}

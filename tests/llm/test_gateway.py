@@ -10,9 +10,10 @@ import pytest
 from pydantic import BaseModel
 
 from supportdesk import guard
+from supportdesk.guard import FactText
 from supportdesk.llm import budget
 from supportdesk.llm.budget import DAILY_CAP, WEEKLY_HOLD, Ledger, OverBudget
-from supportdesk.llm.gateway import FactText, Gateway, Task, _Pace
+from supportdesk.llm.gateway import Gateway, Task, _Pace
 from supportdesk.store.db import FILE, open_database
 
 SUNDAY = datetime(2027, 1, 10, 8, tzinfo=UTC)

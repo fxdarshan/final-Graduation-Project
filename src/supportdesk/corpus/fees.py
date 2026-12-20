@@ -17,7 +17,7 @@ from urllib.parse import urlsplit
 import yaml
 
 from supportdesk import guard
-from supportdesk.llm.gateway import FactText
+from supportdesk.guard import FactText
 
 PRODUCTS = ("delivery", "intraday", "futures", "options", "mtf", "mutual_fund")
 SETS = ("scheme", "platform", "regulator")
