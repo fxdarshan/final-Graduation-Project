@@ -345,7 +345,7 @@ These explain *why* an evaluation failed. They are not pass marks on their own, 
 | Safe miss | "Not covered", though the fact exists |
 | **Wrong** | A different fact, given with confidence |
 | Found in the top 3 | Shows whether search or the final choice is at fault |
-| Correct at each threshold | Used to choose the limits for strong and weak matches (V5) |
+| Correct at each threshold | Not measured in phase 2. Scheme facts keep BoloSIP's limits, and fees are found by name |
 
 ### 11.3 Live LLM checks
 

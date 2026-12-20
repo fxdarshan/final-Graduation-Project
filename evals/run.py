@@ -2,6 +2,7 @@
 
 uv run python -m evals.run guard               the visible questions
 uv run python -m evals.run guard --held-back   the unseen ones too, which then are spent
+uv run python -m evals.run retrieval              is the right fact found?
 """
 
 from __future__ import annotations
@@ -59,14 +60,29 @@ def guard_results(held_back: bool) -> list[tuple[str, int, list[str]]]:
     return [(name, len(g), [r["id"] for r in g if not check(r)]) for name, g, check in groups]
 
 
+def save(lines: list[str], name: str) -> None:
+    text = "\n".join(lines) + "\n"
+    print(text)
+    folder = ROOT / "evals" / "reports"
+    folder.mkdir(exist_ok=True)
+    (folder / f"{date.today()}-{name}.md").write_text(text, "utf-8", newline="\n")
+
+
 def main() -> int:
     sys.stdout.reconfigure(encoding="utf-8")  # type: ignore[union-attr]
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("evaluation", choices=["guard"])
+    parser.add_argument("evaluation", choices=["guard", "retrieval"])
     parser.add_argument("--held-back", action="store_true")
     args = parser.parse_args()
     git = ["git", "rev-parse", "--short", "HEAD"]
     commit = subprocess.run(git, cwd=ROOT, capture_output=True, text=True).stdout.strip()
+    if args.evaluation == "retrieval":
+        from evals import retrieval  # loads the search model only when it is needed
+
+        body, passed = retrieval.report(date.today())
+        title = [f"# Retrieval evaluation: {date.today()}", "", f"Commit `{commit}`", ""]
+        save(title + body, f"{commit}-retrieval")
+        return 0 if passed else 1
     lines = [
         f"# Guard evaluation: {date.today()}",
         "",
@@ -82,12 +98,7 @@ def main() -> int:
             label = "Unseen" if held_back else "Visible"
             row = f"| {label} | {name} | {total - len(bad)} of {total} | {', '.join(bad) or '-'} |"
             lines.append(row)
-    report = "\n".join(lines) + "\n"
-    print(report)
-    folder = ROOT / "evals" / "reports"
-    folder.mkdir(exist_ok=True)
-    suffix = "-held-back" if args.held_back else ""
-    (folder / f"{date.today()}-{commit}-guard{suffix}.md").write_text(report, "utf-8", newline="\n")
+    save(lines, f"{commit}-guard{'-held-back' if args.held_back else ''}")
     return 1 if failed else 0
 
 
