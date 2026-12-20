@@ -26,7 +26,7 @@ _CUES: tuple[tuple[re.Pattern[str], str], ...] = (
         _ANY,
     ),
     (re.compile(r"मेरा\s+(?:पूरा\s+)?नाम\s*[:\-]?\s*"), _ANY),
-    (re.compile(r"\b(?:name\s+is|name\s*:|named|naam)\s+", re.I), _CAP),
+    (re.compile(r"\b(?:name\s+is|name\s*:|named|naam)\s*:?\s+", re.I), _CAP),
     (re.compile(r"\b(?:mr|mrs|shri|smt|shrimati)\b\.?\s*", re.I), _ANY),
     (re.compile(r"\b(?:Ms|Miss|Dr|Sir|Madam|MS|MISS|DR)\b\.?\s+"), _CAP),
     (re.compile(r"\b(?:agent|executive|advisor|manager|rm|representative)\s+", re.I), _CAP),
@@ -34,6 +34,15 @@ _CUES: tuple[tuple[re.Pattern[str], str], ...] = (
     (re.compile(r"\b(?:regards|sincerely|faithfully|truly)\b[\s,.:-]*", re.I), _ANY),
     (re.compile(r"\b(?:thanks|thank you|dhanyavaad|dhanyawad)\b[\s,.:-]*", re.I), _CAP),
     (re.compile(r"(?:^|[\n.!?])\s*[-~]\s*(?=[A-Z][a-z]+(?:\s+[A-Z][a-z]+)?\s*[.!]?\s*$)"), _CAP),
+    (
+        re.compile(
+            r"\b(?:my|our|mera|meri|mere)\s+(?:son|daughter|wife|husband|father|mother|brother|sister"
+            r"|friend|uncle|aunt|beta|beti|papa|mummy|bhai|behen|pati|patni)(?:'s\s+name\s+is)?\s+",
+            re.I,
+        ),
+        _CAP,
+    ),
+    (re.compile(r"\bthis\s+is\s+(?=\w+\s+(?:here|this\s+side|speaking)\b)", re.I), _ANY),
 )
 _FROM_TEAM = re.compile(
     rf"\b(?P<name>{_CAP})\s+(?i:from|of|at)\s+(?i:support|customer care|customer support|"

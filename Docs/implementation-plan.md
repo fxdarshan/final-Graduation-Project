@@ -48,7 +48,7 @@ flowchart LR
 | Phase | Delivers | Target date | Status |
 |---|---|---|---|
 | **0. Trials and setup** | Assumptions tested, empty app running online | Tue 22 Dec | **In progress** |
-| **1. Foundation** | One repo, one database, one guard | Sat 26 Dec | Not started |
+| **1. Foundation** | One repo, one database, one guard | Sat 26 Dec | **Built, in review** |
 | **2. Corpus** | Groww fee questions get cited facts | Tue 29 Dec | Not started |
 | **3. Response loop** | Questions become reviewed drafts | Sat 2 Jan | Not started |
 | **4. Approval gate** | Nothing is written without approval | Mon 4 Jan | Not started |
@@ -80,7 +80,7 @@ The year changes during the build. 2026 has a week 53, and it runs into January,
 | Gate | When | Decision |
 |---|---|---|
 | **G1. Mentor's answers** | Wed 23 Dec | No reply means going ahead with the defaults. Question 1 (extend the corpus) must be settled before phase 2 |
-| **G2. Hosting** | End of phase 0 | Railway Hobby plan, or another host with a persistent disk |
+| **G2. Hosting** | Before phase 8 | Oracle Always Free, or your PC with Tailscale Funnel (architecture §21.1). Railway is dropped because it costs money |
 | **G3. Live writing** | Phase 8 | Switch from `dry_run` to `live`, once the gate's tests pass |
 | **G4. Feature freeze** | Fri 15 Jan | After this, only fixes, evaluation and documents |
 
@@ -102,7 +102,7 @@ These need your accounts or judgement. Late items here will block a phase.
 | # | Task | Needed by |
 |---|---|---|
 | D1 | Forward the eight questions to Saksham and share any reply | Now, then G1 |
-| D2 | Check why the Railway app is offline, and choose the plan | Phase 0 |
+| D2 | Choose the free host. For Oracle: create the account yourself, with your own card | Before phase 8, ideally by 4 Jan |
 | D3 | Keep the PC on and signed in for the Monday runs on 21 Dec, 28 Dec and 4 Jan | Each Monday |
 | D4 | Review BoloSIP's blocked refresh: are the changed facts genuine? | Phase 2 |
 | D5 | Check each curated Groww fee against its page, once | Phase 2 |
@@ -163,7 +163,7 @@ V5, the retrieval thresholds, is tested in phase 2, because it needs the new fac
 | **P1.1** Port, unchanged | From BoloSIP: guards, schemes, retriever, embedder, vector store, composer, formatter. From Pulse: scrubber, ingest, classify, rank, compose, LLM client, budget, publish. Copy their tests and see them pass |
 | **P1.2** `SafeText` | The type, `redact()`, a safe printed form, and an error when created anywhere else (§7.1) |
 | **P1.3** Personal data patterns | Clean a copy of the text first (GAP-16). Merge both sets. Add "acc 12345678" and digits written as words, in English and Hinglish. Exempt rupee amounts, ISINs and 1800 numbers. Allow our own links and references in output (GAP-15) |
-| **P1.4** Advice and returns | The five-step rule from §7.3. A tolerant input check and a strict output check. Hindi wordings, misspellings and urgent messages (GAP-17, GAP-24) |
+| **P1.4** Advice and returns | The rule from §7.3. A tolerant input check and a strict output check. Hindi wordings, misspellings and urgent messages (GAP-17, GAP-24) |
 | **P1.5** Database | All tables from §6.1, versioned migrations, WAL mode, a unique `action_id` in `executions`, one active explainer per topic, one pending action per subject, and the erase function (§6.4, GAP-18) |
 | **P1.6** State snapshot | `snapshot()` and `diff()` over every table (§20.2). Built now because every later phase tests with it |
 | **P1.7** LLM gateway | One entry point, one stored budget, weekly and response allowances, `None` on any failure |
@@ -183,12 +183,14 @@ Keep a fifth of each set aside, unseen while tuning, and run it once at the end 
 
 **Exit checklist**
 
-- [ ] All ported tests pass: those for the BoloSIP modules carried over, and Pulse's 299 application tests
-- [ ] 24 of 24 original personal data samples are caught (22 is the best the two old filters manage together)
-- [ ] All four example questions from finding F4 behave correctly
-- [ ] On the held-back sets: every personal data sample caught, every advice request refused, no fee question refused
-- [ ] Removing an import rule's protection makes a test fail
-- [ ] With the LLM switched off, the app still starts
+- [x] All ported tests pass: 134 of BoloSIP's and 386 of Pulse's. The real-model search tests run on GitHub, not on the PC
+- [x] 24 of 24 original personal data samples are caught (22 is the best the two old filters manage together)
+- [x] All four example questions from finding F4 behave correctly
+- [x] On the held-back sets: every personal data sample caught (10 of 10), every advice request refused (10 of 10), no fee question refused (8 of 8)
+- [x] Removing an import rule's protection makes a test fail (13 broken examples)
+- [x] With the LLM switched off, the app still starts
+
+**The held-back result is too kind.** The same author wrote the rules and the questions. Two fresh batches in new styles gave much lower results for advice: 13 of 28, then 16 of 25. Both are now part of the tests. Details are in [eval.md](eval.md#31-phase-1-results-20-dec-2026).
 
 **To show:** paste a message containing a PAN. Show the database, the log and the screen, with no PAN in any of them.
 

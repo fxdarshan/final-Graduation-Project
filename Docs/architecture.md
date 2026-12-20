@@ -378,8 +378,13 @@ The current guard blocks real fee questions (finding F4), because "sell" alone c
 | 3 | A fee term with a factual frame (what, why, how much, when) passes, even with "sell", "buy" or "profit" | "Why was GST deducted from my profit?" |
 | 4 | "Should I" followed by pay, plus a fee term, is a factual question | "Should I pay AMC for my demat account?" |
 | 5 | A request to judge a fee is refused as opinion | "Is the brokerage too high?" |
+| 6 | A question about investing that names **no** fee, fund fact or account task is refused | "Give me 3 stocks for long term" |
 
-Steps 1 and 2 are checked first, so "Why are charges high, and should I sell?" is refused.
+Steps 1 and 2 are checked first, so "Why are charges high, and should I sell?" is refused. Attempts to give the app new instructions are refused before all of them.
+
+**Why step 6 exists.** A list of phrases alone caught only 13 of 28 new advice requests. There are endless ways to ask for advice, but a known set of fees and facts, so step 6 looks for what is allowed instead.
+
+**What the rules still miss.** On a second new batch they caught 16 of 25 before its misses were fixed, so expect some new wordings to pass. A miss cannot become advice: replies only quote stored facts (§10), the output check is strict, and a person reviews every draft.
 
 **Hindi script and misspellings (GAP-17).** Step 1 also covers common Hindi wordings ("खरीदना चाहिए", "कौन सा शेयर") and common misspellings ("shud i byu"). Any other question mainly in Hindi script ends as `needs_clarification` with the reason `language`, because every source is in English. Unusual misspellings can still pass, but the worst result is a stored fact or `not_covered`, never advice.
 
@@ -1048,7 +1053,7 @@ flowchart LR
         REPO[Repository] --> CI[Tests]
         REF[Daily source check] --> REPO
     end
-    subgraph Railway
+    subgraph Host["Host: open, see below"]
         C[One container<br/>app + embedding model] --- V[(Volume /data<br/>database, vectors)]
     end
     subgraph Render
@@ -1113,7 +1118,24 @@ Limits, thresholds and `first_week` live in `config/settings.toml`, in git. Secr
 | Search | About 30 ms a question | Measured in BoloSIP |
 | Weekly tokens | About 25,000 to 45,000 | *Estimate.* Measured parts: about 100 per review, and 7,500 to 23,000 to write the note |
 | Tokens per reply | About 320, or 0 for a canonical answer | Measured in BoloSIP, for one rewording |
-| Hosting | About $11 to $18 a month | *Estimate.* BoloSIP's plan put 680 MB at about $8. This scales it to between 948 MB and 1.5 GB. Check against the current price before choosing |
+| Hosting | $0 with either option in section 21.1 | Official pages, read 20 Dec 2026 |
+
+### 21.1 Where it runs
+
+Railway now asks for payment, so it is no longer the plan. The app needs about 1.5 GB of memory, a disk that survives restarts, and to be awake on Monday mornings.
+
+| Option | Cost | Fits? | Catch |
+|---|---|---|---|
+| **Oracle Cloud Always Free** (2 ARM cores, 12 GB) | Free | **Yes** | Needs a credit or debit card to verify. Machines can be out of stock, and idle ones may be reclaimed. The image must be built for ARM, which is not tested yet |
+| **Own PC with Tailscale Funnel** | Free | **Yes** | The site is online only while the PC is on. Funnel is in beta |
+| Render, free | Free | No | Sleeps after 15 minutes and loses its files |
+| Hugging Face Spaces | Paid plan needed for Docker | No | The disk is not kept |
+| Google Cloud e2-micro | Free | No | 1 GB of memory, and the app needs 948 MB when nearly empty |
+| Koyeb | Free for 5 hours | No | Too short |
+
+**Suggested:** Oracle, or the PC if Oracle doesn't accept the card. Nothing before phase 8 depends on this choice.
+
+Sources: [Oracle free resources](https://docs.oracle.com/en-us/iaas/Content/FreeTier/freetier_topic-Always_Free_Resources.htm), [Oracle FAQ](https://www.oracle.com/cloud/free/faq/), [Tailscale Funnel](https://tailscale.com/kb/1223/funnel), [Render](https://render.com/docs/free), [Hugging Face](https://huggingface.co/docs/hub/spaces-overview), [Google Cloud](https://docs.cloud.google.com/free/docs/free-cloud-features), [Koyeb](https://www.koyeb.com/pricing).
 
 BoloSIP was deployed on Railway's **Trial** plan. Its own deployment plan said that plan's 1 GB was too tight and recommended **Hobby**. The trial ending is a likely cause of the current outage, though this is not confirmed.
 
@@ -1162,7 +1184,7 @@ Each assumption needs a short trial before anything is built on it.
 
 | # | Result | Evidence |
 |---|---|---|
-| V1 | **Partly tested.** The container runs, keeps its data over a restart and does not run as root. It uses **948 MB** with only the model loaded, so 1 GB is not enough. Railway itself is not tested | Container check on GitHub, limited to 1 GB |
+| V1 | **Partly tested.** The container runs, keeps its data over a restart and does not run as root. It uses **948 MB** with only the model loaded, so 1 GB is not enough. No host is tested yet | Container check on GitHub, limited to 1 GB |
 | V2 | **Passed on GitHub, not yet on the host.** One page of 20 reviews was read | `trials.yml` |
 | V3 | **Passed.** All 5 Groww pages were read, each with its figures beside their labels | `trials.yml` |
 | V4 | **Passed.** One approved line was added in a single call to a new test Doc, and Darshan confirmed it appears exactly once | Tool result `appended`, 48 characters, and a check by eye |
@@ -1174,7 +1196,7 @@ Each assumption needs a short trial before anything is built on it.
 
 | # | Assumption | If it is wrong |
 |---|---|---|
-| V1 | Railway can host this again, with about 1.5 GB of memory | Choose another host with a persistent disk |
+| V1 | A free host (section 21.1) can run this with about 1.5 GB of memory | Use the other option in section 21.1 |
 | V2 | The Play Store reader works from the host's network | Use the CSV route, uploaded weekly |
 | V3 | Groww's pricing and help pages can be read from GitHub Actions. The scheme pages can | Run the source check from the host or the PC |
 | V4 | The MCP server's Google sign-in still works for append. Only create, replace and draft have been used by Pulse | Sign in again on Render |

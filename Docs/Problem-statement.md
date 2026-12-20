@@ -433,7 +433,7 @@ Each has a default, so work can continue.
 
 | # | Question | Default |
 |---|---|---|
-| O1 | Where is it hosted, now that the Railway app is down? | Railway with a storage volume, as BoloSIP was; the MCP server stays on Render |
+| O1 | Where is it hosted, now that the Railway app is down? | A free host: Oracle Always Free, or the PC with Tailscale Funnel (architecture §21.1). The MCP server stays on Render |
 | O2 | Can a real review sample be committed? Pulse's rule is "never commit real review exports", but the brief asks for a reviews CSV sample | Commit a small, scrubbed sample: id, rating, date, text, theme. No names |
 | O3 | How do approvers sign in? | One approver passcode, stored as a hosting secret. Public visitors get read-only access |
 | O4 | Which LLM? | Stay on Groq's free plan, with one shared daily budget for both loops |

@@ -21,7 +21,30 @@ jobs:
       - run: uv run ruff check
       - run: uv run ruff format --check
       # Includes the scan for secrets and review exports. No test calls an outside service.
-      - run: uv run pytest
+      - run: uv run pytest -n 4
+
+  # BoloSIP's search tests with the real embedding model (about 550 MB, kept between runs).
+  model:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      BOLOSIP_MODEL_CACHE: .cache/models
+      BOLOSIP_RETRIEVER: embed  # with this set, these tests can't be skipped silently
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          python-version: "3.12"
+      - uses: actions/cache@v4
+        with:
+          path: .cache/models
+          key: nomic-embed-text-v1.5-fastembed-1
+      - run: uv sync --locked
+      - name: Download the model if it isn't cached
+        run: >-
+          uv run python -c "import sys; from supportdesk.ported.bolosip import embedder;
+          sys.exit(0 if embedder.load(allow_download=True) else 1)"
+      - run: uv run pytest tests/ported/bolosip/test_retrieval.py -v
 
   container:
     runs-on: ubuntu-latest

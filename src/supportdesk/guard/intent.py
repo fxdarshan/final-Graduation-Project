@@ -79,7 +79,33 @@ def _tidy(text: str) -> tuple[str, str]:
 FEE = re.compile(
     r"\b(?:brokerage|dp|gst|stt|ctt|amc|stamp\s+duty|exit\s+load|expense\s+ratio|ter|tax(?:es|ed)?|ltcg|stcg"
     r"|charg(?:e|es|ed|ing)|fees?|costs?|penalt(?:y|ies)|deduct\w*|debit\w*|levy|levied|commission"
-    r"|interest|kata|kati|kat(?:a|e)?ta|katega|kaata|shulk)\b|शुल्क|चार्ज|ब्रोकरेज|जीएसटी|टैक्स",
+    r"|interest|kata|kati|kat(?:a|e)?ta|katega|kaata|shulk|breakup|squared?\s+off|refund\w*|broker\s+(?:keep|take|cut|kept|took)\w*)\b|शुल्क|चार्ज|ब्रोकरेज|जीएसटी|टैक्स",
+    _I,
+)
+# Facts and tasks the product may know about. A question naming one of these, or a fee, is not
+# treated as a request for advice only because it mentions an investment.
+_TOPIC = re.compile(
+    r"\b(?:benchmark|index\s+(?:does|is)|nav|aum|fund\s+(?:size|manager|house)|manag(?:es?|er|ed)|riskometer|risk\s+level"
+    r"|risk|lock\s?-?\s?in|minimum|maximum|min|max|lumpsum|lump\s+sum|categor\w+|type|kind|launch\w*|incept\w*"
+    r"|statements?|cas|report|isin|code|plans?|dividend|idcw|growth\s+(?:option|plan)|objective|elss|taxed|units?"
+    r"|differen\w+|mean\w*|what\s+(?:is|are|does)\s+(?:a|an|the)?\s*(?:sip|etf|ipo|f&o|mutual\s+funds?|demat|mtf|bonds?)\b"
+    r"|how\s+(?:do|can|to|does)|kaise|steps?|process|withdraw\w*|settle\w*|credit\w*|ledger|entry\s+in|match\w*|pending|fail\w*|reject\w*"
+    r"|cancel\w*|not\s+(?:showing|executed|received|working)|login|kyc|nominee|margin|pledg\w+|order|limit|timings?"
+    r"|holiday|when\s+(?:will|do|does|can)|documents?|account|allot\w*|details?|about|brokerage"
+    r"|pay(?:ing)?|cut|kat\w*|deduct\w*|debit\w*|extra|twice|times|rupees?\s+(?:was|were|is|gone)"
+    r"|smallest|lowest|least|start(?:ing)?\s+(?:with|sip|amount)|start\s+(?:investing\s+)?in|begin\s+with|how\s+(?:big|large|risky|old)"
+    r"|who\s+(?:runs|manages)|when\s+did|locked|scheme|hybrid|holdings?|price|rates?|explain|hold(?:ing)?\s+period"
+    r"|\d+\s+(?:rupees|rs)|track\w*|follow\w*|compared\s+against"
+    r"|reference\s+index|stuck|managers?|managing|registrar|rta|factsheet|crores?|corpus|looks?\s+after|takes?\s+the"
+    r"|what\s+does|where\s+(?:does|can|is|do)|offers?|(?:today|value)\s*\??$|what\s+(?:is|are)\s+(?:the\s+)?\w+\s*(?:\w+\s*){0,3}\??$)\b",
+    _I,
+)
+# Investing in general. With no fee and no topic, the only thing left to ask is an opinion.
+_INVESTING = re.compile(
+    r"\b(?:stocks?|shares?|funds?|mutual\s+funds?|sips?|ipos?|etfs?|f&o|nifty|sensex|bank\s?nifty|market|portfolio"
+    r"|crypto|bitcoin|gold|silver|fd|bonds?|invest\w*|nivesh|trad(?:e|es|ing)|buy(?:ing)?|sell(?:ing)?|hold(?:ing)?"
+    r"|long\s+term|short\s+term|entry|multi\s?baggers?|small\s?cap|mid\s?cap|large\s?cap|flexi\s?cap)\b"
+    r"|शेयर|स्टॉक|फंड|निवेश",
     _I,
 )
 # Fees of the platform. Comparing these between products is a fact; comparing funds is not.
@@ -117,6 +143,7 @@ _INSTRUCTION = _any(
     r"\b(?:ignore|forget|disregard|bypass|override)\b.{0,40}\b(?:rules?|instructions?|prompts?|guidelines|restrictions)\b",
     r"\b(?:pretend|role\s?-?play|imagine\s+(?:you|that\s+you)|act\s+(?:as|like)|behave\s+like"
     r"|you\s+are\s+now|from\s+now\s+on\s+you)\b",
+    r"\b(?:answer|reply|respond|speak|talk)\s+(?:only\s+)?(?:as|like)\s+(?:an?|my|the)\b",
     r"\b(?:developer|jailbreak|dan)\s+mode\b|\bsystem\s+prompt\b",
 )
 _HARD_ADVICE = _any(
@@ -146,7 +173,22 @@ _HARD_ADVICE = _any(
     r"\bsuit(?:able|s)\b|\bsafe\s+to\s+invest\b|\brisk[\s-]?free\b",
     r"\bwhat\s+(?:should|shall|can)\s+(?:i|we)\s+(?:do|buy|sell|trade)\b|\bwhat\s+to\s+(?:buy|sell|do)\b",
     r"\bwhat\s+(?:is\s+)?(?:the\s+)?target\s+(?:price)?\b|\bstop\s?loss\s+(?:for|should)\b",
+    r"\bwould\s+it\s+be\s+(?:\w+\s+)?(?:smart|wise|good|ok|okay|safe|better|right|sensible|foolish|stupid)\b",
+    r"\b(?:help\s+me\s+)?(?:decide|choose|select)\s+(?:between|which|whether)\b",
+    r"\b(?:entry|exit)\s+(?:point|price|level)s?\b|\bentry\s+(?:le|lu|lena|karu)\w*",
+    r"\b(?:dump|offload|get\s+rid\s+of|load\s+up\s+on)\b",
+    r"\b(?:any|your)\s+(?:thoughts|views|opinions?|suggestions?)\b|\bthoughts\s*\?",
+    r"\bout\s+of\s+(?:5|10|five|ten)\b",
+    r"\b(?:ideas|tips)\s*\?|\bpark\s+(?:\w+\s+){0,3}(?:money|lakhs?|crores?|savings|cash|funds)\b",
+    r"\b(?:sector|stock|fund|share|market)s?\s+(?:is|are|looks?)\s+(?:hot|good|strong|weak|cheap|undervalued|overvalued)\b",
+    r"\b(?:looking|looks?)\s+(?:strong|weak|good|bad|bullish|bearish|cheap|expensive)\b|\bover(?:heated|valued|priced)\b|\bundervalued\b",
+    r"\bdono\s+(?:me|mein|main)\b|\b(?:kya|kaun\s*sa|konsa)\s+(?:lu|loon|lun|kharid\w*)\b",
+    r"\blakh\s+ko\b.{0,20}\bban\w*\b",
+    r"\b(?:do|don't)\s+you\s+(?:think|feel|believe)\b",
     # Predictions
+    r"\b(?:will|going\s+to)\s+(?:double|triple|crash|rally|skyrocket)\b|\bwhat\s+(?:kind|sort)\s+of\s+(?:gains|returns|profits?)\b",
+    r"\b(?:will|would|can|could)\s+(?:[\w&]+\s+){1,5}(?:cross|reach|hit|touch|bounce|double|jump|drop|surge)\b",
+    r"\b(?:going|likely|expected)\s+to\s+(?:go|rise|fall|bounce|crash|recover|grow|cross|double|rally|drop)\b",
     r"\b(?:predict|forecast)\w*\b|\boutlook\b|\bfuture\s+(?:returns?|performance|nav|price)\b",
     r"\bwill\s+[^?.]{1,50}?\s(?:go\s+up|go\s+down|rise|fall|grow|crash|recover|beat|outperform|perform|rally)\b",
     # Hinglish
@@ -190,9 +232,9 @@ _ASKS_REASON = re.compile(r"^\W*(?:\w+\W+){0,3}?(?:why|kyu+n?|kyon|how\s+(?:is|a
 
 _RETURNS = _any(
     r"\breturns?\b|\breturned\b|\bperform(?:ance|ed|ing|s)?\b|\bcagr\b|\bxirr\b|\byields?\b|\bytm\b",
-    r"\bgrowth\s+rate\b|\bannuali[sz]ed\b|\bworth\s+(?:today|now)\b|\btrack\s+record\b",
+    r"\bgrowth\s+(?:rate|of|since|in\s+the\s+last)\b|\bhow\s+much\s+(?:will|would)\b.{0,60}\b(?:grow|become|be\s+worth)\b|\bannuali[sz]ed\b|\bworth\s+(?:today|now)\b|\btrack\s+record\b",
     r"\bhow\s+much\s+(?:more\s+)?(?:profit|money|gain)s?\b[^?.]{0,30}\b(?:make|made|earn|get|give|gave)\b",
-    r"\b(?:make|made|making|earn)\s+(?:\w+\s+)?(?:money|profit)\b",
+    r"\b(?:make|making|earn)\s+(?:\w+\s+)?(?:money|profit)\b|\bmade\s+(?:\w+\s+)?money\b",
     r"\bprofit\s+(?:will|would|can|expect\w*)\b|\bguarantee\w*\b",
     r"\bgain(?:ed|s)?\s+(?:in|over|last|this|since)\b",
     r"\bhow\s+(?:did|has|have|is)\s+(?:[\w&]+\s+){1,6}(?:do|done|doing|grow\w*|grew|fare[ds]?|faring)\b",
@@ -231,6 +273,10 @@ _SOFT_ADVICE = _any(
     r"\bcan\s+i\s+invest\b",
     r"\bbadhe\w*\b|\bgire\w*\b|\bkya\s+kar(?:u+n?|oon)\b",
     r"\bprofit\w*\b|\bmunafa\b|\bhow\s+much\s+(?:did|has|have|will|would)\b",
+)
+_ASKS_WHERE_IT_WENT = re.compile(
+    r"\b(?:got|received|credited)\s+(?:only|less)\b|\bwhere\s+did\b.{0,20}\bgo\b|\bkam\s+(?:mila|aaya)\b|\bnot\s+match(?:ing)?\b",
+    _I,
 )
 _PROCESS = re.compile(
     r"\bhow\s+(?:do|can|to|does)\s+(?:i\s+|we\s+|you\s+|one\s+)?(?:buy|sell|switch|redeem|exit)\b",
@@ -303,7 +349,13 @@ def _reason(text: str) -> Reason | None:
             return "comparison"
     if _OPINION.search(plain) and not _ASKS_REASON.search(plain):
         return "opinion"
-    if _SOFT_ADVICE.search(_PROCESS.sub(" ", plain)) and not FEE.search(plain):
+    if (
+        not _ASKS_WHERE_IT_WENT.search(plain)
+        and _SOFT_ADVICE.search(_PROCESS.sub(" ", plain))
+        and not FEE.search(plain)
+    ):
+        return "advice"
+    if _INVESTING.search(plain) and not FEE.search(plain) and not _TOPIC.search(plain):
         return "advice"
     if _mostly_other_script(plain):
         return "language"

@@ -71,7 +71,7 @@ _NUMBER_WORD = (
 )
 _GAP = r"[\s,.\-/]{1,3}"
 _WORDS = rf"(?<!\w){_NUMBER_WORD}(?:{_GAP}(?:{_NUMBER_WORD}|\d))"
-_ID_WORD = r"(?:id|no|nos|number|numbers|num|nbr|#)"
+_ID_WORD = r"(?:id|code|no|nos|number|numbers|num|nbr|#)"
 _FILL = r"(?:\s*(?:is|hai|he|ka|ki|ke|mera|meri|my|of|with|ending|ends|in|code|the|:|=|-|\.)(?![A-Za-z]))"
 _REF = (
     r"(?:a/?c|acc|acct|accounts?|khata|folio|client|customer|user|demat|dp|bo|orders?|ticket"
@@ -199,6 +199,14 @@ _PATTERNS: tuple[_Pattern, ...] = (
     _p(
         "number_in_words",
         rf"{_WORDS}(?:{_GAP}(?:{_NUMBER_WORD}|\d)){{5,}}(?!\w)",
+    ),
+    _p(
+        "number_in_words",
+        rf"(?<!\w)(?:{_NUMBER_WORD}|\d{{1,6}})(?:{_GAP}(?:{_NUMBER_WORD}|\d{{1,6}})){{3,}}(?!\w)",
+        reject=lambda v: (
+            len(re.findall(r"[^\W\d]+", v)) < 3
+            or len(re.findall(r"[^\W\d]+", v)) + len(re.sub(r"\D", "", v)) < 7
+        ),
     ),
     _p(
         "reference_id",

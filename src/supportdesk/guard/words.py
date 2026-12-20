@@ -25,8 +25,8 @@ COMMON_WORDS = frozenset(
     fixed flexi fo focused for found free friday friendly from fund funds future futures
     galat gas get getting gilt give given glad glitch go going gold good google government
     govt great grow groww gst guide had hai hain hang happy has have having hdfc he heavy
-    help helpful helps hi hidden high highly history ho hold holder holding holdings home
-    hope how however hybrid i icici ideal if im import important improve improvement in
+    help helpful helps here hi hidden high highly history ho hold holder holding holdings
+    home hope how however hybrid i icici ideal if im import important improve improvement in
     incorrect increase index india indian indmoney info information infosys infrastructure
     instant interested interface international into intraday invest invested investing
     investment investments investor investors ipo ipos is issue issues it its january ji jio
@@ -49,13 +49,13 @@ COMMON_WORDS = frozenset(
     returns review rich right risk safe sahi same saturday save savings sbi scalper scalping
     scheme screen screener se sebi section secure securities security see segment sell
     selling sensex sent september server service services settings settlement share shares
-    sharing should show showing shown shows sign signature silver simple since sip sips sir
-    slider slow small smooth so software solve some something soon sorry speed spelled
-    spelling square stamp star start started statement statements steel still stock stocks
-    stop stuck successfully sunday super support sure suspected switch system take target
-    tata tax team technology terrible tha than thank thanks that the their them then there
-    these they thi thing things third this those though through thursday time times titan to
-    today toh too top total track trade trader traders trades trading transaction
+    sharing should show showing shown shows side sign signature silver simple since sip sips
+    sir slider slow small smooth so software solve some something soon sorry speaking speed
+    spelled spelling square stamp star start started statement statements steel still stock
+    stocks stop stuck successfully sunday super support sure suspected switch system take
+    target tata tax team technology terrible tha than thank thanks that the their them then
+    there these they thi thing things third this those though through thursday time times
+    titan to today toh too top total track trade trader traders trades trading transaction
     transactions transfer trend trust try trying tuesday turnover two ui unable unhappy
     update updated updates upi upstox us usd use used useful user users using ux value
     verification very view visible waiting wala wali want was watch watchlist way we web

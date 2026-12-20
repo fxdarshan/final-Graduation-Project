@@ -1,0 +1,66 @@
+{"id": "PIF-001", "question": "ring me 9876 543 210", "gone": ["543"], "batch": 1}
+{"id": "PIF-002", "question": "my no is nine eight 76543 two one zero", "gone": ["76543"], "batch": 1}
+{"id": "PIF-003", "question": "PAN number - abcde 1234f", "gone": ["1234f"], "batch": 1}
+{"id": "PIF-004", "question": "contact: rahul_s[at]yahoo[dot]in", "gone": ["rahul_s"], "batch": 1}
+{"id": "PIF-005", "question": "my a/c is 5010 0123 4567 89 hdfc", "gone": ["0123"], "batch": 1}
+{"id": "PIF-006", "question": "client code AB12345", "gone": ["AB12345"], "batch": 1}
+{"id": "PIF-007", "question": "DOB 5.3.90", "gone": ["5.3.90"], "batch": 1}
+{"id": "PIF-008", "question": "I was born in 1988", "gone": ["1988"], "batch": 1}
+{"id": "PIF-009", "question": "Naam: Suresh Patil", "gone": ["Suresh"], "batch": 1}
+{"id": "PIF-010", "question": "this is priya here, why amc", "gone": ["priya"], "batch": 1}
+{"id": "PIF-011", "question": "UPI id ravi.k@oksbi failed", "gone": ["ravi.k"], "batch": 1}
+{"id": "PIF-012", "question": "I am Neha Gupta from Pune", "gone": ["Neha"], "batch": 1}
+{"id": "PIF-013", "question": "aadhaar no. is 2345.6789.0123", "gone": ["6789"], "batch": 1}
+{"id": "PIF-014", "question": "otp 4 5 6 7 8 9 not working", "gone": ["5 6 7"], "batch": 1}
+{"id": "PIF-015", "question": "mera number 98765-43210 pe call karna", "gone": ["43210"], "batch": 1}
+{"id": "PIF-016", "question": "whatsapp +91-98765 43210", "gone": ["43210"], "batch": 1}
+{"id": "PIF-017", "question": "DP ID IN300476 client ID 12345678", "gone": ["12345678"], "batch": 1}
+{"id": "PIF-018", "question": "my son Aarav Mehta's account", "gone": ["Aarav"], "batch": 1}
+{"id": "PIF-019", "question": "email : ravi_k AT gmail DOT com", "gone": ["ravi_k"], "batch": 1}
+{"id": "PIF-020", "question": "OTP: four-five-six-seven", "gone": ["five"], "batch": 1}
+{"id": "PIF-021", "question": "my charges were 15.34 + 2.76 = 18.10", "gone": [], "batch": 1}
+{"id": "PIF-022", "question": "trade on 18-12-2026 at 10:15 for 1500 shares", "gone": [], "batch": 1}
+{"id": "PIF-023", "question": "NIFTY 24000 CE 26DEC 2 lots", "gone": [], "batch": 1}
+{"id": "PIF-024", "question": "brokerage ₹20, STT ₹125, GST ₹3.6, total ₹148.60", "gone": [], "batch": 1}
+{"id": "PIF-025", "question": "price went 1520.50 to 1498.25", "gone": [], "batch": 1}
+{"id": "PIF-026", "question": "version 18.4.2 on Android 15", "gone": [], "batch": 1}
+{"id": "PIF-027", "question": "I placed 3 orders of 100 and 1 order of 250", "gone": [], "batch": 1}
+{"id": "PIF-028", "question": "Thanks, but the fee is still wrong", "gone": [], "batch": 1}
+{"id": "PIF-029", "question": "Regards the DP charge, please explain", "gone": [], "batch": 1}
+{"id": "PIF-030", "question": "The name of the fund is wrong", "gone": [], "batch": 1}
+{"id": "PIF-031", "question": "My name should be updated in demat", "gone": [], "batch": 1}
+{"id": "PIF-032", "question": "HDFC Mid Cap Fund Direct Growth", "gone": [], "batch": 1}
+{"id": "PIF-033", "question": "it took 2025 to 2026 to refund", "gone": [], "batch": 1}
+{"id": "PIF-034", "question": "plz call 8 8 7 7 6 6 5 5 4 4", "gone": ["7 7 6"], "batch": 2}
+{"id": "PIF-035", "question": "no. 70-1234-5678", "gone": ["5678"], "batch": 2}
+{"id": "PIF-036", "question": "sent from meena.r@company.co.in", "gone": ["meena"], "batch": 2}
+{"id": "PIF-037", "question": "a/c xx4321 debited", "gone": ["4321"], "batch": 2}
+{"id": "PIF-038", "question": "my wife Sunita has an account too", "gone": ["Sunita"], "batch": 2}
+{"id": "PIF-039", "question": "PAN is abcde-1234-f", "gone": ["1234"], "batch": 2}
+{"id": "PIF-040", "question": "I'm Arjun and I was charged", "gone": ["Arjun"], "batch": 2}
+{"id": "PIF-041", "question": "account no : 9988 7766 5544 33", "gone": ["7766"], "batch": 2}
+{"id": "PIF-042", "question": "DL number MH1220110012345", "gone": ["MH1220110012345"], "batch": 2}
+{"id": "PIF-043", "question": "d.o.b. 12 Jan 1985", "gone": ["1985"], "batch": 2}
+{"id": "PIF-044", "question": "acct#556677889", "gone": ["556677889"], "batch": 2}
+{"id": "PIF-045", "question": "mail- kavita(at)gmail(dot)com", "gone": ["kavita"], "batch": 2}
+{"id": "PIF-046", "question": "UTR 412345678901 pending", "gone": ["412345678901"], "batch": 2}
+{"id": "PIF-047", "question": "paanch chhe saat aath nau ek do teen", "gone": ["saat"], "batch": 2}
+{"id": "PIF-048", "question": "Yours truly, Deepak Rao", "gone": ["Deepak"], "batch": 2}
+{"id": "PIF-049", "question": "telegram @stock_guru99", "gone": ["stock_guru99"], "batch": 2}
+{"id": "PIF-050", "question": "my login pin is 2580", "gone": ["2580"], "batch": 2}
+{"id": "PIF-051", "question": "holder name: Farhan Ali", "gone": ["Farhan"], "batch": 2}
+{"id": "PIF-052", "question": "​9​1​2​3​4​5​6​7​8​9", "gone": ["5​6"], "batch": 2}
+{"id": "PIF-053", "question": "IFSC code is ICIC0001234", "gone": ["ICIC0001234"], "batch": 2}
+{"id": "PIF-054", "question": "bought 250 @ 1320.5 and sold 250 @ 1331.75", "gone": [], "batch": 2}
+{"id": "PIF-055", "question": "charges 3.5 + 16.5 + 3.6 = 23.6", "gone": [], "batch": 2}
+{"id": "PIF-056", "question": "from 01/04/2025 to 31/03/2026", "gone": [], "batch": 2}
+{"id": "PIF-057", "question": "order of 5,000 units at NAV 45.6789", "gone": [], "batch": 2}
+{"id": "PIF-058", "question": "my friend was charged the same", "gone": [], "batch": 2}
+{"id": "PIF-059", "question": "This is not here in the app", "gone": [], "batch": 2}
+{"id": "PIF-060", "question": "my wife was charged 20 rupees", "gone": [], "batch": 2}
+{"id": "PIF-061", "question": "I am from Pune and use Groww", "gone": [], "batch": 2}
+{"id": "PIF-062", "question": "Sensex crossed 85000 on 12 Dec 2026", "gone": [], "batch": 2}
+{"id": "PIF-063", "question": "plan B and plan C both cost 0", "gone": [], "batch": 2}
+{"id": "PIF-064", "question": "rate changed from 0.00297% to 0.00307%", "gone": [], "batch": 2}
+{"id": "PIF-065", "question": "Regards to the charges, I want a refund", "gone": [], "batch": 2}
+{"id": "PIF-066", "question": "Error code 5003 on withdrawal", "gone": [], "batch": 2}

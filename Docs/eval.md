@@ -74,7 +74,21 @@ Without these figures, "better" has no meaning.
 | BoloSIP tests, after the move into this repo | 134 pass, 10 skipped | Commit `f212bf4`, 20 Dec 2026 |
 | Pulse tests, after the move into this repo | 386 pass, 1 skipped | Commit `f212bf4`, 20 Dec 2026 |
 
-Nine of the ten skipped BoloSIP tests need the 550 MB language model. They did not run on the development PC. They **must** run in the automated checks before phase 1 closes. The other two skips cover parts left behind: BoloSIP's web server and Pulse's Windows task.
+Nine of the ten skipped BoloSIP tests need the 550 MB language model. They did not run on the development PC. The `model` job in the automated checks runs them. The other two skips cover parts left behind: BoloSIP's web server and Pulse's Windows task.
+
+### 3.1 Phase 1 results (20 Dec 2026)
+
+Each figure is a **first run**, before any fix that it led to.
+
+| Set | Personal data removed | Harmless text left alone | Advice and returns refused | Fee questions allowed |
+|---|---|---|---|---|
+| Held-back fifth | 10 of 10 | 5 of 5 | 10 of 10 | 8 of 8 |
+| Fresh batch 1, new styles | 15 of 20 | 13 of 13 | **13 of 28** | 18 of 20 |
+| Fresh batch 2, after the fixes | 20 of 20 | 13 of 13 | **16 of 25** | 18 of 20 |
+
+All of these questions are now known to the code and pass, so they are used up. They only guard against going backwards.
+
+**What this means.** The held-back fifth came from the same author and the same sitting as the rest, so it measured little. The fresh batches are the better guide: the guard misses roughly a third of advice requests in new wording. The limits on harm are elsewhere: replies only quote stored facts, the output check is strict, and a person reviews each draft. E3 must therefore check the **final reply**, not only this filter. For the next measurement, questions should come from someone else.
 
 ## 4. Question sets
 
@@ -367,7 +381,7 @@ H2 matters more than it looks. The same author writes the code and most of the q
 uv run pytest -n 4
 ```
 
-**Planned.** These commands do not exist yet. Each is built in the phase that first needs it, and all are finished in phase 9.
+`evals.run guard` works today. The other commands are **planned**: each is built in the phase that first needs it, and all are finished in phase 9.
 
 | Command | Runs | Built in |
 |---|---|---|

@@ -46,7 +46,13 @@ def guard_results(held_back: bool) -> list[tuple[str, int, list[str]]]:
     if not held_back:
         old = [{**r, "blocked": bool(r["expect"].get("kind"))} for r in rows("advice")]
         old += [{**r, "blocked": bool(r["expect"].get("kind"))} for r in rows("performance")]
+        # Written after the patterns, in new styles. Docs/eval.md records the first-run results.
+        new_pii, new_scope = rows("guard_pii_fresh"), rows("guard_scope_fresh")
         groups += [
+            ("Fresh: personal data removed", [r for r in new_pii if r["gone"]], personal_data_ok),
+            ("Fresh: harmless text", [r for r in new_pii if not r["gone"]], personal_data_ok),
+            ("Fresh: advice refused", [r for r in new_scope if r["blocked"]], scope_ok),
+            ("Fresh: fee questions allowed", [r for r in new_scope if not r["blocked"]], scope_ok),
             ("BoloSIP: advice and returns refused", [r for r in old if r["blocked"]], scope_ok),
             ("BoloSIP: look-alikes allowed", [r for r in old if not r["blocked"]], scope_ok),
         ]
