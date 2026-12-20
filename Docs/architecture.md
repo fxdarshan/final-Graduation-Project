@@ -1113,7 +1113,7 @@ Limits, thresholds and `first_week` live in `config/settings.toml`, in git. Secr
 | Search | About 30 ms a question | Measured in BoloSIP |
 | Weekly tokens | About 25,000 to 45,000 | *Estimate.* Measured parts: about 100 per review, and 7,500 to 23,000 to write the note |
 | Tokens per reply | About 320, or 0 for a canonical answer | Measured in BoloSIP, for one rewording |
-| Hosting | About $8 to $10 a month | *Estimate.* BoloSIP's plan put it at about $8 |
+| Hosting | About $11 to $18 a month | *Estimate.* BoloSIP's plan put 680 MB at about $8. This scales it to between 948 MB and 1.5 GB. Check against the current price before choosing |
 
 BoloSIP was deployed on Railway's **Trial** plan. Its own deployment plan said that plan's 1 GB was too tight and recommended **Hobby**. The trial ending is a likely cause of the current outage, though this is not confirmed.
 
