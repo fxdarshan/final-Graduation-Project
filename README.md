@@ -12,6 +12,7 @@ One system that answers fee questions with a cited official fact and turns weekl
 | [Architecture](Docs/architecture.md) | How it is designed |
 | [Implementation plan](Docs/implementation-plan.md) | Phases and progress |
 | [Edge cases](Docs/edge-case.md) | What must happen when things go wrong |
+| [Evaluation plan](Docs/eval.md) | What is measured, how, and what counts as a pass |
 
 ## Run it
 

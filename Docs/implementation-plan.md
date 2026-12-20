@@ -176,7 +176,7 @@ V5, the retrieval thresholds, is tested in phase 2, because it needs the new fac
 |---|---|
 | Personal data | The 24 samples behind finding F5, then 40 or more new ones, including Hinglish |
 | Fee questions that must pass | 30 or more containing "sell", "buy", "profit" or "should I pay" |
-| Advice that must be refused | BoloSIP's 121 questions, plus 30 or more in Hinglish |
+| Advice that must be refused | The 80 advice questions in BoloSIP's set of 121, plus 30 or more in Hinglish. The other 41 are look-alikes that must **not** be refused |
 | Mixed | "Why are charges high, and should I sell?" must be refused |
 
 Keep a fifth of each set aside, unseen while tuning, and run it once at the end of the phase.
@@ -467,6 +467,8 @@ Build a plain working version of each view during the phase that needs it: Queue
 
 **Goal:** evidence that it works, and a complete submission.
 **Target:** Tue 19 Jan · **Covers:** E1 to E5
+
+The method, pass marks and report format are in [eval.md](eval.md).
 
 ### Tasks
 
