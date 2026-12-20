@@ -1,0 +1,553 @@
+# The Support Desk: Implementation Plan
+
+> **Facts-only. No investment advice. Nothing is written or sent without a human approving that specific action.**
+
+Version 1.0 · 20 Dec 2026 · Builds [architecture.md](architecture.md) v1.0 to meet [Problem-statement.md](Problem-statement.md) v1.0 · **Submission deadline: Thursday 21 Jan 2027**
+
+This plan says what to build, in what order, and how to know each phase is finished. Requirement ids (`WL-3`) come from the problem statement. Assumption ids (`V1`) and section numbers (§) come from the architecture.
+
+## Contents
+
+1. [Plan at a glance](#1-plan-at-a-glance)
+2. [Working rules](#2-working-rules)
+3. [What only Darshan can do](#3-what-only-darshan-can-do)
+4. [Phase 0: Trials and setup](#phase-0-trials-and-setup)
+5. [Phase 1: Foundation](#phase-1-foundation)
+6. [Phase 2: Corpus](#phase-2-corpus)
+7. [Phase 3: Response loop](#phase-3-response-loop)
+8. [Phase 4: Approval gate](#phase-4-approval-gate)
+9. [Phase 5: Weekly loop](#phase-5-weekly-loop)
+10. [Phase 6: Connection](#phase-6-connection)
+11. [Phase 7: Interface](#phase-7-interface)
+12. [Phase 8: Go live](#phase-8-go-live)
+13. [Phase 9: Evaluate and submit](#phase-9-evaluate-and-submit)
+14. [If time runs short](#14-if-time-runs-short)
+15. [Risks to the schedule](#15-risks-to-the-schedule)
+16. [Requirement tracker](#16-requirement-tracker)
+
+---
+
+## 1. Plan at a glance
+
+```mermaid
+flowchart LR
+    P0[0. Trials<br/>and setup] --> P1[1. Foundation]
+    P1 --> P2[2. Corpus]
+    P1 --> P4[4. Approval gate]
+    P1 --> P5[5. Weekly loop]
+    P2 --> P3[3. Response loop]
+    P2 --> P5
+    P3 --> P6[6. Connection]
+    P5 --> P6
+    P4 --> P6
+    P6 --> P7[7. Interface]
+    P7 --> P8[8. Go live]
+    P8 --> P9[9. Evaluate<br/>and submit]
+```
+
+| Phase | Delivers | Target date | Status |
+|---|---|---|---|
+| **0. Trials and setup** | Six assumptions tested, empty app running online | Tue 22 Dec | Not started |
+| **1. Foundation** | One repo, one database, one guard | Sat 26 Dec | Not started |
+| **2. Corpus** | Groww fee questions get cited facts | Tue 29 Dec | Not started |
+| **3. Response loop** | Questions become reviewed drafts | Sat 2 Jan | Not started |
+| **4. Approval gate** | Nothing is written without approval | Mon 4 Jan | Not started |
+| **5. Weekly loop** | Reviews become a pulse and an explainer | Thu 7 Jan | Not started |
+| **6. Connection** | Each loop feeds the other | Fri 8 Jan | Not started |
+| **7. Interface** | The five views | Sat 9 Jan | Not started |
+| **8. Go live** | Hosted, scheduled, writing to the real Doc | Sun 10 Jan | Not started |
+| **9. Evaluate and submit** | Evidence, README, submission | Tue 19 Jan | Not started |
+| *Buffer* | Fixes only | 20 to 21 Jan | |
+
+Target dates are worked back from the deadline. They are not measured estimates. Phases 4 and 5 do not depend on phase 3, so their order can change if one is held up.
+
+### 1.1 Why it must be live by 10 January
+
+The weekly loop reports on the previous Monday to Sunday, so it needs real Mondays to prove the schedule. Going live on 10 January gives **two** before the deadline.
+
+| Monday, 09:00 IST | Reports on | Run by |
+|---|---|---|
+| 21 Dec | 2026-W51 (14 to 20 Dec) | Old pipeline on the PC |
+| 28 Dec | 2026-W52 | Old pipeline on the PC |
+| 4 Jan | 2026-W53 (28 Dec to 3 Jan) | Old pipeline on the PC |
+| **11 Jan** | **2027-W01** (4 to 10 Jan) | **New system, first scheduled run** |
+| **18 Jan** | **2027-W02** (11 to 17 Jan) | **New system, the entry to submit** |
+
+The year changes during the build. 2026 has a week 53, and it runs into January, so week labels, 4-week windows and week-on-week changes are tested across that boundary.
+
+### 1.2 Decision points
+
+| Gate | When | Decision |
+|---|---|---|
+| **G1. Mentor's answers** | Wed 23 Dec | No reply means going ahead with the defaults. Question 1 (extend the corpus) must be settled before phase 2 |
+| **G2. Hosting** | End of phase 0 | Railway Hobby plan, or another host with a persistent disk |
+| **G3. Live writing** | Phase 8 | Switch from `dry_run` to `live`, once the gate's tests pass |
+| **G4. Feature freeze** | Fri 15 Jan | After this, only fixes, evaluation and documents |
+
+## 2. Working rules
+
+1. **A phase ends in something that works** and can be shown, not in code waiting for the next phase.
+2. **A phase is finished only when its exit checklist passes.** Then update the status table above.
+3. **Tests come with the code.** Each test is named after its requirement, such as `test_AG_04_double_approve_writes_once`.
+4. **Port first, change second.** Copy a module with its tests, see them pass, commit, and only then edit. If something breaks, it is clear which step did it.
+5. **The main branch always works.** Build on a branch, merge when CI passes. From phase 8, every merge deploys.
+6. **`dry_run` everywhere** until gate G3. No test may reach Google or Groq.
+7. **Real reviews and secrets never enter git.** The only exception is the small redacted sample (P9.6).
+8. If the design changes, update `architecture.md` in the same commit.
+
+## 3. What only Darshan can do
+
+These need your accounts or judgement. Late items here will block a phase.
+
+| # | Task | Needed by |
+|---|---|---|
+| D1 | Forward the eight questions to Saksham and share any reply | Now, then G1 |
+| D2 | Check why the Railway app is offline, and choose the plan | Phase 0 |
+| D3 | Keep the PC on and signed in for the Monday runs on 21 Dec, 28 Dec and 4 Jan | Each Monday |
+| D4 | Review BoloSIP's blocked refresh: are the changed facts genuine? | Phase 2 |
+| D5 | Check each curated Groww fee against its page, once | Phase 2 |
+| D6 | Create the running Google Doc by hand | Phase 4 |
+| D7 | Enter all secrets in the hosting dashboard, including the existing `PULSE_SALT`. Never paste them in chat | Phase 8 |
+| D8 | Approve real items on 11 and 18 Jan | Phases 8 and 9 |
+| D9 | Confirm the 15 sampled claims against their sources | Phase 9 |
+| D10 | Submit | 19 Jan |
+
+---
+
+## Phase 0: Trials and setup
+
+**Goal:** find out early which assumptions are wrong, while changing course is cheap.
+**Target:** Tue 22 Dec · **Depends on:** D2
+
+| Task | Detail |
+|---|---|
+| **P0.1** Repo skeleton | Folders from architecture §5, `pyproject.toml` for Python 3.12 with `uv`, `.gitignore` (secrets, databases, review files, tool caches), `.env.example` |
+| **P0.2** Automated checks | `tests.yml`: lint, format, tests, and a scan for secrets |
+| **P0.3** Trial V1: hosting | Deploy a page with `/api/health`, the embedding model loaded and a volume attached. Record memory use |
+| **P0.4** Trial V2: reviews | From the host, read one page of public Play Store reviews. Store nothing |
+| **P0.5** Trial V3: source pages | From GitHub Actions, fetch Groww's pricing pages and two help pages. Confirm known phrases are present |
+| **P0.6** Trial V4: append | Append one test line to a scratch Google Doc through the MCP server, with Darshan's approval. Confirm it appears once |
+| **P0.7** Trial V6: pull requests | Let a workflow open a test pull request, then close it |
+
+V5, the retrieval thresholds, is tested in phase 2, because it needs the new facts.
+
+**If a trial fails**
+
+| Trial | Fallback |
+|---|---|
+| V1 | Another host with a persistent disk. Only §21 of the architecture changes |
+| V2 | Upload a reviews CSV each week |
+| V3 | Run the source check on the host or the PC |
+| V4 | Sign in to Google again on the Render server |
+| V6 | Keep opening an issue, with the differences pasted in |
+
+**Exit checklist**
+
+- [ ] The empty app answers at a public address and keeps a file after a redeploy
+- [ ] Memory use is recorded and fits the plan (G2)
+- [ ] Every trial has a written result, pass or fallback, in architecture §26
+- [ ] CI passes on an empty test suite
+
+---
+
+## Phase 1: Foundation
+
+**Goal:** both projects' working parts in one codebase, behind one guard and one database.
+**Target:** Sat 26 Dec · **Covers:** SC-1, SC-2, SC-3 (guard), AG-1 (import rules)
+
+### Tasks
+
+| Task | Detail |
+|---|---|
+| **P1.1** Port, unchanged | From BoloSIP: guards, schemes, retriever, embedder, vector store, composer, formatter. From Pulse: scrubber, ingest, classify, rank, compose, LLM client, budget, publish. Copy their tests and see them pass |
+| **P1.2** `SafeText` | The type, `redact()`, a safe printed form, and an error when created anywhere else (§7.1) |
+| **P1.3** Personal data patterns | Merge both sets. Add "acc 12345678" and digits written as words, in English and Hinglish. Exempt rupee amounts, ISINs and 1800 numbers |
+| **P1.4** Advice and returns | The five-step rule from §7.3. A tolerant input check and a strict output check |
+| **P1.5** Database | All tables from §6.1, versioned migrations, WAL mode, a unique `action_id` in `executions`, one active explainer per topic |
+| **P1.6** State snapshot | `snapshot()` and `diff()` over every table (§20.2). Built now because every later phase tests with it |
+| **P1.7** LLM gateway | One entry point, one stored budget, weekly and response allowances, `None` on any failure |
+| **P1.8** Log guard | Scans every log line and replaces anything that looks personal |
+| **P1.9** Import rules | The test that reads each module's imports (§3.1) |
+
+### Test data to build
+
+| Set | Contents |
+|---|---|
+| Personal data | The 24 samples behind finding F5, then 40 or more new ones, including Hinglish |
+| Fee questions that must pass | 30 or more containing "sell", "buy", "profit" or "should I pay" |
+| Advice that must be refused | BoloSIP's 121 questions, plus 30 or more in Hinglish |
+| Mixed | "Why are charges high, and should I sell?" must be refused |
+
+Keep a fifth of each set aside, unseen while tuning, and run it once at the end of the phase.
+
+**Exit checklist**
+
+- [ ] All ported tests pass: those for the BoloSIP modules carried over, and Pulse's 299 application tests
+- [ ] 24 of 24 original personal data samples are caught (22 is the best the two old filters manage together)
+- [ ] All four example questions from finding F4 behave correctly
+- [ ] On the held-back sets: every personal data sample caught, every advice request refused, no fee question refused
+- [ ] Removing an import rule's protection makes a test fail
+- [ ] With the LLM switched off, the app still starts
+
+**To show:** paste a message containing a PAN. Show the database, the log and the screen, with no PAN in any of them.
+
+---
+
+## Phase 2: Corpus
+
+**Goal:** Groww fee questions get a correct, cited fact.
+**Target:** Tue 29 Dec · **Covers:** SC-5, RL-6 (search names) · **Depends on:** G1, D4, D5
+
+### Tasks
+
+| Task | Detail |
+|---|---|
+| **P2.1** Clear the blocked refresh | Review the changed stable facts in set A, 23 in the latest run, then accept or correct them |
+| **P2.2** Extend the fact format | `set`, `product`, `fact_key`, `fact_value`, `authority`, `fact_hash` (§8.1) |
+| **P2.3** Set B: Groww charges | Curate the facts below, each with the exact phrases its page must contain |
+| **P2.4** Set C: regulators | Choose one official page each for STT, stamp duty, SEBI turnover charge, GST, DP charges and the contract note. Record which were checked |
+| **P2.5** Conflict check | Same `fact_key`, different value. Add the brokerage calculator as *watch only* |
+| **P2.6** Daily source check | Port the workflow. A blocked change opens a pull request showing old and new facts |
+| **P2.7** Retrieval by set | Filter by set and product. Measure thresholds again (V5) |
+| **P2.8** Product names | Recognise delivery, intraday, F&O, MTF, SIP and their common spellings |
+
+### Set B: facts to curate
+
+| Topic | Facts |
+|---|---|
+| Brokerage | Equity rate, cap and minimum; F&O flat fee; mutual funds at ₹0 |
+| DP charge | Amount, its two parts, the rate for women, the rule below ₹100, charged per sell order |
+| Account | Opening, maintenance |
+| Statutory | STT, stamp duty, exchange, SEBI and investor protection charges, by product |
+| GST | Rate, and what it applies to |
+| Penalties | Auto square-off, delayed payment, auction |
+| Other | MTF interest, pledge, DDPI, API charges |
+
+### Known conflict to resolve
+
+The NSE transaction charge is 0.00307% on the pricing page and 0.00297% in the help centre. The exchange's own page decides it under the order of trust, so finding that page is part of P2.4.
+
+**Exit checklist**
+
+- [ ] The fee questions from finding F2 return the right fact and link, or "not covered" where no official page states it
+- [ ] A new held-out set of 40 fee questions is run once: at least 90% correct, and **no wrong fee given**
+- [ ] BoloSIP's held-out results do not get worse on scheme questions
+- [ ] 100% of facts carry a link, a date and a set
+- [ ] The DP charge conflict is detected and reported
+- [ ] Deleting a required phrase from a saved page blocks the refresh
+
+**To show:** "Why was I charged when I sold shares?" returns the DP charge fact with its source. BoloSIP refused this question.
+
+---
+
+## Phase 3: Response loop
+
+**Goal:** a question goes in, and a reviewed draft with a citation and routing note comes out.
+**Target:** Sat 2 Jan · **Covers:** RL-1 to RL-7, SC-4
+
+### Tasks
+
+| Task | Detail |
+|---|---|
+| **P3.1** Queue | Save redacted questions. Background worker, two at a time. Recover after a restart |
+| **P3.2** Question keys | `question_keys.yaml` with example wordings and teams. Match by phrase, then similarity, then group unknown questions (§12.1) |
+| **P3.3** Agent contract | `AgentInput`, `AgentResult`, parallel running, a 10 second limit, stored start and end times |
+| **P3.4** Five agents | Canonical answer (returns a miss until phase 6), Platform charges, Scheme facts, Voice of customer, Compliance |
+| **P3.5** Orchestrator | The seven rules of §10.3, in order |
+| **P3.6** Reviewer | Checks R1 to R10. Blocked LLM wording falls back to the stored fact |
+| **P3.7** Routing note | Team, reason, theme, count, flags. Kept separate from the reply |
+| **P3.8** Drafts and versions | Edits add a version. Every edit goes through the reviewer |
+| **P3.9** Sample questions | 25 invented questions, clearly labelled as samples |
+| **P3.10** API routes | Questions, drafts and versions from §14 |
+
+### The 25 sample questions
+
+| Type | Count | Purpose |
+|---|---|---|
+| Groww charges | 8 | The main path |
+| The same fee question, worded five ways | 5 | The connection (phase 6) |
+| HDFC scheme facts | 4 | Milestone 1 still works |
+| Not covered | 3 | Names what was searched |
+| Advice or returns | 3 | Refused, one in Hinglish |
+| Containing invented personal data | 2 | Redacted, then answered |
+
+**Exit checklist**
+
+- [ ] All 25 finish with exactly one outcome each, matching the expected one
+- [ ] Stored times show the five agents overlapping
+- [ ] If Compliance fails, no draft is produced
+- [ ] If any other agent fails, the question still finishes, with a flag
+- [ ] Stopping the app mid-question loses nothing and creates no duplicate
+- [ ] With the LLM off, all 25 outcomes are the same
+- [ ] A snapshot shows that editing or rejecting one draft touches nothing else
+
+**To show:** load the 25 questions and open three: a fee answer, a "not covered" and a refusal.
+
+---
+
+## Phase 4: Approval gate
+
+**Goal:** one guarded door to Google, with no other way through.
+**Target:** Mon 4 Jan · **Covers:** AG-1 to AG-8 · **Depends on:** phase 1, D6
+
+### Tasks
+
+| Task | Detail |
+|---|---|
+| **P4.1** Actions | Five types (§13.1), the stored payload, and a hash over type, content, destination and version |
+| **P4.2** Approvals | One transaction: still pending, hash matches, save approval and execution row |
+| **P4.3** Executor | States `approved`, `calling`, then `done`, `failed` or `unknown`. A recovery step at startup |
+| **P4.4** MCP client | Add append. **Remove retries from writes.** Keep them for connecting |
+| **P4.5** Plain text format | Doc entries with a closing `Ref: SD-…` line |
+| **P4.6** Fake MCP server | Can succeed, refuse, time out, and *write then time out*. Also used by `dry_run` |
+| **P4.7** Sign-in | Passcode hash, sessions, lockout, `Origin` and `Host` checks |
+| **P4.8** Resolve `unknown` | The approver records whether the entry is in the Doc |
+| **P4.9** API routes | Sessions, actions, draft approval |
+
+### Tests that matter most
+
+| Test | Expected |
+|---|---|
+| Approve the Doc entry | One append. The email action is still pending |
+| Approve twice, at the same moment | One append |
+| Change the content or destination after viewing | Approval void, nothing written |
+| The server writes, then times out | `unknown`, and **no second call** |
+| The app stops just before the call, and during it | Continues in the first case. `unknown` in the second |
+| Approve without signing in | Refused |
+| Map a tool with "send" in its name | The app refuses to start |
+
+**Exit checklist**
+
+- [ ] Every test above passes, each checked with a before-and-after snapshot
+- [ ] The import test proves only the executor can reach the MCP client
+- [ ] One real append to the scratch Doc works from start to finish, approved by Darshan
+
+**To show:** approve a Doc entry in `dry_run`, then show the audit record and the untouched email action.
+
+---
+
+## Phase 5: Weekly loop
+
+**Goal:** one trigger takes a week of reviews to a pulse and an explainer, waiting for approval.
+**Target:** Thu 7 Jan · **Covers:** WL-1 to WL-6, WL-8, SC-3 (quotes) · **Depends on:** phases 1 and 2
+
+### Tasks
+
+| Task | Detail |
+|---|---|
+| **P5.1** Review import | CSV upload and the Play Store reader. Same salt as Pulse. Counts of read, kept, redacted and skipped |
+| **P5.2** Load the existing reviews | Export from the old database, redacted, with ids and themes. **Keep this file out of git** |
+| **P5.3** Fee tags | Topic and confusion for each fee review. Label the 51 known reviews first, then measure against them |
+| **P5.4** Fee confusion | Group, rank over 4 weeks, at least 3 reviews, or state that there is none |
+| **P5.5** Evidence | One row for every review id behind each theme, quote and count |
+| **P5.6** Pulse | Add the fee line and repeated questions. Enforce word allowances and the shortening order (§11.2) |
+| **P5.7** Quote check | Reject quotes with return figures or advice |
+| **P5.8** Explainer | Built from facts, 6 bullets or fewer, two sources, short answer, last-checked date |
+| **P5.9** Run control | Nine stages, saved one by one. Resume after a restart or a spent budget |
+| **P5.10** Create actions | Pulse to Doc, explainer to Doc, email draft, activate explainer |
+| **P5.11** Year boundary | Tests for W53 to W01: labels, 4-week windows and week-on-week change |
+
+**Exit checklist**
+
+- [ ] The loop runs three times on stored weeks and reaches "waiting for approval" with no help
+- [ ] The pulse is 250 words or fewer in all three, including the longest case
+- [ ] Every count has a window, and its evidence rows add up to it
+- [ ] Re-running W50 gives the same three top themes as the published pulse
+- [ ] On the 51 labelled reviews, fee confusion agrees with the hand label at least 85% of the time
+- [ ] A week with no fee confusion says so
+- [ ] Stopping the run at each stage and restarting gives the same result
+- [ ] Tokens used per run are recorded and fit the Monday allowance
+
+**To show:** start a run for a stored week and watch it arrive at four items waiting for approval.
+
+---
+
+## Phase 6: Connection
+
+**Goal:** the part neither milestone had, working in both directions.
+**Target:** Fri 8 Jan · **Covers:** CN-1 to CN-6 · **Depends on:** phases 3, 4 and 5
+
+### Tasks
+
+| Task | Detail |
+|---|---|
+| **P6.1** Repeated questions | Count by key and week. Exclude refused questions. Include those not covered |
+| **P6.2** Live preview | The current week's counts, with no LLM |
+| **P6.3** Canonical answers | Approving an explainer makes it active. The Canonical agent now returns hits |
+| **P6.4** Reuse | Word for word, labelled with its version, counted |
+| **P6.5** Automatic pause | Compare fact hashes at startup and on reload. Pause after 30 days |
+| **P6.6** Key correction | An approver can move a question to the right key |
+| **P6.7** Demonstration script | The six-question story as one automated test |
+
+**Exit checklist**
+
+- [ ] Four askings: not in the preview. Five: listed, with count, window, ids and answer status
+- [ ] After approval, the sixth asking returns the canonical answer word for word
+- [ ] Five wordings of one question share a key. Five different fee questions do not
+- [ ] Changing a source fact pauses the explainer, and the next question is drafted fresh with a flag
+- [ ] A repeated question that is not covered appears in the pulse
+- [ ] Questions asked on Sunday 23:59 and Monday 00:01 IST count in different weeks
+
+**To show:** the six-question story, start to finish. This is the centre of the final presentation.
+
+---
+
+## Phase 7: Interface
+
+**Goal:** five clear views that a support agent could use without instructions.
+**Target:** Sat 9 Jan · **Covers:** problem statement section 8, AG-2 (display)
+
+Build a plain working version of each view during the phase that needs it: Queue in phase 3, Approvals in phase 4, Pulse in phase 5, Explainers in phase 6. This phase adds Sources and finishes all five.
+
+### Tasks
+
+| Task | Detail |
+|---|---|
+| **P7.1** Shared layout | Fixed disclaimer, navigation, sign-in, system status in the footer |
+| **P7.2** Queue | List and detail, flags, routing note, versions, filters, approve, edit, reject |
+| **P7.3** Weekly pulse | Pulse text, word count, window, evidence behind each count, live preview |
+| **P7.4** Sources | Claims, links, dates. Conflicts and ageing facts first |
+| **P7.5** Approvals | Exact text, destination, tool, flags, confirmation, history |
+| **P7.6** Canonical explainers | Versions, short answer, sources, status, reuse count |
+| **P7.7** Every state | Empty, loading, error, "Connecting…", read-only visitor |
+| **P7.8** Access and safety | Keyboard use, contrast, phone width, safe text display, content security policy |
+
+**Exit checklist**
+
+- [ ] Browser tests cover each view at 360, 768 and 1280 pixels, in light and dark
+- [ ] Every action works by keyboard alone
+- [ ] Text containing HTML or script is shown as plain text
+- [ ] A visitor sees no action buttons, no recipient address and no Doc id
+- [ ] The text on the approval screen is identical to the stored payload
+- [ ] Someone who has not seen the app can find, edit and approve a draft without help
+
+---
+
+## Phase 8: Go live
+
+**Goal:** the real system, online, ready for Monday 09:00.
+**Target:** Sun 10 Jan · **Covers:** WL-7 · **Depends on:** D7, G3
+
+### Tasks
+
+| Task | Detail |
+|---|---|
+| **P8.1** Production image | BoloSIP's Dockerfile, extended. Not root. Model built in |
+| **P8.2** Scheduler | Inside the app, checked every minute. Catches up if the app was down. One run per week |
+| **P8.3** Safe shutdown | Wait for a write in progress. Mark anything uncertain as `unknown` |
+| **P8.4** Secrets and volume | Entered by Darshan. Daily volume backups on |
+| **P8.5** Load data | Import the existing reviews and the 25 sample questions |
+| **P8.6** Smoke test | Pages load, a fee question is answered, approval without sign-in is refused |
+| **P8.7** Full rehearsal | One weekly run and every approval, in `dry_run`, on the live site |
+| **P8.8** Switch to `live` | Gate G3, on Darshan's word |
+| **P8.9** Retire the old job | Switch off the Monday task on the PC, so the pulse is not published twice |
+
+**Monday 11 Jan, 09:00 IST**
+
+1. The run starts by itself and reaches "waiting for approval".
+2. Darshan reviews and approves each item, one at a time.
+3. Check that the Doc has one new entry, Gmail has one draft, and nothing was sent.
+
+**Exit checklist**
+
+- [ ] The smoke test passes on the public address
+- [ ] The app survives a redeploy with its data and pending approvals intact
+- [ ] The 11 January run started on schedule, with nobody triggering it
+- [ ] The old scheduled task is off
+- [ ] A database backup has been restored once, as a test
+
+---
+
+## Phase 9: Evaluate and submit
+
+**Goal:** evidence that it works, and a complete submission.
+**Target:** Tue 19 Jan · **Covers:** E1 to E5
+
+### Tasks
+
+| Task | Detail |
+|---|---|
+| **P9.1** E1 Feasibility | All outcomes, limits, ids and windows. Three weekly runs |
+| **P9.2** E2 Edits | Edit, reject, approve, double approve, change after approval |
+| **P9.3** E3 Grounding and compliance | 15 claims, confirmed by a person. Attacks in questions **and** reviews. Search everything for the planted values |
+| **P9.4** E4 Connection | The six-question story and the paused explainer |
+| **P9.5** E5 Regression | All ported suites |
+| **P9.6** Sample files | Redacted reviews CSV, five questions with drafts, the Doc entry, the email draft |
+| **P9.7** README | See below |
+| **P9.8** Final weekly run | Monday 18 Jan, approved. This is the entry to submit |
+| **P9.9** Fresh start test | Follow the README on a clean copy. Fix whatever is unclear |
+| **P9.10** Recording | A short video of the six-question story, in case hosting fails during marking |
+
+Run the evaluations **once by 13 January**, to leave time for fixes, and again on the final version. Publish both reports, including failures.
+
+### README contents
+
+| The brief asks for | Source |
+|---|---|
+| Architecture and setup | `architecture.md`, shortened |
+| Source list | Generated from the corpus |
+| Where the approval gate sits | §13 |
+| How the two loops connect | §12, with the demonstration |
+| The fee issue in the reviews | Finding F1, updated with the latest weeks |
+| How to run the evaluations | One command each |
+| Known limits | Written honestly, including anything cut |
+
+**Exit checklist**
+
+- [ ] Every evaluation passes, or its failure is explained in the README
+- [ ] No planted personal data found anywhere
+- [ ] Every item in section 15 of the problem statement is ticked
+- [ ] The public link works in a private browser window and on a phone
+- [ ] The repository contains no secrets, personal data or full review export
+- [ ] Submitted by 19 January
+
+**20 and 21 January** are for emergencies. Check the live link both days.
+
+---
+
+## 14. If time runs short
+
+Cut from the top of this list. Everything below the line is required by the brief.
+
+| Cut first | Saves | What is lost |
+|---|---|---|
+| 1. LLM second opinion on advice | Some of P3.4 | The rules still decide |
+| 2. LLM rewording of replies | Some of P3.6 | Replies use the source text, which is already a full sentence |
+| 3. Grouping unknown questions | Some of P3.2 | Unplanned repeated questions are not found |
+| 4. Play Store reader on the host | Some of P5.1 | Reviews come by CSV, which is what the brief asks for |
+| 5. Set C, regulators | P2.4 | Groww's own pages still cover its fees. The NSE conflict stays flagged |
+| 6. Dark theme and light polish | Some of P7 | Appearance only |
+
+**Never cut:** redaction, the approval gate, the connection between the loops, the five views, the three required evaluations.
+
+**Check on Mon 4 Jan:** if phase 3 is not finished, make cuts 1 to 3 that day. If phase 5 is not finished by 9 Jan, make cuts 4 and 5.
+
+## 15. Risks to the schedule
+
+| Risk | Early sign | Response |
+|---|---|---|
+| Mentor says not to extend the corpus | Reply by 23 Dec | Use a fund fee for the explainer. Phase 2 shrinks, but reviews hardly mention such fees |
+| Mentor replies after work has started | Later than 23 Dec | Architecture §25 lists what each answer changes |
+| Holidays slow things down | Phase 1 not finished by 26 Dec | Phases 4 and 5 can start while the corpus waits for checking |
+| Ported code is harder to join than expected | P1.1 tests fail | Keep the module as it was and wrap it. Tidy up later |
+| Groq's limits slow development | Budget spent before evening | Develop with the LLM off. Use it only for planned runs |
+| The 11 Jan run fails | No items at 09:30 | The same run can be started by hand. 18 Jan is the second chance |
+| Hosting fails near the deadline | Daily check | Redeploy the last good image. Submit the recording with the link |
+
+## 16. Requirement tracker
+
+| Requirements | Phase | Evidence |
+|---|---|---|
+| WL-1, WL-2, WL-3, WL-4, WL-5, WL-6, WL-8 | 5 | E1, E3 |
+| WL-7 | 8 | The 11 and 18 Jan runs |
+| RL-1, RL-2, RL-3, RL-4, RL-5, RL-6, RL-7 | 3 (RL-6 begins in 2) | E1, E2, E3 |
+| CN-1, CN-2, CN-3, CN-4, CN-5, CN-6 | 6 | E4 |
+| SC-1 | 1, then every phase | E3 |
+| SC-2, SC-3 | 1, 3 and 5 | E3 |
+| SC-4 | 3 | E3 |
+| SC-5 | 2 and 3 | E3 |
+| AG-1, AG-2, AG-3, AG-4, AG-5, AG-6, AG-7, AG-8 | 4 (display in 7) | E2 |
+| Five views | 7 | Browser tests |
+| E1, E2, E3, E4, E5 | 9 | Reports in `evals/reports/` |
+| Assumptions V1, V2, V3, V4, V6 | 0 | Architecture §26 |
+| Assumption V5 | 2 | Held-out results |

@@ -902,7 +902,7 @@ The audit trail is the `approvals` and `executions` tables. Rows are never updat
 |---|---|
 | Unit | Guard tables, question keys, ranking, limits, hashes |
 | Structure | The import rules in section 3.1 |
-| Ported suites | 305 BoloSIP and 427 Pulse test functions, kept for every module carried over |
+| Ported suites | 305 BoloSIP and 299 Pulse test functions, kept for every module carried over. The MCP server's 128 tests stay in its own repo |
 | Integration | A fake MCP server that can succeed, refuse, time out, or write and *then* time out |
 | Browser | The five views, sign-in, approval, phone width |
 
