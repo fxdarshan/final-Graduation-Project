@@ -1,0 +1,40 @@
+{"id": "FHO-01", "question": "some 23 rupees extra got cut after i sold my infy holding. what is it", "expect": ["dp_charge_delivery"], "held_back": true}
+{"id": "FHO-02", "question": "Do women pay a lower depository charge?", "expect": ["dp_charge_delivery"], "held_back": true}
+{"id": "FHO-03", "question": "Sold stocks worth 80 rupees only, will DP be taken", "expect": ["dp_charge_delivery"], "held_back": true}
+{"id": "FHO-04", "question": "demat debit fee on selling holdings kitni hai", "expect": ["dp_charge_delivery"], "held_back": true}
+{"id": "FHO-05", "question": "If I sell three different companies in three orders how many times is DP charged", "expect": ["dp_charge_counting"], "held_back": true}
+{"id": "FHO-06", "question": "Is DP charged once a day or for every sell order?", "expect": ["dp_charge_counting"], "held_back": true}
+{"id": "FHO-07", "question": "Same day buy and sell, is there a depository charge?", "expect": ["dp_charge_intraday"], "held_back": true}
+{"id": "FHO-08", "question": "What does Groww take per order for buying shares to hold?", "expect": ["brokerage_equity"], "held_back": true}
+{"id": "FHO-09", "question": "Minimum brokerage on a small equity order", "expect": ["brokerage_equity"], "held_back": true}
+{"id": "FHO-10", "question": "brokerage on selling delivery shares", "expect": ["brokerage_equity"], "held_back": true}
+{"id": "FHO-11", "question": "nifty options per order charge", "expect": ["brokerage_fno"], "held_back": true}
+{"id": "FHO-12", "question": "Flat fee on futures orders?", "expect": ["brokerage_fno"], "held_back": true}
+{"id": "FHO-13", "question": "margin trading facility brokerage percentage", "expect": ["brokerage_mtf"], "held_back": true}
+{"id": "FHO-14", "question": "Does Groww take a commission when I start a SIP?", "expect": ["brokerage_mutual_fund"], "held_back": true}
+{"id": "FHO-15", "question": "redeem karne par groww fee leta hai kya mutual fund me", "expect": ["brokerage_mutual_fund"], "held_back": true}
+{"id": "FHO-16", "question": "Yearly demat maintenance cost", "expect": ["account_maintenance"], "held_back": true}
+{"id": "FHO-17", "question": "kya account kholne ke paise lagte hain", "expect": ["account_opening"], "held_back": true}
+{"id": "FHO-18", "question": "GST percentage on charges", "expect": ["gst"], "held_back": true}
+{"id": "FHO-19", "question": "Is GST calculated on my total trade amount?", "expect": ["gst"], "held_back": true}
+{"id": "FHO-20", "question": "securities transaction tax when I buy and hold shares", "expect": ["stt_delivery"], "held_back": true}
+{"id": "FHO-21", "question": "STT for intraday selling", "expect": ["stt_intraday"], "held_back": true}
+{"id": "FHO-22", "question": "how much STT on selling an option", "expect": ["stt_options"], "held_back": true}
+{"id": "FHO-23", "question": "Futures STT rate", "expect": ["stt_futures"], "held_back": true}
+{"id": "FHO-24", "question": "stamp duty when purchasing delivery shares", "expect": ["stamp_duty_delivery"], "held_back": true}
+{"id": "FHO-25", "question": "stamp duty on futures buy", "expect": ["stamp_duty_futures"], "held_back": true}
+{"id": "FHO-26", "question": "SEBI turnover fees kitni hai", "expect": ["sebi_turnover"], "held_back": true}
+{"id": "FHO-27", "question": "Why is there an NSE fee in my equity contract note", "expect": ["exchange_charge_equity"], "held_back": true}
+{"id": "FHO-28", "question": "BSE exchange charges on delivery", "expect": ["exchange_charge_equity"], "held_back": true}
+{"id": "FHO-29", "question": "exchange txn charges options NSE", "expect": ["exchange_charge_options"], "held_back": true}
+{"id": "FHO-30", "question": "my intraday position was closed by the system, what is the penalty", "expect": ["auto_square_off"], "held_back": true}
+{"id": "FHO-31", "question": "interest for late payment on F&O dues", "expect": ["delayed_payment_fno"], "held_back": true}
+{"id": "FHO-32", "question": "Interest charged by Groww on funded amount in pay later", "expect": ["mtf_interest"], "held_back": true}
+{"id": "FHO-33", "question": "fee for pledging my holdings", "expect": ["pledge"], "held_back": true}
+{"id": "FHO-34", "question": "What is IPFT on my stock trade?", "expect": ["ipft_equity"], "held_back": true}
+{"id": "FHO-35", "question": "How much does the contract note cost?", "expect": ["not_covered"], "held_back": true}
+{"id": "FHO-36", "question": "What does Upstox charge for intraday?", "expect": ["not_covered"], "held_back": true}
+{"id": "FHO-37", "question": "Charges for transferring shares to another broker", "expect": ["not_covered"], "held_back": true}
+{"id": "FHO-38", "question": "Is there a charge to withdraw an IPO application?", "expect": ["not_covered"], "held_back": true}
+{"id": "FHO-39", "question": "stamp duty rate?", "expect": ["clarify"], "held_back": true}
+{"id": "FHO-40", "question": "how much tax do I pay on short term gains", "expect": ["not_covered"], "held_back": true}
