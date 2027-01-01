@@ -1,0 +1,25 @@
+# Question keys (architecture 12.1). Keys for fund, fee and KYC questions are built by the
+# same rules that search the facts, such as scheme.expense_ratio.hdfc-flexi-cap. This file
+# holds the rest: keys matched by phrase, and the team for each family of keys.
+teams:
+  scheme: Support
+  fee: Product (pricing)
+  kyc: Support
+  account: Support
+  sensitive: Support
+  refused: Compliance
+  unmapped: Support
+themes:  # the related review theme, from config/themes.yaml
+  fee: charges_fees
+  kyc: customer_support
+  account: app_trading_reliability
+keys:
+  - key: account.login_problem
+    wording: I cannot log in to my account.
+    phrases: [cannot log in, can't log in, unable to login, login issue, login problem, locked out]
+  - key: account.security
+    wording: Someone else may have used my account.
+    phrases: [hacked, unauthorised, unauthorized, fraud, without my permission]
+  - key: sensitive.distress
+    wording: A customer in distress.
+    phrases: [lost everything, want to die, end my life, suicide]

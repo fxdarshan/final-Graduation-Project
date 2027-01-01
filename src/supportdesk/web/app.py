@@ -1,7 +1,9 @@
-"""The web app. Phase 0 has a home page and a health check, plus temporary trial routes."""
+"""The web app: a home page, a health check, the question and draft routes, and trial routes."""
 
 from __future__ import annotations
 
+import asyncio
+import contextlib
 import sqlite3
 from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager
@@ -18,9 +20,12 @@ from supportdesk.config import Settings
 from supportdesk.corpus import embedder, fees
 from supportdesk.llm.budget import Ledger
 from supportdesk.llm.gateway import Gateway
+from supportdesk.response.knowledge import Knowledge
+from supportdesk.response.worker import Worker
 from supportdesk.store.db import FILE, open_database
 from supportdesk.store.erase import rescan
 from supportdesk.store.volume import record_start
+from supportdesk.web import questions
 
 DISCLAIMER = "Facts-only. No investment advice."
 HOME = f"""<!doctype html>
@@ -80,7 +85,21 @@ def create_app(settings: Settings, load_model: Callable[..., Any] = embedder.loa
         app.state.llm = Gateway(Ledger(settings.data_dir / FILE), mode=settings.llm_mode)
         app.state.starts = record_start(settings.data_dir)
         app.state.reviews_trial = None
-        yield
+        app.state.settings = settings
+        app.state.knowledge = await run_in_threadpool(
+            lambda: Knowledge.load(
+                settings.root, app.state.facts, model=app.state.model, data_dir=settings.data_dir
+            )
+        )
+        app.state.worker = Worker(settings.data_dir, app.state.knowledge, app.state.llm)
+        task = asyncio.create_task(app.state.worker.run_forever()) if app.state.database else None
+        try:
+            yield
+        finally:
+            if task:
+                task.cancel()
+                with contextlib.suppress(asyncio.CancelledError):
+                    await task
 
     async def home(request: Request) -> HTMLResponse:
         return HTMLResponse(HOME)
@@ -123,7 +142,7 @@ def create_app(settings: Settings, load_model: Callable[..., Any] = embedder.loa
             state.reviews_trial = await run_in_threadpool(trials.reviews)
         return JSONResponse(state.reviews_trial)
 
-    routes = [Route("/", home), Route("/api/health", health)]
+    routes = [Route("/", home), Route("/api/health", health), *questions.ROUTES]
     if settings.trials:
         routes += [
             Route("/api/trial/address", address_trial),

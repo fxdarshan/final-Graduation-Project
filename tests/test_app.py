@@ -88,7 +88,8 @@ def test_SC_1_a_pan_reaches_neither_the_database_nor_the_log_nor_the_screen(tmp_
         logs.event("question", id=question, kinds=len(safe.kinds))
         page = client.get("/").text + client.get("/api/health").text
         connection.close()
-        files = b"".join(p.read_bytes() for p in tmp_path.rglob("*") if p.is_file())
+    # Read after the app stops, so what the worker wrote is included and no file is locked.
+    files = b"".join(p.read_bytes() for p in tmp_path.rglob("*") if p.is_file())
     assert shown == "My PAN is [redacted]. Why was I charged a DP fee?"
     assert b"ABCDE1234F" not in files
     assert b"[redacted]" in files  # the search itself works

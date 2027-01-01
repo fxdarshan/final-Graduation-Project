@@ -1188,6 +1188,7 @@ BoloSIP was deployed on Railway's **Trial** plan. Its own deployment plan said t
 | A2 | Plain Python agents | LangGraph, CrewAI | A few agents with typed results. A framework's saved state would be one more place for personal data |
 | A18 | Orchestrator, then Agentic RAG, Compliance and Voice of customer in parallel, then the reviewer (**v2**) | Only brief v1's five parallel agents; only brief v2's three agents in a line | Meets both briefs while it is unclear which one is marked |
 | A19 | The LLM proposes a retrieval plan; code checks it (**v2**) | The LLM calls tools itself; rules only | "Plans intelligently" as brief v2 asks, without letting the model choose a source or a fact |
+| A20 | Only drafts are stored as reply text. Refusals, "not covered" and clarifications are built when shown, from the codes the agents stored | Store every reply as a draft | The drafts table allows only fact, canonical and human text. The codes are enough to rebuild the same fixed reply, and no reply text is kept that no fact backs (phase 3) |
 | A3 | Copy the modules into a new repo | Submodules, packages | Both projects need edits. The originals stay as submitted |
 | A4 | `SafeText` type | Call `redact()` where needed | Forgetting becomes an error, not a leak |
 | A5 | Curated fee facts with live phrase checks | Parse the pricing page | A wrong fee is worse than a flagged one |
