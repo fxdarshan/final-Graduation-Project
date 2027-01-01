@@ -103,4 +103,6 @@ The daily refresh has been blocked since 9 Dec 2026, because 23 "stable" facts c
 | Gopal Agrawal added | 19 | **Found.** The same addendum gives Agrawal that role from 1 Sep 2026 |
 | Bhagyesh Kagalkar added | 14 | **Not found.** HDFC lists Kagalkar as a "Senior Equity Analyst and Fund Manager", but no notice naming these funds was found |
 
-**Suggestion: accept all 23.** Groww's scheme page is the source we cite for a fund's managers, the changes follow one pattern, and two of the three are confirmed by HDFC. The alternative is to accept only the confirmed two, but then our answer would differ from the page it links to.
+**Decision (1 Jan 2027): Darshan accepted all 23.** The pages were read again that day. The 23 changes were word for word the ones reviewed here, and no other stable fact had changed.
+
+**Suggestion was: accept all 23.** Groww's scheme page is the source we cite for a fund's managers, the changes follow one pattern, and two of the three are confirmed by HDFC. The alternative is to accept only the confirmed two, but then our answer would differ from the page it links to.

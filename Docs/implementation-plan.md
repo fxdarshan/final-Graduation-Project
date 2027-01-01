@@ -49,7 +49,7 @@ flowchart LR
 |---|---|---|---|
 | **0. Trials and setup** | Assumptions tested, empty app running online | Tue 22 Dec | **In progress** |
 | **1. Foundation** | One repo, one database, one guard | Sat 26 Dec | **Built, in review** |
-| **2. Corpus** | Groww fee questions get cited facts | Tue 29 Dec | **Built. Waits for D4 and D5** ([review sheet](fact-review.md)) |
+| **2. Corpus** | Groww fee questions get cited facts | Tue 29 Dec | **Built. D4 done; waits for D5** ([review sheet](fact-review.md)) |
 | **3. Response loop** | Questions become reviewed drafts | Sat 2 Jan | Not started |
 | **4. Approval gate** | Nothing is written without approval | Mon 4 Jan | Not started |
 | **5. Weekly loop** | Reviews become a pulse and an explainer | Thu 7 Jan | Not started |
@@ -205,7 +205,7 @@ Keep a fifth of each set aside, unseen while tuning, and run it once at the end 
 
 | Task | Detail |
 |---|---|
-| **P2.1** Clear the blocked refresh | Review the changed stable facts in set A, 23 in the latest run, then accept or correct them |
+| **P2.1** Clear the blocked refresh | Review the changed stable facts in set A, 23 in the latest run, then accept or correct them. **Done 1 Jan 2027:** all 23 accepted ([review](fact-review.md)) |
 | **P2.2** Extend the fact format | `set`, `product`, `fact_key`, `fact_value`, `authority`, `valid_from`, `fact_hash` (§8.1, GAP-14) |
 | **P2.3** Set B: Groww charges | Curate the facts below. Each figure is checked together with its label (GAP-13) |
 | **P2.4** Set C: regulators | Choose one official page each for STT, stamp duty, SEBI turnover charge, GST, DP charges and the contract note. Record which were checked. **Result:** one NSE page covers STT, stamp duty, SEBI charge and GST. No current official page was found for the contract note, so it is not covered |
