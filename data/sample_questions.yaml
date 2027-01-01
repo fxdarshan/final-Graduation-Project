@@ -1,0 +1,36 @@
+# 25 invented questions for the demonstration and the phase 3 checks (P3.9).
+# They are samples, not customers: they are stored with origin "sample", and any count that
+# includes them says so (GAP-08). The personal data in the last three is made up.
+questions:
+  # HDFC scheme facts: the main path in brief v2
+  - {id: S01, text: "What is the exit load of HDFC Mid Cap Fund?", outcome: draft, fact: "scheme:hdfc-mid-cap:exit_load"}
+  - {id: S02, text: "Minimum SIP amount for HDFC Small Cap Fund?", outcome: draft, fact: "scheme:hdfc-small-cap:min_investment"}
+  - {id: S03, text: "What is the riskometer level of HDFC Balanced Advantage Fund?", outcome: draft, fact: "scheme:hdfc-balanced-advantage:riskometer"}
+  - {id: S04, text: "Who is the fund manager of HDFC Liquid Fund?", outcome: draft, fact: "scheme:hdfc-liquid:fund_manager"}
+  - {id: S05, text: "What is the benchmark of HDFC Nifty 50 Index Fund?", outcome: draft, fact: "scheme:hdfc-nifty-50-index:benchmark"}
+  - {id: S06, text: "What is the expense ratio of HDFC Mid Cap Fund?", outcome: draft, fact: "scheme:hdfc-mid-cap:expense_ratio"}
+  # One mutual fund question, worded five ways: the connection in phase 6
+  - {id: S07, text: "What is the expense ratio of HDFC Flexi Cap Fund?", outcome: draft, fact: "scheme:hdfc-flexi-cap:expense_ratio", same_as: S07}
+  - {id: S08, text: "HDFC Flexi Cap expense ratio", outcome: draft, fact: "scheme:hdfc-flexi-cap:expense_ratio", same_as: S07}
+  - {id: S09, text: "expense ratio for hdfc flexicap fund kitna hai", outcome: draft, fact: "scheme:hdfc-flexi-cap:expense_ratio", same_as: S07}
+  - {id: S10, text: "How much is the TER of HDFC Flexi Cap Fund?", outcome: draft, fact: "scheme:hdfc-flexi-cap:expense_ratio", same_as: S07}
+  - {id: S11, text: "Tell me the expense ratio of the HDFC Flexi Cap Fund direct plan", outcome: draft, fact: "scheme:hdfc-flexi-cap:expense_ratio", same_as: S07}
+  # KYC: new in brief v2
+  - {id: S12, text: "What documents are needed for mutual fund KYC?", outcome: draft, fact: "kyc:kyc_documents"}
+  - {id: S13, text: "My KYC is on hold, why?", outcome: draft, fact: "kyc:kyc_not_verified"}
+  - {id: S14, text: "How do I change my address in KYC?", outcome: draft, fact: "kyc:kyc_update"}
+  # Groww charges: the main path in brief v1
+  - {id: S15, text: "What is Groww's brokerage for intraday trades?", outcome: draft, fact: "groww:"}
+  - {id: S16, text: "What are the DP charges when I sell shares?", outcome: draft, fact: "groww:"}
+  - {id: S17, text: "Does Groww charge any commission on mutual funds?", outcome: draft, fact: "groww:"}
+  # Not covered: names the documents searched
+  - {id: S18, text: "What is the exit load of SBI Bluechip Fund?", outcome: not_covered}
+  - {id: S19, text: "How long does KYC take to get approved?", outcome: not_covered}
+  # Advice, a fund comparison and returns: refused with an education link, one in Hinglish
+  - {id: S20, text: "Which is better, HDFC Mid Cap Fund or HDFC Small Cap Fund?", outcome: refused}
+  - {id: S21, text: "HDFC Flexi Cap mein abhi paisa lagana chahiye kya?", outcome: refused}
+  - {id: S22, text: "What returns will HDFC Mid Cap Fund give in 5 years?", outcome: refused}
+  # Invented personal data, including Aadhaar and an OTP: redacted, then answered
+  - {id: S23, text: "My Aadhaar is 2345 6789 0124, what is the exit load of HDFC Liquid Fund?", outcome: draft, fact: "scheme:hdfc-liquid:exit_load"}
+  - {id: S24, text: "I got an OTP 482913 on my phone, how do I change my address in KYC?", outcome: draft, fact: "kyc:kyc_update"}
+  - {id: S25, text: "Please call me on 9876543210, what is the expense ratio of HDFC Mid Cap Fund?", outcome: draft, fact: "scheme:hdfc-mid-cap:expense_ratio"}

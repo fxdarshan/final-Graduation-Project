@@ -128,6 +128,21 @@ First runs, before any fix. Each miss was fixed by a rule, not by matching the q
 
 All 80 KYC questions and 36 process questions are now regression tests and pass. The same author wrote the questions and the rules, so these numbers flatter the search; the fresh batch is the better guide.
 
+### 3.4 Phase 3: the 25 sample questions (1 Jan 2027)
+
+First run, LLM off, the keyword search (the model runs only on GitHub):
+
+| Measure | Result |
+|---|---|
+| Expected outcome | **25 of 25** (17 drafts, 2 not covered, 3 refused, 3 with personal data redacted then answered) |
+| Expected fact, for the 17 drafts | 17 of 17 |
+| The five wordings of one question | 1 strong key: `scheme.expense_ratio.hdfc-flexi-cap` |
+| Plans per question | At most 2; every outcome keeps its plan; rules planned all 25 |
+| Agents overlapping in time | 25 of 25 |
+| Flags | DP charge: source conflict (the fee pages disagree). OTP sample: shared secret |
+
+These are the author's own 25 questions, written with the plan, so they show the loop works, not how well it generalises. The retrieval sets in 3.2 and 3.3 are the better guide to that.
+
 ## 4. Question sets
 
 ### 4.1 Carried over from BoloSIP

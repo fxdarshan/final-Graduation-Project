@@ -50,7 +50,7 @@ flowchart LR
 | **0. Trials and setup** | Assumptions tested, empty app running online | Tue 22 Dec | **In progress** |
 | **1. Foundation** | One repo, one database, one guard | Sat 26 Dec | **Built, in review** |
 | **2. Corpus** | Groww fee and KYC questions get cited facts | Tue 29 Dec | **Fee facts built. D4 done; waits for D5** ([review sheet](fact-review.md)). KYC facts (**v2**) built, wait for D5 |
-| **3. Response loop** | Questions become reviewed drafts, through the orchestrator, Agentic RAG and reviewer agents | Sat 2 Jan | Not started |
+| **3. Response loop** | Questions become reviewed drafts, through the orchestrator, Agentic RAG and reviewer agents | Sat 2 Jan | **Built, in review.** Still open: key matching by similarity and its limits (needs the model), Compliance's LLM second opinion |
 | **4. Approval gate** | Nothing is written without approval | Mon 4 Jan | Not started |
 | **5. Weekly loop** | Reviews become a pulse and an explainer | Thu 7 Jan | Not started |
 | **6. Connection** | Each loop feeds the other | Fri 8 Jan | Not started |
@@ -283,15 +283,25 @@ The NSE transaction charge is 0.00307% on the pricing page and 0.00297% in the h
 
 **Exit checklist**
 
-- [ ] All 25 finish with exactly one outcome each, matching the expected one
-- [ ] Stored times show the three agents overlapping
-- [ ] Every draft and miss stores the plan that produced it. An LLM plan that names an unknown tool or scheme is dropped, and rules plan instead
-- [ ] No question takes more than two plans
-- [ ] If Compliance fails, no draft is produced
-- [ ] If any other agent fails, the question still finishes, with a flag
-- [ ] Stopping the app mid-question loses nothing and creates no duplicate
-- [ ] With the LLM off, all 25 outcomes are the same
-- [ ] A snapshot shows that editing or rejecting one draft touches nothing else
+- [x] All 25 finish with exactly one outcome each, matching the expected one
+- [x] Stored times show the three agents overlapping
+- [x] Every draft and miss stores the plan that produced it. An LLM plan that names an unknown tool or scheme is dropped, and rules plan instead
+- [x] No question takes more than two plans
+- [x] If Compliance fails, no draft is produced
+- [x] If any other agent fails, the question still finishes, with a flag
+- [x] Stopping the app mid-question loses nothing and creates no duplicate
+- [x] With the LLM off, all 25 outcomes are the same
+- [x] A snapshot shows that editing or rejecting one draft touches nothing else
+
+**Built 1 Jan 2027** in `src/supportdesk/response/`, with the routes in `web/questions.py`. Each checklist item has a test in `tests/response/`. The 25 samples got the expected outcome on the first run, with the LLM off.
+
+**Not built yet, and why:**
+
+- **Key matching by similarity (P3.2 step 2) and the strong and weak limits.** It needs the embedding model, which runs only on GitHub. Keys now come from phrases, then from the same rules that search the facts, then from a group of main words. A grouped key is weak, so it never gets a canonical answer.
+- **Compliance's optional LLM second opinion.** Rules decide alone, which the design allows when the LLM is slow or off. It can be added without changing the agent's result.
+- **LLM wording of drafts.** A draft is the fact's own text. Check R11 is built and tested for when wording is added.
+- **Sign-in for the routes.** The routes have no sign-in yet; it comes with the interface (phase 7), before going live.
+- **Related reviews in the routing note.** There are no reviews until phase 5, so the note gives the theme from the key family only.
 
 **To show:** load the 25 questions and open four: a fund answer with its plan, a fee answer, a "not covered" naming its documents, and a refusal with its education link.
 
