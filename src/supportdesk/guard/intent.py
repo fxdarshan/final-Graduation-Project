@@ -89,7 +89,7 @@ _TOPIC = re.compile(
     r"|risk|lock\s?-?\s?in|minimum|maximum|min|max|lumpsum|lump\s+sum|categor\w+|type|kind|launch\w*|incept\w*"
     r"|statements?|cas|report|isin|code|plans?|dividend|idcw|growth\s+(?:option|plan)|objective|elss|taxed|units?"
     r"|differen\w+|mean\w*|what\s+(?:is|are|does)\s+(?:a|an|the)?\s*(?:sip|etf|ipo|f&o|mutual\s+funds?|demat|mtf|bonds?)\b"
-    r"|how\s+(?:do|can|to|does)|kaise|steps?|process|withdraw\w*|settle\w*|credit\w*|ledger|entry\s+in|match\w*|pending|fail\w*|reject\w*"
+    r"|how\s+(?:do|can|to|does)|kaise|steps?|process|withdraw\w*|redeem\w*|redemption|proceeds|how\s+long|how\s+many\s+days|paus\w*|resum\w*|folio|settle\w*|credit\w*|ledger|entry\s+in|match\w*|pending|fail\w*|reject\w*"
     r"|cancel\w*|not\s+(?:showing|executed|received|working)|login|kyc|nominee|margin|pledg\w+|order|limit|timings?"
     r"|holiday|when\s+(?:will|do|does|can)|documents?|account|allot\w*|details?|about|brokerage"
     r"|pay(?:ing)?|cut|kat\w*|deduct\w*|debit\w*|extra|twice|times|rupees?\s+(?:was|were|is|gone)"

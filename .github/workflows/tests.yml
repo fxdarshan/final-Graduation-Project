@@ -45,6 +45,9 @@ jobs:
           uv run python -c "import sys; from supportdesk.ported.bolosip import embedder;
           sys.exit(0 if embedder.load(allow_download=True) else 1)"
       - run: uv run pytest tests/ported/bolosip/test_retrieval.py -v
+      - name: Is the right fact found?
+        run: uv run python -m evals.run retrieval | tee -a "$GITHUB_STEP_SUMMARY"
+        shell: bash # so that a failure before the pipe still counts
 
   container:
     runs-on: ubuntu-latest

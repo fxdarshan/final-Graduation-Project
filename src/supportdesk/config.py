@@ -20,6 +20,7 @@ class Settings:
     trials: bool  # Phase 0 trial routes
     port: int
     llm_mode: str = "auto"
+    root: Path = Path(__file__).resolve().parents[2]  # holds data/ and config/
 
 
 def load(env: Mapping[str, str] = os.environ) -> Settings:
@@ -29,7 +30,9 @@ def load(env: Mapping[str, str] = os.environ) -> Settings:
     llm_mode = env.get("LLM_MODE", "auto")
     if llm_mode not in LLM_MODES:
         raise ValueError(f"LLM_MODE must be one of {', '.join(LLM_MODES)}")
+    root = {"root": Path(env["APP_ROOT"])} if env.get("APP_ROOT") else {}
     return Settings(
+        **root,
         llm_mode=llm_mode,
         publish_mode=mode,
         data_dir=Path(env.get("DATA_DIR", "data/local")),

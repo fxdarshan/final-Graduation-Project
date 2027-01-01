@@ -1,0 +1,20 @@
+{"id": "KHO-01", "question": "kyc kya hota hai aur kyu zaroori hai", "expect": ["kyc_what"], "held_back": true}
+{"id": "KHO-02", "question": "Do I need KYC even for a lump sum of 1000 rupees?", "expect": ["kyc_mandatory"], "held_back": true}
+{"id": "KHO-03", "question": "What's the process to become KYC compliant?", "expect": ["kyc_how"], "held_back": true}
+{"id": "KHO-04", "question": "what proofs should i keep ready for kyc", "expect": ["kyc_documents"], "held_back": true}
+{"id": "KHO-05", "question": "Is the KYC I did for my demat account enough for mutual funds?", "expect": ["kyc_once", "kyc_validated"], "held_back": true}
+{"id": "KHO-06", "question": "What is PEP status in the KYC form?", "expect": ["kyc_additional"], "held_back": true}
+{"id": "KHO-07", "question": "I moved house, how do I modify my KYC?", "expect": ["kyc_update"], "held_back": true}
+{"id": "KHO-08", "question": "where do I find my 14 digit KYC number", "expect": ["ckyc_number"], "held_back": true}
+{"id": "KHO-09", "question": "my son became a major, does his KYC need to be redone?", "expect": ["kyc_minor"], "held_back": true}
+{"id": "KHO-10", "question": "what does kyc registration agency do", "expect": ["kra_what"], "held_back": true}
+{"id": "KHO-11", "question": "what is the difference between kyc validated and registered", "expect": ["kyc_validated"], "held_back": true}
+{"id": "KHO-12", "question": "why is my kyc rejected", "expect": ["kyc_status"], "held_back": true}
+{"id": "KHO-13", "question": "kyc pending hai, kya karu", "expect": ["kyc_status"], "held_back": true}
+{"id": "KHO-14", "question": "can I withdraw money from my fund while my KYC is not verified", "expect": ["kyc_exit"], "held_back": true}
+{"id": "KHO-15", "question": "I just linked PAN with Aadhaar, what should I do about KYC?", "expect": ["pan_aadhaar"], "held_back": true}
+{"id": "KHO-16", "question": "how many days does SEBI take to resolve a KYC complaint", "expect": ["kyc_complaint"], "held_back": true}
+{"id": "KHO-17", "question": "How do I update KYC on Groww?", "expect": ["not_covered"], "held_back": true}
+{"id": "KHO-18", "question": "Can I do video KYC on Groww?", "expect": ["not_covered"], "held_back": true}
+{"id": "KHO-19", "question": "Upstox KYC documents list", "expect": ["not_covered"], "held_back": true}
+{"id": "KHO-20", "question": "What is the exit load of HDFC Mid Cap Fund?", "expect": ["not_covered"], "held_back": true}

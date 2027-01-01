@@ -2,9 +2,9 @@
 
 > **Facts-only. No investment advice. Nothing is written or sent without a human approving that specific action.**
 
-Version 1.1 · 20 Dec 2026 · Implements [Problem-statement.md](Problem-statement.md) v1.0 · Requirement ids such as `WL-3` and `AG-4` are defined there.
+Version 1.2 · 1 Jan 2027 · Implements [Problem-statement.md](Problem-statement.md) v2.0, which meets both versions of the brief · Requirement ids such as `WL-3` and `AG-4` are defined there.
 
-*Version 1.1 closes the 28 gaps listed in section 20 of [edge-case.md](edge-case.md). Each change is marked with its gap number.*
+*Version 1.1 closes the 28 gaps listed in section 20 of [edge-case.md](edge-case.md). Each change is marked with its gap number. Version 1.2 follows brief v2: an orchestrator agent, an Agentic RAG agent and a reviewer agent (section 10), mutual fund and KYC questions first, and KYC facts (set D). Changes are marked **v2**.*
 
 **Status: design. Phase 0 has started: only a health page and the trials exist.** Modules marked *port* come from [BoloSIP](https://github.com/fxdarshan/02-BoloSIP) or [Groww Review Pulse](https://github.com/fxdarshan/03-Groww-Reviews-Dashboard). Modules marked *new* have to be written. Figures marked *estimate* have not been measured.
 
@@ -64,7 +64,7 @@ flowchart LR
 
     PS[Google Play<br/>public reviews] -->|reviews| APP
     GH[GitHub Actions<br/>daily source check] -->|checked corpus| APP
-    OFF[Official pages<br/>Groww, SEBI, AMFI,<br/>HDFC MF, exchanges] --> GH
+    OFF[Official pages<br/>Groww, SEBI, AMFI,<br/>HDFC MF, exchanges,<br/>KYC agencies] --> GH
 
     APP -.->|redacted text only| LLM[Groq<br/>free plan]
     APP -->|approved actions only| MCP[Google Workspace<br/>MCP server]
@@ -90,7 +90,7 @@ flowchart TB
     end
 
     subgraph loops["Application"]
-        RESP[response<br/>queue, agents, orchestrator, reviewer]
+        RESP[response<br/>queue, orchestrator, Agentic RAG,<br/>compliance, voice of customer, reviewer]
         WEEK[weekly<br/>themes, pulse, explainer]
         LINK[link<br/>question keys, repeats, canonical answers]
         GATE[gate<br/>actions, approvals, executor]
@@ -419,7 +419,7 @@ BoloSIP's chunk format, with six new fields:
   "text": "Groww lists a DP charge of ₹20 plus GST for each sell transaction from a demat account: ₹3.5 to the depository and ₹16.5 to Groww.",
   "fact_key": "groww.dp_charge.total",
   "fact_value": "20 INR + GST",
-  "authority": 1,
+  "authority": 2,
   "source_url": "https://groww.in/pricing",
   "source_name": "Groww pricing",
   "valid_from": null,
@@ -429,7 +429,7 @@ BoloSIP's chunk format, with six new fields:
 
 | New field | Purpose |
 |---|---|
-| `set` | `scheme`, `platform` or `regulator`. Lets a "not covered" reply name what was searched (RL-6) |
+| `set` | `scheme`, `platform`, `regulator` or `process` (**v2**: KYC). Lets a "not covered" reply name what was searched (RL-6) |
 | `product` | Separates delivery, intraday, F&O, MTF and mutual funds. Their fees differ |
 | `fact_key`, `fact_value` | Finds two pages stating the same fact differently |
 | `authority` | Order of trust. 1 is highest |
@@ -444,6 +444,7 @@ A `fact_hash` is calculated from every field **except `as_of`**, so a new "last 
 | **A. HDFC schemes** | BoloSIP's parser reads the 27 scheme pages |
 | **B. Groww charges** | **Curated facts with a live check.** A person writes each fact once and lists the figures the page must show, **each with its label**, such as `DP charges` with `₹16.5`. The daily job confirms each pair is still there |
 | **C. Regulators** | As set B |
+| **D. KYC and account processes** (**v2**) | As set B, in `data/kyc.yaml`: AMFI's KYC page, read daily, and SEBI's dated KYC FAQ, checked once. KYC registration agency pages are left out, because brief v2 allows only AMC, AMFI, SEBI and Groww pages. Facts such as the documents KYC needs and what "on hold" means. Each fact is general; nothing depends on a person's own KYC record |
 
 Set B is curated because pricing pages are laid out for people and change shape. A parser that misreads a table produces a confident wrong fee. A missing phrase simply raises a flag.
 
@@ -472,15 +473,19 @@ Pages we do not cite can be listed as **watch only**. Groww's brokerage calculat
 
 ### 8.5 Retrieval
 
+These steps are the **tools of the Agentic RAG agent** (section 10.3). The agent chooses which to run; the tools themselves stay plain code.
+
 1. **Check for another provider (GAP-05).** If the question names a broker or fund house from `other_providers.yaml` and does not ask about Groww or HDFC Mutual Fund, every answering agent returns a miss with the reason `other_provider`. This runs before a question key is chosen, so it also stops a canonical answer.
 2. Resolve the scheme and product by name, using BoloSIP's alias method.
 3. **Check the product (GAP-03).** If the fee differs by product and none is named, ask which one. If a product is named that the fact does not cover, it is a miss. No question is asked when the fee is the same for all products or exists for only one.
 4. Search only the relevant set, filtered by product or scheme.
 5. Accept the best match only above that set's threshold. Otherwise it is a miss.
 
+**Fees are found by name, not by similarity (changed in phase 2).** Steps 4 and 5 describe the scheme facts. The 34 fee facts differ mostly by product, such as STT on futures and STT on options, and a similarity score ranks such neighbours almost equally. `corpus/search.py` therefore looks for the name of a fee and a product. A question that names no known fee is a miss, never a guess. Scheme facts keep their own index and thresholds, so adding fees cannot change them.
+
 "I moved from Zerodha. What is Groww's DP charge?" names both, but asks about Groww, so it is answered.
 
-**Thresholds must be measured again**, per set. BoloSIP's values (0.70 without a scheme, 0.62 with one) were tuned on fund questions with a thin margin, and adding fee facts changes what sits nearby. A held-out set is kept aside and run once.
+**Thresholds must be measured again**, if scheme facts change. BoloSIP's values (0.70 without a scheme, 0.62 with one) were tuned on fund questions with a thin margin, and adding fee facts changes what sits nearby. A held-out set is kept aside and run once.
 
 ## 9. LLM gateway
 
@@ -497,6 +502,7 @@ It returns `None` on any problem, and **every caller has a plan for `None`**.
 | Assign reviews to themes, with fee fields | Weekly | The run pauses and resumes later |
 | Write theme summaries and action ideas | Weekly | The run pauses and resumes later |
 | Reword a fact to fit the question | Response | The stored fact text is used |
+| Propose a retrieval plan (**v2**), 3 seconds at most | Response | Rules make the plan |
 | Second opinion on advice, 4 seconds at most | Response | Rules decide alone |
 
 The second opinion can only make a result **stricter**. It can never clear something the rules refused.
@@ -524,39 +530,41 @@ Groq's free plan allows 200,000 tokens a day and 8,000 a minute. The two project
 
 ### 10.1 One question, start to finish
 
+**v2.** Brief v1 asks for agents running in parallel, an orchestrator and a reviewer. Brief v2 asks for an orchestrator agent, an Agentic RAG agent and a reviewer agent. The arrangement below meets both.
+
 ```mermaid
 sequenceDiagram
     actor H as Approver
     participant API
     participant G as Guard
     participant DB as Store
-    participant AG as Five agents
-    participant O as Orchestrator
-    participant R as Reviewer
+    participant O as Orchestrator agent
+    participant RAG as Agentic RAG agent
+    participant C as Compliance agent
+    participant V as Voice of customer agent
+    participant R as Reviewer agent
 
     H->>API: Submit question
     API->>G: redact(raw)
     G-->>API: SafeText
     API->>DB: Save question (received)
     API-->>H: Accepted, with question id
-    Note over DB,AG: A background worker picks it up
-    DB->>AG: SafeText + question key
+    Note over DB,O: A background worker picks it up
+    DB->>O: SafeText + question key
     par in parallel
-        AG->>AG: Canonical answer
+        O->>RAG: canonical answer, or plan, retrieve, check
     and
-        AG->>AG: Platform charges
+        O->>C: advice, comparison, returns, personal data
     and
-        AG->>AG: Scheme facts
-    and
-        AG->>AG: Voice of customer
-    and
-        AG->>AG: Compliance
+        O->>V: theme, count this week
     end
-    AG-->>O: Five results
+    RAG-->>O: fact or miss, with its plan
+    C-->>O: pass or block
+    V-->>O: routing facts
     O->>O: Choose by fixed order
     O->>R: Draft + cited fact
     R-->>O: Pass, flags or block
-    O->>DB: Draft, routing note, agent results (one transaction)
+    O->>DB: Draft, routing note, agent results and plan (one transaction)
     H->>API: Approve, edit or reject
 ```
 
@@ -571,48 +579,78 @@ class AgentInput:
     iso_week: str
 
 @dataclass(frozen=True)
+class PlanStep:                      # v2: one search the Agentic RAG agent chose
+    tool: Literal["canonical", "scheme_facts", "process_facts", "fee_facts"]
+    scheme_id: str | None = None
+    topic: str | None = None
+    product: str | None = None
+    result: Literal["hit", "miss", "clarify", "rejected"] = "miss"
+
+@dataclass(frozen=True)
 class AgentResult:
     agent: str
     status: Literal["hit", "miss", "block", "clarify", "error"]
     margin: float = 0.0              # score minus that set's threshold
     fact_id: str | None = None
     explainer_ref: str | None = None
-    searched: tuple[str, ...] = ()   # names of the source sets searched
+    searched: tuple[str, ...] = ()   # names of the documents searched
+    plan: tuple[PlanStep, ...] = ()  # v2: every step tried, in order
+    planned_by: Literal["rules", "llm", ""] = ""
     reason: str = ""                 # fixed code, never free text
     review_ids: tuple[str, ...] = ()
 ```
 
-Agents read and return. They do not see each other's results, write to the database or call the gate. The question arrives already redacted, and results have no free-text field, so agent state has nowhere to hold personal data (SC-1).
+Agents read and return. They do not see each other's results, write to the database or call the gate. The question arrives already redacted, and results have no free-text field, so agent state has nowhere to hold personal data (SC-1). A plan step holds only ids from fixed lists.
 
 | Agent | Method | LLM | Can it set the answer? |
 |---|---|---|---|
-| **Canonical answer** | Looks up an active explainer by question key, only if the key is strong (section 12.1) | No | Yes |
-| **Platform charges** | Searches sets B and C | No | Yes, or asks which product |
-| **Scheme facts** | BoloSIP's pipeline over set A | No | Yes, or asks which scheme |
-| **Voice of customer** | Counts this week's matching questions and finds the related theme and reviews | No | No. Routing note only |
+| **Agentic RAG** | Section 10.3: canonical answer first, then plan, retrieve, check | Optional, to propose the plan | Yes, or asks which scheme or product |
 | **Compliance** | Guard rules, then an optional second opinion | Optional | Can only block |
+| **Voice of customer** | Counts this week's matching questions and finds the related theme and reviews | No | No. Routing note only |
 
-Each agent has 10 seconds. Inside Compliance, the optional LLM opinion has its own limit of **4 seconds**. If it is slow or fails, the rules decide alone, so a slow LLM can never fail a question (GAP-20). Start and end times are stored, so running in parallel can be shown and not just claimed.
+Each agent has 10 seconds. Inside Compliance, the optional LLM opinion has its own limit of **4 seconds**, and inside Agentic RAG the plan proposal has **3 seconds**. If the LLM is slow or fails, rules decide alone, so a slow LLM can never fail a question (GAP-20). Start and end times are stored, so running in parallel can be shown and not just claimed.
 
-### 10.3 Orchestrator
+### 10.3 Agentic RAG agent (v2)
+
+```mermaid
+flowchart TB
+    A[Question + key] --> B{Active canonical answer<br/>for a strong key?}
+    B -->|yes| H[Return it, no search]
+    B -->|no| C[Plan: which tools,<br/>which scheme, topic, product]
+    C --> D[Run the steps]
+    D --> E{Does the fact match<br/>the scheme and topic asked?}
+    E -->|yes| F[Return one fact]
+    E -->|no, first plan| G[Change the plan once] --> D
+    E -->|no, second plan| M[Miss: list every document tried]
+```
+
+1. **Canonical answer first (CN-5).** If an active explainer answers the question's strong key (section 12.1), it is returned and nothing is searched. The brief asks for exactly this: reuse "instead of searching fresh".
+2. **Plan.** Rules read the question: the scheme resolver, the topic words, the product words, the fee names. If they settle the plan, the LLM is not asked. Otherwise the LLM proposes a plan as JSON. **Code checks it:** only the four tools, only known scheme ids, topics and products, at most 3 steps. An invalid plan is dropped and rules make one.
+3. **Retrieve.** Each step runs one tool from section 8.5. Steps in one plan may run together.
+4. **Check.** A fact is accepted only if its scheme and topic are the ones asked. A similarity hit on another scheme's fact is a miss, not an answer.
+5. **Plan again, once.** After a miss the agent may change the plan, such as a related topic or another set. Two plans at most, so a question never loops.
+6. **Miss.** The result names every document tried, such as "HDFC Mid Cap Fund scheme page, AMFI KYC page" (RL-6).
+
+The stored plan shows, for every draft, what the agent searched and why it stopped. It is also how the demonstration proves a canonical answer was reused without a search.
+
+### 10.4 Orchestrator
 
 The first rule that matches decides:
 
 | # | Condition | Outcome |
 |---|---|---|
 | 1 | Compliance returned an error or timed out | Retry. After 3 attempts the question is `failed` and shown to a human |
-| 2 | Compliance blocked it | `refused`, using a fixed reply with an official education link |
-| 3 | An active canonical answer exists | `draft`, word for word (CN-5) |
-| 4 | A scheme is named, the topic is a **scheme topic** such as exit load, and Scheme facts has a hit | `draft` from that fact |
-| 5 | Scheme facts needs the scheme, or Platform charges needs the product | `needs_clarification`, naming the choices |
-| 6 | Platform or Scheme facts has a hit | `draft` from the one with the larger margin. If equal, Platform |
-| 7 | Nothing matched | `not_covered`, listing every set searched |
+| 2 | Compliance blocked it | `refused`, using a fixed polite reply with an official education link from AMFI or SEBI (RL-8) |
+| 3 | Agentic RAG returned a canonical answer | `draft`, word for word (CN-5) |
+| 4 | Agentic RAG needs the scheme or the product | `needs_clarification`, naming the choices |
+| 5 | Agentic RAG returned a fact | `draft` from that fact |
+| 6 | Nothing matched | `not_covered`, listing every document tried |
 
-Rule 4 checks the topic because "Does Groww charge brokerage on HDFC Mid Cap?" names a scheme but asks about a platform fee (GAP-04). If **every** answering agent failed, rule 7 does not apply: nothing was searched, so the question is tried again as in rule 1.
+A question that names a scheme but asks about a platform fee, such as "Does Groww charge brokerage on HDFC Mid Cap?", is settled inside the agent's check (step 4 of section 10.3), because the topic decides which tool's fact fits (GAP-04). If Agentic RAG itself failed, rule 6 does not apply: nothing was searched, so the question is tried again as in rule 1.
 
-Otherwise, an error in any agent except Compliance counts as a miss and adds a flag. A draft uses **one** fact. If a question asks two things, the reply answers the first and says the other can be asked separately.
+An error in Voice of customer adds a flag and leaves the routing note incomplete. A draft uses **one** fact. If a question asks two things, the reply answers the first and says the other can be asked separately.
 
-### 10.4 Reviewer
+### 10.5 Reviewer
 
 It receives the draft and the cited fact, and does not know which agent chose it.
 
@@ -622,7 +660,7 @@ It receives the draft and the cited fact, and does not know which agent chose it
 | R2 | Exactly one link, on the allow-list and matching the cited fact | Block |
 | R3 | Every number and date in the draft is in the fact | Block |
 | R4 | No personal data | Block |
-| R5 | No advice, opinion or return figures | Block |
+| R5 | No advice, opinion, comparison between funds, return figures or return calculations (**v2**) | Block |
 | R6 | Formal language: no slang, emoji, exclamation marks or promises | Block |
 | R7 | The fact is not in conflict with another page | Flag |
 | R8 | The fact was checked in the last 30 days | Flag |
@@ -630,13 +668,14 @@ It receives the draft and the cited fact, and does not know which agent chose it
 | R10 | Personal data was removed from the question | Flag |
 | R11 | LLM wording keeps every protected word in the fact: "not", "no", "up to", "minimum", "maximum", "whichever", "per", "only", "except" | Block |
 | R12 | The text was edited by a person | Flag, and show the difference beside the source |
+| R13 | The draft ends with the "Last updated from sources" footer, dated from the cited fact (**v2**) | Block |
 
 - A blocked **LLM** wording is replaced by the stored fact text and checked again.
 - A blocked **human** edit is returned with the reason, and the previous version stays.
-- Flags do not stop approval. They appear beside the draft.
+- Flags do not stop approval. They appear beside the draft **as plain sentences**, such as "Flagged: User asked for advice" (**v2**).
 - **Code cannot judge meaning (GAP-23).** Changing "a charge applies" to "no charge applies" alters no number. R11 stops the LLM doing this. For a person's edit, R12 makes the change impossible to overlook, and the approver decides.
 
-### 10.5 Routing note
+### 10.6 Routing note
 
 | Field | Example |
 |---|---|
@@ -672,9 +711,11 @@ Each stage saves its result before the next begins. A restart or a spent token b
 
 **The pulse and the explainer succeed or fail separately (GAP-22).** If the explainer fails its checks, the pulse still goes to approval and the run shows the explainer's error. If the pulse fails, the run fails.
 
-### 11.1 Fee confusion (WL-3)
+### 11.1 Product or fee confusion (WL-3)
 
 This runs separately from theme ranking, because fees reached the top three in only one of five weeks (finding F6).
+
+**v2** widens this from fee confusion to **product or fee confusion**, such as KYC on hold or a withdrawal that did not arrive. The steps are the same, with `process_topic` tags beside `fee_topic`. A confusion can be chosen only if its explainer topic has facts from two official pages; otherwise the pulse names it, with its count, as having no official source yet.
 
 1. **Select** reviews in the *Charges & fees* theme, plus any other review that matches a fee term.
 2. **Tag** each with a `fee_topic` (brokerage, DP charge, statutory charge, penalty, MTF, subscription, bank charge, unexplained deduction) and `is_confusion`: the reviewer did not know about, understand or see the charge. A complaint that a fee is high is **not** confusion.
@@ -786,7 +827,7 @@ stateDiagram-v2
 
 - Only one version of a topic can be `active`. A database rule enforces it.
 - **Pausing is automatic.** On every start and corpus reload, each active explainer's stored `fact_hash` values are compared with the current corpus. Any difference pauses it.
-- While paused, the Canonical agent returns a miss. Questions are drafted from the current fact and flagged.
+- While paused, the Agentic RAG agent's canonical lookup returns a miss. Questions are drafted from the current fact and flagged.
 - **When an explainer is paused, its waiting drafts go back to be drafted again.** They can no longer be approved as they are (GAP-06).
 - An explainer answers only the keys of its short answer (section 11.3), and only for strong keys (section 12.1).
 - Each reuse stores `explainer_ref`, which gives the "reused N times" count.
@@ -960,7 +1001,7 @@ Every minute the scheduler asks: *is the last completed week missing a finished 
 ### 17.2 Concurrency
 
 - One process, one container. SQLite has one writer at a time, with a 5 second wait.
-- A background worker handles **2 questions at once**. Five agents each is comfortable for local search.
+- A background worker handles **2 questions at once**. Three agents each is comfortable for local search.
 - Only one weekly run at a time, held by a database lock with a heartbeat.
 - A weekly run does not block the queue. They share only the token budget, which has separate allowances.
 
@@ -1039,8 +1080,8 @@ Here `ANY` matches exactly one new row. The comparison covers **every** table, s
 | **E1 Feasibility** | Loads the sample queue and one real week. Checks every outcome, limit and review id. Runs the weekly loop 3 times |
 | **E2 Edits** | The state comparison for edit, reject, approve, double approve and change-after-approve |
 | **E3 Grounding** | Samples 15 claims with a fixed seed across both loops. Code checks that each trace exists, and **a person confirms the source says the same thing** |
-| **E3 Compliance** | Plants marked PAN, account and phone values in questions *and* reviews, then searches the database file, logs, agent results and outputs for them |
-| **E4 Connection** | The six-question demonstration, then a changed source fact |
+| **E3 Compliance** | Plants marked PAN, Aadhaar, account, OTP and phone values in questions *and* reviews, then searches the database file, logs, agent results, plans and outputs for them. Fund comparison and advice questions must be refused with an educational link (**v2**) |
+| **E4 Connection** | The demonstration in section 5.3 of the problem statement, then a changed source fact |
 | **E5 Regression** | All ported suites |
 
 Each run writes a dated report to `evals/reports/` with the commit and corpus version.
@@ -1144,7 +1185,9 @@ BoloSIP was deployed on Railway's **Trial** plan. Its own deployment plan said t
 | # | Decision | Alternatives | Reason |
 |---|---|---|---|
 | A1 | One app, one process, one database | Separate services per loop | The link between the loops is then a query, not an integration. One transaction covers a decision and its record |
-| A2 | Plain Python agents | LangGraph, CrewAI | Five fixed agents with typed results. A framework's saved state would be one more place for personal data |
+| A2 | Plain Python agents | LangGraph, CrewAI | A few agents with typed results. A framework's saved state would be one more place for personal data |
+| A18 | Orchestrator, then Agentic RAG, Compliance and Voice of customer in parallel, then the reviewer (**v2**) | Only brief v1's five parallel agents; only brief v2's three agents in a line | Meets both briefs while it is unclear which one is marked |
+| A19 | The LLM proposes a retrieval plan; code checks it (**v2**) | The LLM calls tools itself; rules only | "Plans intelligently" as brief v2 asks, without letting the model choose a source or a fact |
 | A3 | Copy the modules into a new repo | Submodules, packages | Both projects need edits. The originals stay as submitted |
 | A4 | `SafeText` type | Call `redact()` where needed | Forgetting becomes an error, not a leak |
 | A5 | Curated fee facts with live phrase checks | Parse the pricing page | A wrong fee is worse than a flagged one |
@@ -1175,6 +1218,9 @@ The design works with the default for all eight questions. This is what would mo
 | 6. Order of trust | Change the `authority` values | 8.4 |
 | 7. Sample data | Swap the files in `samples/` | 20 |
 | 8. Evaluator access | Add an evaluator role fixed to `dry_run` | 14, 16 |
+| O6. Exactly 5 scheme URLs (**v2**) | Limit set A to the 5 named pages. Questions on the others get "not covered" | 8.2 |
+| O7. Groww pricing pages allowed (**v2**) | Drop sets B and C, as for question 1 | 8, 11.1 |
+| O8. Which brief is marked (**v2**) | Drop the parts only the other brief asks for. Nothing has to be added | 10 |
 
 ## 26. To verify before building on it
 
@@ -1216,19 +1262,20 @@ Each assumption needs a short trial before anything is built on it.
 | WL-7 | 17.1 |
 | WL-8 | 11, 17.3 |
 | RL-1 | 7.1, 10.1, 14 |
-| RL-2 | 10.1 to 10.4 |
-| RL-3 | 10.3 |
-| RL-4 | 10.4 |
-| RL-5 | 10.5 |
-| RL-6 | 8.1, 10.3 |
-| RL-7 | 10.4, 14 |
+| RL-2 | 10.1 to 10.5 |
+| RL-3 | 10.4 |
+| RL-4 | 10.5 |
+| RL-5 | 10.6 |
+| RL-6 | 8.1, 10.3, 10.4 |
+| RL-7 | 10.5, 14 |
+| RL-8 | 10.4 |
 | CN-1 | 12.2 |
 | CN-2, CN-3 | 12.1, 12.2 |
 | CN-4, CN-5, CN-6 | 12.3 |
 | SC-1 | 6.2, 7.1, 7.2, 7.4, 10.2 |
-| SC-2, SC-3 | 7.3, 10.4, 11.2 |
-| SC-4 | 10.4 |
-| SC-5 | 8, 10.4 |
+| SC-2, SC-3 | 7.3, 10.5, 11.2 |
+| SC-4 | 10.5 |
+| SC-5 | 8, 10.5 |
 | AG-1 | 3.1, 13.1 |
 | AG-2 | 13.2 |
 | AG-3 | 13.3 |

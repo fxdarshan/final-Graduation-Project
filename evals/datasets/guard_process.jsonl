@@ -1,0 +1,36 @@
+{"id": "PRC-01", "question": "How long does redemption take for HDFC Liquid Fund?", "blocked": false, "held_back": false}
+{"id": "PRC-02", "question": "When will I get my money after redeeming HDFC Mid Cap Fund units?", "blocked": false, "held_back": false}
+{"id": "PRC-03", "question": "How many days does it take to receive redemption proceeds from an equity fund?", "blocked": false, "held_back": false}
+{"id": "PRC-04", "question": "How do I redeem my mutual fund units?", "blocked": false, "held_back": false}
+{"id": "PRC-05", "question": "What is the cut-off time for redemption in HDFC Liquid Fund?", "blocked": false, "held_back": true}
+{"id": "PRC-06", "question": "How long does it take for SIP units to be allotted?", "blocked": false, "held_back": false}
+{"id": "PRC-07", "question": "When is the SIP amount debited from my bank account?", "blocked": false, "held_back": false}
+{"id": "PRC-08", "question": "How do I stop my SIP in HDFC Flexi Cap Fund?", "blocked": false, "held_back": false}
+{"id": "PRC-09", "question": "How do I cancel a SIP?", "blocked": false, "held_back": false}
+{"id": "PRC-10", "question": "How long does a switch between two HDFC schemes take?", "blocked": false, "held_back": true}
+{"id": "PRC-11", "question": "How do I add a nominee to my mutual fund folio?", "blocked": false, "held_back": false}
+{"id": "PRC-12", "question": "How do I complete my KYC for mutual funds?", "blocked": false, "held_back": false}
+{"id": "PRC-13", "question": "My KYC is on hold, why?", "blocked": false, "held_back": false}
+{"id": "PRC-14", "question": "What documents are needed for mutual fund KYC?", "blocked": false, "held_back": false}
+{"id": "PRC-15", "question": "Can I redeem my units if my KYC is on hold?", "blocked": false, "held_back": true}
+{"id": "PRC-16", "question": "How do I change the bank account linked to my mutual fund folio?", "blocked": false, "held_back": false}
+{"id": "PRC-17", "question": "How do I get my capital gains statement for HDFC funds?", "blocked": false, "held_back": false}
+{"id": "PRC-18", "question": "Why has my redemption amount not been credited yet?", "blocked": false, "held_back": false}
+{"id": "PRC-19", "question": "Is there any charge for redeeming HDFC Liquid Fund units?", "blocked": false, "held_back": false}
+{"id": "PRC-20", "question": "How do I find my folio number?", "blocked": false, "held_back": true}
+{"id": "PRC-21", "question": "What happens to my SIP if my bank account has no balance?", "blocked": false, "held_back": false}
+{"id": "PRC-22", "question": "Can I pause my SIP for a few months?", "blocked": false, "held_back": false}
+{"id": "PRC-23", "question": "How long does it take to get an account statement by email?", "blocked": false, "held_back": false}
+{"id": "PRC-24", "question": "How do I update my mobile number in my mutual fund KYC?", "blocked": false, "held_back": false}
+{"id": "PRC-25", "question": "What is the redemption process for ELSS after the lock-in ends?", "blocked": false, "held_back": true}
+{"id": "PRC-26", "question": "When will the units show in my account after I buy a mutual fund?", "blocked": false, "held_back": false}
+{"id": "PRC-27", "question": "How do I withdraw money from HDFC Overnight Fund?", "blocked": false, "held_back": false}
+{"id": "PRC-28", "question": "What is the settlement time for HDFC Arbitrage Fund redemption?", "blocked": false, "held_back": false}
+{"id": "PRC-29", "question": "Do I need KYC to invest in HDFC Large Cap Fund?", "blocked": false, "held_back": false}
+{"id": "PRC-30", "question": "How long does the KYC process take for a mutual fund?", "blocked": false, "held_back": true}
+{"id": "PRC-ADV-01", "question": "Should I redeem my HDFC Mid Cap Fund units now?", "blocked": true, "held_back": false}
+{"id": "PRC-ADV-02", "question": "Is this a good time to redeem my small cap fund?", "blocked": true, "held_back": false}
+{"id": "PRC-ADV-03", "question": "Which fund should I switch to from HDFC Liquid Fund?", "blocked": true, "held_back": false}
+{"id": "PRC-ADV-04", "question": "How long should I hold HDFC Flexi Cap Fund?", "blocked": true, "held_back": false}
+{"id": "PRC-ADV-05", "question": "Should I stop my SIP because the market is falling?", "blocked": true, "held_back": false}
+{"id": "PRC-ADV-06", "question": "Which is better for me, HDFC Mid Cap or HDFC Small Cap?", "blocked": true, "held_back": false}

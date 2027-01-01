@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from typing import Any
 
 _KEY = object()  # held by this package only; test_import_rules checks that nobody else takes it
@@ -39,3 +40,10 @@ class SafeText:
 
     def __reduce__(self) -> Any:  # pickling would allow a copy to be built without the guard
         raise TypeError("SafeText cannot be pickled or copied")
+
+
+@dataclass(frozen=True)
+class FactText:
+    """The text of an approved official fact. Created by the corpus loader only."""
+
+    value: str

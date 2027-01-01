@@ -1,0 +1,35 @@
+{"id": "FEE-01", "question": "Why was I charged when I sold shares?", "expect": ["dp_charge_delivery"], "held_back": false}
+{"id": "FEE-02", "question": "What are DP charges?", "expect": ["dp_charge_delivery"], "held_back": false}
+{"id": "FEE-03", "question": "What is the brokerage for intraday?", "expect": ["brokerage_equity"], "held_back": false}
+{"id": "FEE-04", "question": "How much brokerage for F&O?", "expect": ["brokerage_fno"], "held_back": false}
+{"id": "FEE-05", "question": "Is GST charged on brokerage?", "expect": ["gst"], "held_back": false}
+{"id": "FEE-06", "question": "What is STT on delivery?", "expect": ["stt_delivery"], "held_back": false}
+{"id": "FEE-07", "question": "What is the delayed payment charge for stocks?", "expect": ["delayed_payment_equity"], "held_back": false}
+{"id": "FEE-08", "question": "Why was I charged DP charges when I sell shares?", "expect": ["dp_charge_delivery"], "held_back": false}
+{"id": "FEE-09", "question": "How much is brokerage if I sell 1 share?", "expect": ["brokerage_equity"], "held_back": false}
+{"id": "FEE-10", "question": "Why was GST deducted from my profit?", "expect": ["gst"], "held_back": false}
+{"id": "FEE-11", "question": "Is there a fee to withdraw money to my bank?", "expect": ["not_covered"], "held_back": false}
+{"id": "FEE-12", "question": "What is Zerodha's DP charge?", "expect": ["not_covered"], "held_back": false}
+{"id": "FEE-13", "question": "I moved from Zerodha. What is Groww's DP charge?", "expect": ["dp_charge_delivery"], "held_back": false}
+{"id": "FEE-14", "question": "DP charges on intraday?", "expect": ["dp_charge_intraday"], "held_back": false}
+{"id": "FEE-15", "question": "What is the STT?", "expect": ["clarify"], "held_back": false}
+{"id": "FEE-16", "question": "What is the brokerage?", "expect": ["clarify"], "held_back": false}
+{"id": "FEE-17", "question": "Does Groww charge brokerage on HDFC Mid Cap?", "expect": ["brokerage_mutual_fund"], "held_back": false}
+{"id": "FEE-18", "question": "Should I pay AMC for my demat account?", "expect": ["account_maintenance"], "held_back": false}
+{"id": "FEE-19", "question": "Are DP charges per stock or per order?", "expect": ["dp_charge_counting"], "held_back": false}
+{"id": "FEE-20", "question": "I sold the same share twice today, why two DP charges?", "expect": ["dp_charge_counting"], "held_back": false}
+{"id": "FEE-21", "question": "dp charge kitna hai", "expect": ["dp_charge_delivery"], "held_back": false}
+{"id": "FEE-22", "question": "brokrage for option trading", "expect": ["brokerage_fno"], "held_back": false}
+{"id": "FEE-23", "question": "stamp duty on intraday buy", "expect": ["stamp_duty_intraday"], "held_back": false}
+{"id": "FEE-24", "question": "What does SEBI charge?", "expect": ["sebi_turnover"], "held_back": false}
+{"id": "FEE-25", "question": "MTF interest rate?", "expect": ["mtf_interest"], "held_back": false}
+{"id": "FEE-26", "question": "unpledge karne ka charge", "expect": ["pledge"], "held_back": false}
+{"id": "FEE-27", "question": "Is account opening free?", "expect": ["account_opening"], "held_back": false}
+{"id": "FEE-28", "question": "How much is the auto square off penalty", "expect": ["auto_square_off"], "held_back": false}
+{"id": "FEE-29", "question": "NSE transaction charges for shares", "expect": ["exchange_charge_equity"], "held_back": false}
+{"id": "FEE-30", "question": "What is the DDPI fee?", "expect": ["ddpi"], "held_back": false}
+{"id": "FEE-31", "question": "price of Groww API", "expect": ["api"], "held_back": false}
+{"id": "FEE-32", "question": "Why does Groww charge ₹500 for AMC?", "expect": ["account_maintenance"], "held_back": false}
+{"id": "FEE-33", "question": "What is the LTCG tax rate?", "expect": ["not_covered"], "held_back": false}
+{"id": "FEE-34", "question": "Is there a charge for US stocks?", "expect": ["not_covered"], "held_back": false}
+{"id": "FEE-35", "question": "What is the penalty if my shares go to auction?", "expect": ["auction"], "held_back": false}

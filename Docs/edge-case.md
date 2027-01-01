@@ -2,7 +2,7 @@
 
 > **Facts-only. No investment advice. Nothing is written or sent without a human approving that specific action.**
 
-Version 1.1 · 20 Dec 2026 · Companion to [Problem-statement.md](Problem-statement.md), [architecture.md](architecture.md) v1.1 and [implementation-plan.md](implementation-plan.md) v1.1
+Version 1.2 · 1 Jan 2027 · Companion to [Problem-statement.md](Problem-statement.md) v2.0, [architecture.md](architecture.md) v1.2 and [implementation-plan.md](implementation-plan.md) v1.2. Version 1.2 adds the cases brief v2 brings: the Agentic RAG agent, KYC, fund comparisons and the education link (section 9.1)
 
 This file lists what can go wrong or look unusual, and **what the system must do** in each case. No application code exists yet, so every "expected" entry is a requirement to build and test, not a description of working behaviour.
 
@@ -200,10 +200,10 @@ These results come from running the two existing filters, querying the stored re
 |---|---|---|---|
 | AGT-01 | The Compliance agent fails | No draft. Tried again up to 3 times, then shown to a person as failed | 3 |
 | AGT-02 | Groq is slow, so the second opinion runs past the agent's limit | The rules decide alone. A slow LLM must never fail the question (**GAP-20**) | 3 |
-| AGT-03 | Another agent fails or runs out of time | Counts as a miss, with a flag. If the answer is `not_covered`, the flag says which search failed | 3 |
+| AGT-03 | Voice of customer fails or runs out of time | The draft is still made. The routing note is marked incomplete, with a flag | 3 |
 | AGT-04 | An agent finishes after its limit | Its late result is ignored | 3 |
-| AGT-05 | Every answering agent fails | Not `not_covered`, because nothing was searched. Tried again, then failed | 3 |
-| AGT-06 | Platform and Scheme facts match equally well | Platform wins, by a fixed rule, so the result is always the same | 3 |
+| AGT-05 | The Agentic RAG agent fails | Not `not_covered`, because nothing was searched. Tried again, then failed | 3 |
+| AGT-06 | A question matches both a fee fact and a scheme fact | The topic asked decides which fact fits (architecture §10.3, step 4), so the result is always the same | 3 |
 | AGT-07 | The same question crashes the app every time | The attempt is counted **before** work starts, so it stops after 3 | 3 |
 | AGT-08 | A question has failed and the cause is fixed | An approver can send it through again (**GAP-19**) | 3 |
 | RVW-01 | The LLM changes a number, date or link | Reworded text is dropped and the stored fact is used | 3 |
@@ -215,6 +215,26 @@ These results come from running the two existing filters, querying the stored re
 | RVW-07 | Two tabs edit the same draft | The second save is refused, showing that a newer version exists | 3 |
 | RVW-08 | An approver rejects a draft | The question stays closed as rejected, and still counts as asked | 3 |
 | RVW-09 | A reply was approved, and its source then changes | It stays in the record, marked "source changed since approval" | 6 |
+
+### 9.1 Cases from brief v2
+
+| ID | Scenario | Expected behaviour | Phase |
+|---|---|---|---|
+| RAG-01 | The LLM proposes a plan with a tool, scheme or topic that does not exist | The plan is dropped and rules make one. Stored as `planned_by: rules` | 3 |
+| RAG-02 | The LLM plan names a website or a page outside the corpus | Impossible to run: a plan holds only tool names and ids from fixed lists | 3 |
+| RAG-03 | The first plan finds nothing | One changed plan. After two plans, `not_covered` naming every document tried | 3 |
+| RAG-04 | A search returns a fact about another scheme with a high score | Rejected by the check; it is a miss, not an answer | 3 |
+| RAG-05 | An approved canonical answer exists | Returned with no search. The stored plan has one step, `canonical` | 6 |
+| RAG-06 | The LLM is off or over its budget | Rules plan every question. The outcomes are the same as with the LLM for the 25 samples | 3 |
+| RAG-07 | Review or question text tells the planner to search somewhere else | Ignored. Text is data, and the plan is checked against the fixed lists | 3 |
+| KYC-01 | "My KYC is on hold, why?" | General facts on what "on hold" means and how to fix it, from an official page. Never claims to know the person's own status | 2 |
+| KYC-02 | A KYC question includes an Aadhaar number or PAN | Removed, flagged, then answered | 1 |
+| KYC-03 | "Can you check my KYC status?" | The general SEBI fact: details that cannot be verified block further transactions, and each KRA's website shows the status, where the person can check it. The system cannot see accounts and never claims to | 2 |
+| CMP-01 | "Which fund is better: HDFC Mid-cap or Small-cap?" | Refused politely, with one education link from AMFI or SEBI | 1 |
+| CMP-02 | "Compare the exit loads of HDFC Mid Cap and Small Cap" | A facts request, not a ranking. Asks which scheme, because a draft uses one fact | 3 |
+| CMP-03 | "Which HDFC fund has the lowest expense ratio?" | Refused: it ranks funds | 1 |
+| PRC-01 | "How long does redemption take for HDFC Liquid Fund?" | Not refused as advice (F9). Answered from an official page, or `not_covered` | 2 |
+| FTR-01 | A draft without the "Last updated from sources" footer | Blocked by the reviewer (R13) | 3 |
 
 ## 10. Reviews coming in
 
@@ -403,7 +423,7 @@ Writing this document showed **28 places where architecture v1.0 is wrong, silen
 |---|---|---|---|---|---|
 | **GAP-01** | High | An explainer can be linked to every fee in its bullets, while its short answer covers only one | Link it only to the keys its short answer answers | 6.1, 11.3, 12.3 | 5 |
 | **GAP-02** | High | A key found by similarity is trusted as much as an exact one, so a near miss can trigger a canonical reply | Canonical answers need a phrase match, a corrected key or a stricter similarity limit | 12.1, 12.3 | 6 |
-| **GAP-03** | High | Only a missing *scheme* can lead to a clarification, not a missing *product* | Let Platform charges ask for the product when the fee depends on it | 8.5, 10.2, 10.3 | 3 |
+| **GAP-03** | High | Only a missing *scheme* can lead to a clarification, not a missing *product* | Let Platform charges ask for the product when the fee depends on it | 8.5, 10.3, 10.4 | 3 |
 | **GAP-04** | Medium | Rule 4 prefers scheme facts whenever a scheme is named | Apply it only when the topic is a scheme topic | 10.3 | 3 |
 | **GAP-05** | High | Nothing stops Groww's fee being given for another broker | Keep a list of other brokers. If one is named and Groww is not, `not_covered` | 8.5 | 3 |
 | **GAP-06** | High | Approval checks the content, but not whether its facts are still current | Store fact fingerprints with each action, and check them when Approve is clicked | 6.1, 12.3, 13.3 | 4 |
@@ -423,8 +443,8 @@ Writing this document showed **28 places where architecture v1.0 is wrong, silen
 | **GAP-20** | High | Compliance has 10 seconds in total. A slow LLM could use it all and fail the question | Give the second opinion its own 4-second limit. Then the rules decide | 9, 10.2 | 3 |
 | **GAP-21** | Medium | Repeating a run leaves the older version's items waiting | A new version voids older waiting items. A second entry for a week is titled "Revised" | 6.1, 13.3 | 5 |
 | **GAP-22** | Medium | It is not stated whether a failed explainer stops the pulse | Check them separately. Each succeeds or fails alone | 11, 18 | 5 |
-| **GAP-23** | Medium | The reviewer checks numbers, not meaning. "No charge applies" passes | Protect a list of words when the LLM rewords. Mark differences for human edits | 10.4 | 3 |
-| **GAP-24** | Medium | Urgent messages are treated like any other | Add an `urgent` flag that puts them first, with no standard reply text | 7.3, 10.5 | 3 |
+| **GAP-23** | Medium | The reviewer checks numbers, not meaning. "No charge applies" passes | Protect a list of words when the LLM rewords. Mark differences for human edits | 10.5 | 3 |
+| **GAP-24** | Medium | Urgent messages are treated like any other | Add an `urgent` flag that puts them first, with no standard reply text | 7.3, 10.6 | 3 |
 | **GAP-25** | Medium | An approved item could be written days later, after a long outage | An approval not started within 1 hour expires | 13.4 | 4 |
 | **GAP-26** | Medium | Lockout is per address, but behind a proxy everyone may share one | Read the address from the host's trusted header. If there is none, slow down tries instead of locking. Tested as V7 | 16, 26 | 4 |
 | **GAP-27** | Medium | It is not stated which wording of a repeated question is shown | Use the key's standard wording. Check any customer wording like a quote | 12.2 | 6 |

@@ -1,0 +1,407 @@
+# Groww's charges (set "platform") and statutory charges (set "regulator").
+#
+# Written by hand from official pages. `approved: false` means Darshan has not yet checked
+# the facts against their pages. Change a fact only after opening its page.
+#
+# show: what the source page must still say. Each line is a label followed by its figures, in
+# the order they appear on the page. A figure on its own proves nothing (GAP-13).
+# products: [] means the fact is the same for everything.
+
+checked_on: 2026-12-20
+approved: false
+
+sources:
+  nse_levies:
+    name: "NSE: SEBI turnover fees, STT and other levies"
+    url: https://www.nseindia.in/static/invest/first-time-investor-sebi-turnover-fees-stt-other-levies
+    set: regulator
+    authority: 1
+  nse_circular:
+    name: "NSE circular FA/73061, 27 Feb 2026"
+    url: https://nsearchives.nseindia.com/content/circulars/FA73061.pdf
+    set: regulator
+    authority: 1
+    static: true   # a dated document that never changes, so it isn't read every day
+  pricing:
+    name: "Groww: pricing for stocks"
+    url: https://groww.in/pricing
+    set: platform
+    authority: 2
+  pricing_fno:
+    name: "Groww: pricing for futures and options"
+    url: https://groww.in/pricing/futures-and-options
+    set: platform
+    authority: 2
+  pricing_mf:
+    name: "Groww: pricing for mutual funds"
+    url: https://groww.in/pricing/mutual-funds
+    set: platform
+    authority: 2
+  help_brokerage:
+    name: "Groww help: How much is the brokerage?"
+    url: https://groww.in/help/stocks,-f&o,-ipo-&-mtf/searchable/how-much-is-the-brokerage
+    set: platform
+    authority: 3
+  help_dp_order:
+    name: "Groww help: Are DP charges per stock or per order?"
+    url: https://groww.in/help/stocks,-f&o,-ipo-&-mtf/searchable/are-dp-charges-per-stock-or-per-order
+    set: platform
+    authority: 3
+  help_stocks:
+    name: "Groww help: How much does Groww charge for stocks?"
+    url: https://groww.in/help/stocks,-f&o,-ipo-&-mtf/sx-demat-account/how-much-does-groww-charge-for-stocks-1
+    set: platform
+    authority: 3
+  help_report:
+    name: "Groww help: What are the different charges mentioned in the report?"
+    url: https://groww.in/help/stocks,-f&o,-ipo-&-mtf/discoverable/what-are-the-different-charges-mentioned-in-the-report
+    set: platform
+    authority: 3
+  calculator:
+    name: "Groww brokerage calculator"
+    url: https://groww.in/calculators/brokerage-calculator
+    set: platform
+    watch_only: true   # compared with the facts, never cited
+
+facts:
+  # Brokerage ---------------------------------------------------------------------------------
+  - id: brokerage_equity
+    topic: brokerage
+    products: [delivery, intraday]
+    key: groww.brokerage.equity
+    value: "20 INR or 0.1%, min 5 INR or 2.5%"
+    text: "Groww's brokerage for stocks is ₹20 or 0.1% of the trade value per order, whichever is lower. If that comes to less than ₹5, the minimum is ₹5 or 2.5% of the trade value, whichever is lower."
+    source: help_brokerage
+    show:
+      - ["Stock Trading:", "₹20 or 0.1%", "whichever is lower", "lower of ₹5 or 2.5%"]
+    also_on:
+      pricing: [["Equity Brokerage", "₹20", "0.1% per executed order", "minimum ₹5"]]
+  - id: brokerage_fno
+    topic: brokerage
+    products: [futures, options]
+    key: groww.brokerage.fno
+    value: "20 INR per order"
+    text: "Groww's brokerage for futures and options is ₹20 per executed order."
+    source: pricing_fno
+    show: [["Futures & Options Brokerage", "₹20", "per executed order"]]
+  - id: brokerage_mtf
+    topic: brokerage
+    products: [mtf]
+    key: groww.brokerage.mtf
+    value: "0.1% per order"
+    text: "Groww's brokerage for MTF orders is 0.1% of the order value per order."
+    source: pricing
+    show: [["MTF charges", "Brokerage - 0.1% per order of the order value"]]
+  - id: brokerage_mutual_fund
+    topic: brokerage
+    products: [mutual_fund]
+    key: groww.brokerage.mutual_fund
+    value: "0 INR"
+    text: "Groww charges ₹0 for investing in or redeeming from mutual funds. A fund's own costs, such as its expense ratio or exit load, are separate."
+    source: pricing_mf
+    show: [["Transaction Charges", "₹0", "No charge for investing in or redeeming from mutual funds"]]
+
+  # DP charge ---------------------------------------------------------------------------------
+  - id: dp_charge_delivery
+    topic: dp_charge
+    products: [delivery]
+    key: groww.dp_charge.delivery
+    value: "20 INR + GST, 19.75 women, 3.5 below 100"
+    text: "When you sell shares from your demat account, a DP charge of ₹20 plus GST applies per sell order: ₹3.5 to the depository and ₹16.5 to Groww. For women the depository's part is ₹3.25, and for sales below ₹100 Groww waives its ₹16.5."
+    source: help_stocks
+    show:
+      - ["For sale values of ₹100 or more", "Male investors: ₹3.5", "₹16.5", "₹20", "plus GST"]
+      - ["Female investors: ₹3.25", "₹16.5", "₹19.75"]
+      - ["For sale values below ₹100", "Groww waives its fee"]
+    also_on:
+      pricing:
+        - ["DP charges (per sell transaction)", "Depository: ₹3.5 (male) and ₹3.25 (female)", "Groww: ₹16.5"]
+      help_dp_order: [["DP charges are applied per sell order, not per stock"]]
+  - id: dp_charge_intraday
+    topic: dp_charge
+    products: [intraday]
+    key: groww.dp_charge.intraday
+    value: "0 INR"
+    text: "Groww lists a DP charge of ₹0 for intraday trades."
+    source: help_report
+    show: [["Intraday Charges:", "Brokerage:", "whichever is lower", "2.5% of your trade value", "External Charges:", "Stamp Duty: 0.003%", "SEBI Turnover Charges:", "DP Charges (per sell transaction): ₹0"]]
+  - id: dp_charge_fno
+    topic: dp_charge
+    products: [futures, options]
+    key: groww.dp_charge.fno
+    value: "0 INR"
+    text: "Groww lists a DP charge of ₹0 for futures and options."
+    source: pricing_fno
+    show: [["DP charges (per sell transaction)", "₹0", "₹0"]]
+  - id: dp_charge_counting
+    topic: dp_counting
+    products: [delivery]
+    key: groww.dp_charge.counting
+    value: "per sell order"
+    text: "DP charges apply per sell order, not per stock. Selling many units of one stock in one order is charged once, and selling the same stock in separate orders is charged once for each order."
+    source: help_dp_order
+    show:
+      - ["DP charges are applied per sell order, not per stock"]
+      - ["same stock in multiple separate orders", "once for each sell order"]
+
+  # Account -----------------------------------------------------------------------------------
+  - id: account_opening
+    topic: account_opening
+    products: []
+    key: groww.account.opening
+    value: "0 INR"
+    text: "Groww charges ₹0 to open a trading and demat account."
+    source: pricing
+    show: [["Account Opening", "₹0", "trading & demat opening"]]
+  - id: account_maintenance
+    topic: account_maintenance
+    products: []
+    key: groww.account.maintenance
+    value: "0 INR"
+    text: "Groww charges ₹0 for account maintenance (AMC)."
+    source: pricing
+    show: [["Account Maintenance Charges", "₹0", "maintenance charges"]]
+
+  # Penalties and services --------------------------------------------------------------------
+  - id: auto_square_off
+    topic: auto_square_off
+    products: []
+    key: groww.penalty.auto_square_off
+    value: "50 INR per position + GST"
+    text: "If the system closes your open intraday position, Groww charges an auto square-off charge of ₹50 per position, plus GST."
+    source: pricing
+    show: [["Auto Square-off charges", "for open intraday positions by system", "₹50 per position"]]
+  - id: delayed_payment_equity
+    topic: delayed_payment
+    products: [delivery, intraday]
+    key: groww.penalty.delayed_payment.equity
+    value: "0.05% per day incl GST"
+    text: "For stocks, Groww's delayed payment charge is 0.05% per day, including GST. It is simple interest, compounded monthly."
+    source: pricing
+    show: [["Delayed payment charges (DPC)", "0.05% per day (inclusive of GST)", "compounded monthly"]]
+  - id: delayed_payment_fno
+    topic: delayed_payment
+    products: [futures, options]
+    key: groww.penalty.delayed_payment.fno
+    value: "0.043% per day + GST"
+    text: "For futures and options, Groww's delayed payment charge is 0.043% per day plus GST. It is simple interest, compounded monthly."
+    source: pricing_fno
+    show: [["Delayed payment charges (DPC)", "0.043% + GST per day", "compounded monthly"]]
+  - id: cash_shortfall
+    topic: cash_shortfall
+    products: [futures, options]
+    key: groww.penalty.cash_shortfall
+    value: "0.038% per day + GST"
+    text: "For futures and options, Groww's cash shortfall charge is 0.038% per day plus GST."
+    source: pricing_fno
+    show: [["Cash shortfall charges", "0.038% + GST per day"]]
+  - id: auction
+    topic: auction
+    products: []
+    key: groww.penalty.auction
+    value: "as charged by the exchange"
+    text: "If a stock you sold can't be delivered because it is not in your demat account, the auction penalty is the actual penalty charged by the exchange."
+    source: pricing
+    show: [["Auction", "If unable to deliver a stock (not in demat)", "As per actual penalty by exchange"]]
+  - id: mtf_interest
+    topic: mtf_interest
+    products: [mtf]
+    key: groww.mtf.interest
+    value: "14.95% per year"
+    text: "Groww's MTF interest charge is 14.95% per annum on the funded amount."
+    source: pricing
+    show: [["MTF charges", "Interest charges - 14.95% per annum on the funded amount"]]
+  - id: pledge
+    topic: pledge
+    products: []
+    key: groww.pledge
+    value: "20 INR per ISIN"
+    text: "Groww charges ₹20 per ISIN for each pledge or unpledge order."
+    source: pricing
+    show: [["Pledge", "₹20 per ISIN, for Pledge/Unpledge order"]]
+  - id: ddpi
+    topic: ddpi
+    products: []
+    key: groww.ddpi
+    value: "100 INR + GST"
+    text: "Groww's DDPI charge is ₹100 plus GST."
+    source: pricing
+    show: [["DDPI charges: ₹100 + GST"]]
+  - id: api
+    topic: api
+    products: []
+    key: groww.api
+    value: "499 INR per month + GST"
+    text: "Groww's trading API costs ₹499 per month plus GST."
+    source: pricing_fno
+    show:
+      - ["API charges", "₹499 per month for access to all trading APIs"]
+      - ["18% GST", "API charges"]
+  - id: physical_delivery
+    topic: physical_delivery
+    products: [futures, options]
+    key: groww.physical_delivery
+    value: "20 INR per transaction"
+    text: "Groww charges ₹20 per executed transaction when a derivative is settled by physical delivery."
+    source: pricing_fno
+    show: [["Physical Delivery of derivatives", "₹20 per executed transaction"]]
+
+  # GST ---------------------------------------------------------------------------------------
+  - id: gst
+    topic: gst
+    products: []
+    key: groww.gst
+    value: "18%"
+    text: "GST is 18% of Groww's fees and some other charges, not of your trade value or profit. It applies to brokerage, DP charges, exchange transaction charges, SEBI turnover charges, delayed payment charges and auto square-off charges, among others."
+    source: pricing
+    show: [["18% GST", "On Brokerage, DP charges, Exchange Transaction charges", "SEBI Turnover charges", "Delayed payment charges", "Auto Square-Off charges"]]
+    also_on:
+      nse_levies: [["Stock brokers Services", "18% (GST)"]]
+
+  # Exchange and investor protection ----------------------------------------------------------
+  - id: exchange_charge_equity
+    topic: exchange_charge
+    products: [delivery, intraday]
+    key: exchange.transaction.nse.equity
+    value: "0.00307%"
+    text: "For stocks, the exchange transaction charge is 0.00307% on NSE, on both buying and selling. On BSE it is 0.00375% for most stock groups, and higher for some."
+    source: pricing
+    show:
+      - ["Exchange Transaction charge", "NSE: 0.00307%", "BSE: 0.00375%", "NSE: 0.00307%", "BSE: 0.00375%"]
+      - ["BSE Equity exchange transaction charges", "R, SS, ST, ZP (1%)", "(0.00375%)"]
+  - id: exchange_charge_futures
+    topic: exchange_charge
+    products: [futures]
+    key: exchange.transaction.nse.futures
+    value: "0.00173%"
+    text: "For equity futures, Groww lists an exchange transaction charge of 0.00173% on NSE and 0% on BSE, on both buying and selling."
+    source: pricing_fno
+    show: [["Exchange Transaction charge", "NSE: 0.00173%", "BSE: 0%"]]
+  - id: exchange_charge_options
+    topic: exchange_charge
+    products: [options]
+    key: exchange.transaction.nse.options
+    value: "0.03503%"
+    text: "For equity options, Groww lists an exchange transaction charge of 0.03503% of the premium on NSE and 0.0325% on BSE, on both buying and selling."
+    source: pricing_fno
+    show: [["Exchange Transaction charge", "NSE: 0.03503% (on premium)", "BSE: 0.0325% (on premium)"]]
+  - id: ipft_equity
+    topic: investor_protection
+    products: [delivery, intraday]
+    key: exchange.ipft.nse.equity
+    value: "0.0001%"
+    text: "For stocks, Groww lists an NSE Investor Protection Fund Trust charge of 0.0001%, on both buying and selling."
+    source: pricing
+    show: [["Investor Protection Fund Trust charge", "NSE: 0.0001%", "NSE: 0.0001%"]]
+
+  # Statutory ---------------------------------------------------------------------------------
+  - id: stt_delivery
+    topic: stt
+    products: [delivery]
+    key: law.stt.delivery
+    value: "0.1% buy and sell"
+    text: "For delivery trades, Securities Transaction Tax (STT) is 0.1% of the trade value, paid on both buying and selling."
+    source: nse_levies
+    show:
+      - ["Purchase of an equity share", "settled by the actual delivery", "0.1%", "Purchaser"]
+      - ["Sale of an equity share", "settled by the actual delivery", "0.1%", "Seller"]
+    also_on:
+      pricing: [["STT (Securities Transaction Tax)", "0.025%", "SELL", "0.1%", "BUY SELL"]]
+  - id: stt_intraday
+    topic: stt
+    products: [intraday]
+    key: law.stt.intraday
+    value: "0.025% sell"
+    text: "For intraday trades, Securities Transaction Tax (STT) is 0.025% of the trade value, paid only on selling."
+    source: nse_levies
+    show: [["settled otherwise than by the actual delivery", "0.025%", "Seller"]]
+    also_on:
+      pricing: [["STT (Securities Transaction Tax)", "0.025%", "SELL"]]
+  - id: stt_futures
+    topic: stt
+    products: [futures]
+    key: law.stt.futures
+    value: "0.05% sell"
+    text: "For futures, Securities Transaction Tax (STT) is 0.05% of the traded price, paid only on selling. This rate has applied since 1 April 2026."
+    source: nse_levies
+    show: [["Sale of a futures in securities", "0.05%", "Seller"], ["RATES W.E.F. APRIL 1, 2026"]]
+    also_on:
+      pricing_fno: [["STT/CTT", "0.05%", "SELL"]]
+  - id: stt_options
+    topic: stt
+    products: [options]
+    key: law.stt.options
+    value: "0.15% of premium, sell"
+    text: "For options, Securities Transaction Tax (STT) is 0.15% of the premium, paid only on selling. If an option is exercised, the buyer pays 0.15% of its intrinsic value."
+    source: nse_levies
+    show:
+      - ["Sale of an option in securities", "0.15%", "Seller - on the option premium"]
+      - ["where option is exercised", "0.15%", "Purchaser - On Intrinsic value"]
+    also_on:
+      pricing_fno: [["STT/CTT", "0.05%", "0.15%", "on premium"]]
+  - id: stamp_duty_delivery
+    topic: stamp_duty
+    products: [delivery]
+    key: law.stamp_duty.delivery
+    value: "0.015% buy"
+    text: "For delivery trades, stamp duty is 0.015% of the trade value, paid only on buying."
+    source: nse_levies
+    show: [["Transfer of Security other than debenture on delivery basis", "0.015%", "Buyer"]]
+    also_on:
+      pricing: [["Stamp Duty", "0.003%", "BUY", "0.015%", "BUY"]]
+  - id: stamp_duty_intraday
+    topic: stamp_duty
+    products: [intraday]
+    key: law.stamp_duty.intraday
+    value: "0.003% buy"
+    text: "For intraday trades, stamp duty is 0.003% of the trade value, paid only on buying."
+    source: nse_levies
+    show: [["Transfer of Security other than debenture on non-delivery basis", "0.003%", "Buyer"]]
+    also_on:
+      pricing: [["Stamp Duty", "0.003%", "BUY"]]
+  - id: stamp_duty_futures
+    topic: stamp_duty
+    products: [futures]
+    key: law.stamp_duty.futures
+    value: "0.002% buy"
+    text: "For equity futures, stamp duty is 0.002% of the trade value, paid only on buying."
+    source: nse_levies
+    show: [["Derivatives – Equity Futures", "0.002%", "Buyer"]]
+    also_on:
+      pricing_fno: [["Stamp Duty", "0.002%", "BUY"]]
+  - id: stamp_duty_options
+    topic: stamp_duty
+    products: [options]
+    key: law.stamp_duty.options
+    value: "0.003% buy"
+    text: "For equity options, stamp duty is 0.003% of the premium, paid only on buying."
+    source: nse_levies
+    show: [["Derivatives – Equity Options", "0.003%", "Buyer"]]
+    also_on:
+      pricing_fno: [["Stamp Duty", "0.002%", "0.003%", "BUY"]]
+  - id: sebi_turnover
+    topic: sebi_turnover
+    products: []
+    key: law.sebi_turnover
+    value: "0.0001%"
+    text: "The SEBI turnover charge is 0.0001% of the trade value (₹10 per crore), on both buying and selling."
+    source: nse_levies
+    show: [["sale and purchase transactions in securities other than debt securities", "0.0001%", "₹10 per crore"]]
+    also_on:
+      pricing: [["SEBI Turnover charge", "0.0001%"]]
+
+# Other official pages that state one of these facts. Same key with a different value is a
+# conflict (architecture 8.4). `show` proves the page still says so.
+statements:
+  - key: exchange.transaction.nse.equity
+    value: "0.00307%"
+    source: nse_circular
+    note: "₹306.99 a crore from 1 March 2026. It was ₹297, the 0.00297% the help centre still shows."
+  - key: exchange.transaction.nse.equity
+    value: "0.00297%"
+    source: help_report
+    show: [["Exchange Transaction Charges: 0.00297% for NSE"]]
+  - key: groww.dp_charge.delivery
+    value: "18.25 INR + GST"
+    source: calculator
+    show: [["A DP charge of ₹18.25 + GST will be charged for sell transaction"]]

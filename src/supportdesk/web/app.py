@@ -15,7 +15,7 @@ from starlette.routing import Route
 
 from supportdesk import __version__, trials
 from supportdesk.config import Settings
-from supportdesk.corpus import embedder
+from supportdesk.corpus import embedder, fees
 from supportdesk.llm.budget import Ledger
 from supportdesk.llm.gateway import Gateway
 from supportdesk.store.db import FILE, open_database
@@ -57,12 +57,25 @@ def prepare_database(settings: Settings) -> bool:
     return True
 
 
+FACT_FILES = ("fees", "kyc")  # data/fees.yaml and data/kyc.yaml
+
+
+def load_facts(settings: Settings) -> dict[str, fees.FeeCorpus]:
+    """Invalid facts stop the app. So does going live with facts nobody has checked."""
+    loaded = {name: fees.load(settings.root / "data", name) for name in FACT_FILES}
+    for name, corpus in loaded.items():
+        if settings.publish_mode == "live" and not corpus.approved:
+            raise fees.CorpusError(f"data/{name}.yaml is not approved, so the app can't run live")
+    return loaded
+
+
 def create_app(settings: Settings, load_model: Callable[..., Any] = embedder.load) -> Starlette:
     @asynccontextmanager
     async def lifespan(app: Starlette) -> AsyncIterator[None]:
         app.state.model = await run_in_threadpool(load_model, settings.model_cache)
         if settings.require_model and app.state.model is None:
             raise RuntimeError("the embedding model didn't load")
+        app.state.facts = await run_in_threadpool(load_facts, settings)
         app.state.database = await run_in_threadpool(prepare_database, settings)
         app.state.llm = Gateway(Ledger(settings.data_dir / FILE), mode=settings.llm_mode)
         app.state.starts = record_start(settings.data_dir)
@@ -81,6 +94,14 @@ def create_app(settings: Settings, load_model: Callable[..., Any] = embedder.loa
             "mode": settings.publish_mode,
             "embeddings": state.model is not None,
             "starts": state.starts,
+            "curated_facts": {
+                name: {
+                    "count": len(corpus.facts),
+                    "approved": corpus.approved,
+                    "oldest": min(f.as_of for f in corpus.facts).isoformat(),
+                }
+                for name, corpus in state.facts.items()
+            },
             "llm": (state.llm.waiting_for() or state.llm.problem or "ok") if ok else None,
             "tokens_today": state.llm.ledger.used_today() if ok else None,
             "memory_mb": memory_mb(),

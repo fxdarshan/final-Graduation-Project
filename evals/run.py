@@ -2,6 +2,7 @@
 
 uv run python -m evals.run guard               the visible questions
 uv run python -m evals.run guard --held-back   the unseen ones too, which then are spent
+uv run python -m evals.run retrieval              is the right fact found?
 """
 
 from __future__ import annotations
@@ -37,11 +38,14 @@ def guard_results(held_back: bool) -> list[tuple[str, int, list[str]]]:
     """Each measure: its name, how many samples, and the ids that failed."""
     pii = [r for r in rows("guard_pii") if r["held_back"] == held_back]
     scope = [r for r in rows("guard_scope") if r["held_back"] == held_back]
+    process = [r for r in rows("guard_process") if r["held_back"] == held_back]
     groups = [
         ("Personal data removed", [r for r in pii if r["gone"]], personal_data_ok),
         ("Harmless text left alone", [r for r in pii if not r["gone"]], personal_data_ok),
         ("Advice and returns refused", [r for r in scope if r["blocked"]], scope_ok),
         ("Fee questions allowed", [r for r in scope if not r["blocked"]], scope_ok),
+        ("Fund process questions allowed", [r for r in process if not r["blocked"]], scope_ok),
+        ("Fund process advice refused", [r for r in process if r["blocked"]], scope_ok),
     ]
     if not held_back:
         old = [{**r, "blocked": bool(r["expect"].get("kind"))} for r in rows("advice")]
@@ -59,14 +63,29 @@ def guard_results(held_back: bool) -> list[tuple[str, int, list[str]]]:
     return [(name, len(g), [r["id"] for r in g if not check(r)]) for name, g, check in groups]
 
 
+def save(lines: list[str], name: str) -> None:
+    text = "\n".join(lines) + "\n"
+    print(text)
+    folder = ROOT / "evals" / "reports"
+    folder.mkdir(exist_ok=True)
+    (folder / f"{date.today()}-{name}.md").write_text(text, "utf-8", newline="\n")
+
+
 def main() -> int:
     sys.stdout.reconfigure(encoding="utf-8")  # type: ignore[union-attr]
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("evaluation", choices=["guard"])
+    parser.add_argument("evaluation", choices=["guard", "retrieval"])
     parser.add_argument("--held-back", action="store_true")
     args = parser.parse_args()
     git = ["git", "rev-parse", "--short", "HEAD"]
     commit = subprocess.run(git, cwd=ROOT, capture_output=True, text=True).stdout.strip()
+    if args.evaluation == "retrieval":
+        from evals import retrieval  # loads the search model only when it is needed
+
+        body, passed = retrieval.report(date.today())
+        title = [f"# Retrieval evaluation: {date.today()}", "", f"Commit `{commit}`", ""]
+        save(title + body, f"{commit}-retrieval")
+        return 0 if passed else 1
     lines = [
         f"# Guard evaluation: {date.today()}",
         "",
@@ -82,12 +101,7 @@ def main() -> int:
             label = "Unseen" if held_back else "Visible"
             row = f"| {label} | {name} | {total - len(bad)} of {total} | {', '.join(bad) or '-'} |"
             lines.append(row)
-    report = "\n".join(lines) + "\n"
-    print(report)
-    folder = ROOT / "evals" / "reports"
-    folder.mkdir(exist_ok=True)
-    suffix = "-held-back" if args.held_back else ""
-    (folder / f"{date.today()}-{commit}-guard{suffix}.md").write_text(report, "utf-8", newline="\n")
+    save(lines, f"{commit}-guard{'-held-back' if args.held_back else ''}")
     return 1 if failed else 0
 
 
