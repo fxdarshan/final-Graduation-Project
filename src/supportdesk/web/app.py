@@ -87,7 +87,9 @@ def create_app(settings: Settings, load_model: Callable[..., Any] = embedder.loa
         app.state.reviews_trial = None
         app.state.settings = settings
         app.state.knowledge = await run_in_threadpool(
-            Knowledge.load, settings.root, app.state.facts
+            lambda: Knowledge.load(
+                settings.root, app.state.facts, model=app.state.model, data_dir=settings.data_dir
+            )
         )
         app.state.worker = Worker(settings.data_dir, app.state.knowledge, app.state.llm)
         task = asyncio.create_task(app.state.worker.run_forever()) if app.state.database else None
