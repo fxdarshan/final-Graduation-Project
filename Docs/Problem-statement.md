@@ -2,9 +2,9 @@
 
 > **Facts-only. No investment advice. Nothing is written or sent without a human approving that specific action.**
 
-Version 1.0 · 20 Dec 2026 · AGB Capstone · Product: **Groww** · Deadline: **21 Jan 2027**
+Version 2.0 · 1 Jan 2027 · AGB Capstone · Product: **Groww** · Deadline: **21 Jan 2027**
 
-The original brief is kept unchanged in [`Problem-statement.txt`](Problem-statement.txt). This document turns it into a buildable specification, based on a study of the two projects being combined. Where the brief and the existing projects disagree, section 12 records the decision.
+Two versions of the brief exist, both kept unchanged: **v1**, with the marking scheme, in [`Problem-statement-v1.txt`](Problem-statement-v1.txt), and **v2**, received 1 Jan 2027, in [`Problem-statement.txt`](Problem-statement.txt). It is not yet confirmed which one is marked (O8), so **this specification meets both**. [Section 0](#0-two-versions-of-the-brief) compares them. This document turns the brief into a buildable specification, based on a study of the two projects being combined. Where the brief and the existing projects disagree, section 12 records the decision.
 
 | Source project | Role here | Code | Live |
 |---|---|---|---|
@@ -13,16 +13,50 @@ The original brief is kept unchanged in [`Problem-statement.txt`](Problem-statem
 
 ---
 
+## 0. Two versions of the brief
+
+Version 1.0 of this document was written from brief v1. Brief v2 keeps the same two loops, the connection between them, the approval gate and the three evaluations. It changes **whose questions** the response loop answers and **how its agents are arranged**. Where the two differ, the design does what both ask, as the last column shows.
+
+**How the work is marked (v1 only):**
+
+| Category | Weight | Mainly shown by |
+|---|---|---|
+| Intent (idea) | 20 | Findings F1 to F9; the connection between the loops (5.3) |
+| MCP and system design | 20 | The approval gate (5.5); the agents (5.2) |
+| Grounding and RAG | 20 | Corpus rules (6); the Agentic RAG agent; E3 |
+| AI evaluations | 20 | E1 to E5, re-runnable, with dated reports |
+| Automation | 10 | The weekly schedule and the daily source check (WL-7, WL-8) |
+| Deploy | 10 | The working link (section 15) |
+
+| # | Brief v1 | Brief v2 | What changes here |
+|---|---|---|---|
+| V2-1 | "User questions"; the example is a fee question | **Retail investor questions about mutual funds, exit loads and KYC**; the example is "What is the expense ratio for this fund?" | Both: the queue holds mutual fund, KYC and fee questions. Mutual fund facts (set A) are the main path; the Groww fee facts answer fee questions and feed the explainer (D9) |
+| V2-2 | "Any number of agents in parallel", an orchestrator and a reviewer | An **orchestrator agent** routes, an **Agentic RAG agent** plans and retrieves, a **reviewer agent** checks SEBI and AMFI rules | Both: the orchestrator runs the Agentic RAG, Compliance and Voice of customer agents **in parallel**, then the reviewer (D10) |
+| V2-3 | Cite "your Milestone 1 corpus" | Cite the Milestone 1 corpus: **AMC, AMFI, SEBI or the Groww URLs provided**. Retrieval uses "your 5 HDFC scheme URLs" | BoloSIP's 27 scheme pages stay. They include the large-cap and mid-cap pages the brief names (D8, O6) |
+| V2-4 | KYC not mentioned | **KYC** named in the objective, the problem and the example themes | New: KYC facts from official pages. Today all three KYC test questions get "not covered" (F9) |
+| V2-5 | Pull the "fee or charge confusion"; a "fee explainer" with a last-checked date | Pull the "**product or fee confusion**"; a "canonical factual explainer" | WL-3 covers product confusion too, such as KYC on hold. The last-checked date is kept (D11) |
+| V2-6 | "The same question five times" | "The same **mutual fund** question five times" | The demonstration in 5.3 now repeats a mutual fund question |
+| V2-7 | The explainer is reused "instead of drafting fresh" | Reused by the Agentic RAG agent "**instead of searching fresh**" | The agent checks canonical answers before it plans any search |
+| V2-8 | Advice and return-figure requests are refused | Out-of-bounds questions are refused **gracefully, with an educational link** | Required now (RL-8) and tested (E3). BoloSIP already links to AMFI's investor page |
+| V2-9 | Personal data: PAN, account number, phone | PAN, **Aadhaar**, account number, **OTP**, phone | E3 adds Aadhaar and OTP. The merged guard already catches both |
+| V2-10 | A draft with a citation and a routing note | At most 3 sentences, **exactly one link**, a "**last updated**" footer and a routing note | RL-4 names the footer |
+| V2-11 | Formal language; no return figures | No advice, **no "Should I invest"**, **no performance comparisons or return calculations** | SC-2 names comparisons. Formal language is kept |
+| V2-12 | Reviewer flags | Flags such as "**Flagged: User asked for advice**" | Flags are shown as plain sentences (section 8) |
+| V2-13 | Themes trace to review ids, counts state a window | Themes trace back to Play Store review data. Example themes: onboarding, KYC, payments, statements, withdrawals | No change: ids and windows stay. The five Pulse themes stay, because the brief's list is only examples |
+| V2-14 | Deadline, submission list, demo video and marking scheme | None of these is in v2 | Kept from v1: **21 Jan 2027**, section 15 and the marking table above |
+
 ## 1. Summary
 
 The Support Desk is one deployed web application with two loops over one shared store:
 
 - **The weekly loop** turns Play Store reviews into themes, a weekly pulse and a fee explainer.
-- **The response loop** turns user questions into short, cited, compliance-checked reply drafts.
+- **The response loop** turns retail investor questions, mostly about mutual funds, exit loads and KYC, into short, cited, compliance-checked reply drafts. An orchestrator agent routes each question, an Agentic RAG agent plans and retrieves, and a reviewer agent checks it.
 
 The two loops feed each other. A question asked five times in a week appears in the pulse. A fee confusion found in reviews produces an approved explainer, which the response loop then reuses instead of drafting again.
 
-**The main finding of the study:** users complain about Groww's *trading charges* (brokerage, DP charges, deductions they did not expect), while the Milestone 1 corpus covers only *HDFC mutual fund* facts. Joining the two projects as they are would connect a fee problem to a system that cannot answer it. Extending the corpus with Groww's official pricing and help pages is therefore the first piece of work, not an extra.
+**The main finding of the study:** users complain about Groww's *trading charges* (brokerage, DP charges, deductions they did not expect), while the Milestone 1 corpus covers only *HDFC mutual fund* facts. Joining the two projects as they are would connect a fee problem to a system that cannot answer it.
+
+**Under brief v2** most queued questions are about mutual funds, which BoloSIP already answers. Groww's official pricing and help pages are still needed, because the confusion the weekly loop finds in reviews is about charges, and its explainer needs official facts. KYC facts are new work (F9).
 
 ## 2. The problem
 
@@ -30,16 +64,16 @@ Two teams are solving halves of the same problem, and neither can see the other 
 
 | Team | What happens today | What is missing |
 |---|---|---|
-| **Support** | Answers the same fee question again and again, written fresh each time and sometimes wrong | One approved, cited answer to reuse |
-| **Product** | Sees "pricing confusion is up" on a dashboard | Which fee, how often, and what support has been telling people |
+| **Support** | Answers the same fund or fee question, such as "What is the expense ratio for this fund?", again and again, written fresh each time and sometimes wrong | One approved, cited answer to reuse |
+| **Product / Growth** | Sees "KYC and pricing confusion is up" on a dashboard | Which fee or step, how often, and what support has been telling people |
 
-The missing piece is three facts held in one place: **what the official documents say, what users are confused about, and how often.**
+The missing piece is three facts held in one place: **what the official documents say, what users are complaining about in Play Store reviews, and how often.**
 
 ### 2.1 Users
 
 | User | What they need from the system |
 |---|---|
-| Support agent | A queue of questions, each with a draft ready to approve, edit or reject, and the source beside it |
+| Support agent | A queue of investor questions, each with a draft ready to approve, edit or reject, and the source beside it |
 | Product / Growth | A one-page weekly pulse that names the specific fee and shows the count and review ids behind it |
 | Compliance / approver | To see exactly what will be written and where before it happens, and a record of who approved what |
 | Course evaluator | A working link, and evaluation results that can be re-run |
@@ -78,11 +112,11 @@ The brief says Milestone 2 supplied "the fee explainer and an approval-gated MCP
 
 | Needed by the brief | State today | Work |
 |---|---|---|
-| Cited answers, refusals, "not covered" | Built, for HDFC schemes only | **Extend** the corpus to Groww's charges |
+| Cited answers, refusals, "not covered" | Built, for HDFC schemes | **Reuse** for fund questions. **Extend** to Groww's charges (done in phase 2) and KYC |
 | Review themes, pulse, quotes, actions | Built | **Reuse**, then add the fee section, repeated questions and review ids |
-| Fee explainer | Not built | **New** |
+| Explainer for the recurring confusion | Not built | **New** |
 | Approval gate before each write | Not built. `pulse run` validates, then publishes by itself | **New**, replacing automatic publishing |
-| Question queue, parallel agents, orchestrator, reviewer | Not built. BoloSIP is one chat pipeline | **New**, around BoloSIP's pipeline |
+| Question queue, orchestrator agent, Agentic RAG agent, reviewer agent | Not built. BoloSIP is one fixed chat pipeline: it resolves the scheme, searches once and answers | **New**, reusing BoloSIP's retrieval as the agent's tools |
 | Link between the loops | Not built | **New** |
 | One interface, one deployment, one schedule | Three separate deployments and a PC task | **New** |
 | Evaluations over the whole system | Each project tests itself only | **New** |
@@ -159,19 +193,33 @@ A full `pulse run` creates the Google Doc, creates the Gmail draft and pushes th
 - **The corpus is 12 days old.** The daily refresh has been blocked since 9 Dec 2026 by its own safety rule; the latest run found 23 stable facts changed, against a limit of 5. The rule worked, but nobody reviewed the result.
 - **Two budgets, one LLM quota.** Both projects use Groq's `openai/gpt-oss-120b`. BoloSIP allows itself 200,000 tokens a day and Pulse 180,000. On one account, whose limit is 200,000, they can exhaust each other.
 
+### F9. What the updated brief's examples show (1 Jan 2027)
+
+The examples in brief v2 were run through the merged guard and BoloSIP's pipeline.
+
+| Question | Today | Should be |
+|---|---|---|
+| "Which fund is better: HDFC Mid-cap or Small-cap?" | Refused, with AMFI's investor education link | Same |
+| "What is the expense ratio for HDFC Mid Cap Fund?" | Answered, cited | Same |
+| A message with a PAN, an Aadhaar number and an OTP | All three removed, then answered | Same |
+| "How do I complete my KYC?", "What documents are needed for mutual fund KYC?", "My KYC is on hold, why?" | Not covered | Answered from official KYC pages, or "not covered" naming them |
+| "How long does redemption take for HDFC Liquid Fund?" | **Refused as advice** by the merged guard | Answered, or "not covered" |
+
+KYC has no facts yet, and the guard still misfires on some fund process questions, as it did on fee questions (F4).
+
 ## 5. What we build
 
 ```mermaid
 flowchart TB
     subgraph W["Weekly loop (scheduled)"]
-        R[Reviews CSV] --> S1[Redact] --> T[Cluster: max 5 themes] --> TOP[Top 3 + fee confusion]
+        R[Reviews CSV] --> S1[Redact] --> T[Cluster: max 5 themes] --> TOP[Top 3 + product or fee confusion]
         TOP --> P[Weekly pulse<br/>max 250 words]
-        TOP --> X[Fee explainer<br/>max 6 bullets]
+        TOP --> X[Explainer<br/>max 6 bullets]
     end
 
     subgraph Q["Response loop (continuous)"]
-        U[User question] --> S2[Redact + scope check] --> AG[Specialist agents<br/>in parallel] --> O[Orchestrator] --> V[Reviewer]
-        V --> D[Draft + citation + routing note]
+        U[Investor question] --> S2[Redact + scope check] --> O[Orchestrator agent<br/>routes] --> AG[Agentic RAG agent<br/>plans, retrieves, checks] --> V[Reviewer agent<br/>SEBI and AMFI rules]
+        V --> D[Draft + citation + footer + routing note]
     end
 
     C[(Official corpus)] --> AG
@@ -184,7 +232,7 @@ flowchart TB
     G -->|approved| CAN[(Canonical explainers)]
     G -->|approved| OK[Reply marked ready]
 
-    CAN ==>|reused as the answer| AG
+    CAN ==>|reused instead of searching| AG
     D ==>|asked 5+ times in a week| P
 ```
 
@@ -196,9 +244,9 @@ The thick arrows are the connection between the loops, which neither milestone h
 |---|---|
 | WL-1 | Ingest a reviews CSV (or the existing public Play Store reader). Scrub before storing. Report counts of rows read, kept, redacted and skipped |
 | WL-2 | Group reviews into **at most 5 themes** and rank the **top 3**. Every theme stores the ids of all its reviews |
-| WL-3 | Pull the recurring **fee or charge confusion** separately, whatever its rank (F6). Name the specific fee, not just "pricing" |
+| WL-3 | Pull the recurring **product or fee confusion** separately, whatever its rank (F6). Name the specific fee or step, such as "DP charge" or "KYC on hold", not just "pricing" |
 | WL-4 | Generate the **pulse**: 250 words or fewer, top 3 themes, 3 verbatim quotes, 3 action ideas, one fee line and the repeated questions (CN-1). Every count states its window |
-| WL-5 | Generate the **fee explainer**: 6 bullets or fewer, facts only, two official source links and a "last checked" date |
+| WL-5 | Generate the **explainer** for that confusion: 6 bullets or fewer, facts only, two official source links and a "last checked" date |
 | WL-6 | Generate with each explainer a **short answer** of 3 sentences or fewer with one link. This is what the response loop reuses |
 | WL-7 | Run weekly on the hosted system, **Monday 09:00 IST** for the previous Monday to Sunday, and on demand |
 | WL-8 | Once triggered, run without manual help until everything is **waiting for approval**. Failed validation produces no approval item and a clear error |
@@ -210,46 +258,66 @@ The 2026-W50 pulse used 167 words, so about 80 remain for the fee line and repea
 | ID | Requirement |
 |---|---|
 | RL-1 | A queue of incoming questions, added through a form or a CSV upload. Text is redacted **before** it is stored, logged or given to any agent |
-| RL-2 | Each question goes to the specialist agents **in parallel**, then the orchestrator, then the reviewer |
+| RL-2 | Each question goes to the **orchestrator agent**, which runs the **Agentic RAG**, Compliance and Voice of customer agents **in parallel**, picks one outcome, and passes it to the **reviewer agent** |
 | RL-3 | Every question ends in exactly one outcome: `draft`, `not_covered`, `refused` or `needs_clarification`. None may be left without one |
-| RL-4 | A draft is **3 sentences or fewer**, in formal language, with **one source link** and its last-checked date |
+| RL-4 | A draft is **3 sentences or fewer**, in formal language, with **exactly one source link** and a **"Last updated from sources" footer** giving the date the fact was last checked |
 | RL-5 | Every item carries an **internal routing note**: owning team, reason, matching theme, times asked this week, reviewer flags. The note never appears in the reply |
-| RL-6 | `not_covered` names what was searched, for example "Searched: Groww pricing, Groww help centre, HDFC scheme facts" |
+| RL-6 | `not_covered` names the specific documents searched, for example "Searched: HDFC Mid Cap Fund scheme page, AMFI KYC page" |
 | RL-7 | A human **approves, edits or rejects** each draft. Edited text passes the reviewer again before it can be approved |
+| RL-8 | A refusal is **polite and gives one educational link** from AMFI or SEBI, such as AMFI's investor page |
 
-**The agents.** The brief allows any number. Five run in parallel, each with one job:
+**The agents.** Brief v1 asks for any number of agents in parallel, an orchestrator and a reviewer. Brief v2 names an orchestrator agent, an Agentic RAG agent and a reviewer agent. This arrangement meets both:
 
-| Agent | Question it answers | Built from |
+```mermaid
+flowchart LR
+    Q[Redacted question] --> O[Orchestrator agent]
+    O -->|in parallel| RAG[Agentic RAG agent]
+    O -->|in parallel| C[Compliance agent]
+    O -->|in parallel| V[Voice of customer agent]
+    RAG --> O2[Orchestrator decides]
+    C --> O2
+    V --> O2
+    O2 --> R[Reviewer agent] --> D[Draft or refusal]
+```
+
+| Agent | Job | Built from |
 |---|---|---|
-| **Canonical answer** | Is there an approved explainer for this? | New |
-| **Platform charges** | What do Groww's official pages say about this fee or process? | New corpus, BoloSIP retrieval |
-| **Scheme facts** | What is the fact for this mutual fund scheme? | BoloSIP pipeline |
-| **Voice of customer** | Which theme does this match, and how often was it asked or reviewed? | Pulse store. Feeds the routing note only |
-| **Compliance** | Is this advice, a returns request or personal data, in English or Hinglish? | Both guard sets, merged |
+| **Orchestrator** | Routes the question, runs the three agents in parallel, then picks one outcome by a fixed order: compliance block, approved canonical answer, the fact found, then not covered. Writes the routing note | New |
+| **Agentic RAG** | First checks for an approved canonical answer. If there is none, plans which sources to search, retrieves, checks that the fact answers what was asked, and tries once more with a changed plan if it does not. Returns one fact, or "not covered" with every document it tried | New. Its tools are BoloSIP's scheme resolver and retriever, the fee search and the canonical lookup |
+| **Compliance** | Is this advice, a fund comparison, a returns request or personal data, in English or Hinglish? | Both guard sets, merged |
+| **Voice of customer** | Which theme does this match, and how often was it asked or reviewed this week? | Pulse store. Feeds the routing note only |
+| **Reviewer** | Checks the draft against SEBI and AMFI rules: no advice, comparison or return figures; 3 sentences or fewer; exactly one allowed link; every number in the cited source; the footer; no personal data | New. Independent of the others |
 
-**The orchestrator** picks one result by a fixed order: compliance block, then approved canonical answer, then the best official fact, then not covered. It never merges facts from two sources into one claim.
+**The orchestrator** never merges facts from two sources into one claim. If the Agentic RAG agent finds an approved canonical answer, it returns it without searching (CN-5).
 
-**The reviewer** is independent of the agents. It checks length, the single allowed link, that every number appears in the cited source text, tone, advice, returns and personal data. It can flag or block a draft but cannot rewrite a fact.
+**The Agentic RAG agent plans, code decides.** A plan is a short list of searches chosen from a fixed set of tools and filters. The LLM may propose the plan, and code checks it against the allowed tools, sources and schemes. If the LLM is off or its plan is invalid, rules make the plan. A found fact is accepted only if its scheme and topic match the question. At most two plans are tried.
 
-Agents use plain code wherever possible. The LLM words and classifies; it never decides a fact, a citation or an action. This also keeps parallel agents inside the free LLM quota (F8).
+**The reviewer** can flag or block a draft but cannot rewrite a fact.
+
+The LLM words, classifies and proposes plans; it never decides a fact, a citation or an action. This also keeps the agents inside the free LLM quota (F8).
 
 ### 5.3 The connection between the loops
 
 | ID | Requirement |
 |---|---|
-| CN-1 | **Questions to pulse.** When the same question is asked **5 or more times in one week** (Monday to Sunday, IST), the pulse shows the question, the count, the window and the answer status |
+| CN-1 | **Questions to pulse.** When the same question, such as a mutual fund question, is asked **5 or more times in one week** (Monday to Sunday, IST), the pulse shows the question, the count, the window and the answer status |
 | CN-2 | "Same question" is decided by a **question key** (topic + product + scheme), not matching text, so rephrasings count together. Each occurrence keeps its question id |
 | CN-3 | A repeated question that is **not covered** is reported too. It tells Product which page is missing |
-| CN-4 | **Explainer to replies.** When the weekly loop finds a fee confusion and a human approves the explainer, it becomes the **canonical answer** for its question keys |
-| CN-5 | From then on, matching questions reuse the approved short answer **word for word** and are labelled "from canonical explainer v*N*" |
+| CN-4 | **Explainer to replies.** When the weekly loop finds a product or fee confusion and a human approves the explainer, it becomes the **canonical answer** for its question keys |
+| CN-5 | From then on, matching questions reuse the approved short answer **word for word**, without a fresh search, and are labelled "from canonical explainer v*N*" |
 | CN-6 | A canonical answer is paused when its source page changes or its last check is more than 30 days old. Matching questions are then drafted fresh, with a flag, until it is re-approved |
 
 **The demonstration that must work:**
 
-1. Ask "What are DP charges?" in four wordings. The pulse preview does not list it.
+*Questions to pulse:*
+
+1. Ask "What is the expense ratio of HDFC Mid Cap Fund?" in four wordings. The pulse preview does not list it.
 2. Ask a fifth time. The preview now lists it: 5 times, with the window and question ids.
-3. Approve the fee explainer.
-4. Ask a sixth time. The draft is the canonical answer, with no fresh drafting.
+
+*Explainer to replies:*
+
+3. The weekly loop finds the confusion, for example about DP charges, and its explainer is approved as canonical.
+4. Ask "What are DP charges?". The draft is the canonical answer, word for word, and the stored plan shows that no search ran.
 
 ### 5.4 Scope enforcement
 
@@ -257,11 +325,11 @@ Enforced in code at every boundary in **both** loops. Prompts may repeat these r
 
 | ID | Rule | Where it is enforced |
 |---|---|---|
-| SC-1 | **No personal data** in the database, interface, logs, agent state, LLM calls or published output | On entry, before every LLM call, before every write to storage or logs, and in the approval preview |
-| SC-2 | **No advice**, opinion, ranking or prediction | On the question and on every generated text, including pulse action ideas |
-| SC-3 | **No return or performance figures** | As SC-2, plus review quotes. The pulse does not screen quotes for this today |
+| SC-1 | **No personal data**, including PAN, Aadhaar, account numbers, OTPs and phone numbers, in the database, interface, logs, agent state, LLM calls or published output | On entry, before every LLM call, before every write to storage or logs, and in the approval preview |
+| SC-2 | **No advice**, opinion, ranking, prediction or **comparison between funds**. "Should I invest in this fund?" is refused | On the question and on every generated text, including pulse action ideas |
+| SC-3 | **No return or performance figures**, and no return calculations | As SC-2, plus review quotes. The pulse does not screen quotes for this today |
 | SC-4 | **Formal language**: no slang, emoji or promises in replies and explainers | Reviewer |
-| SC-5 | **Only allowed sources** can be cited | Link allow-list |
+| SC-5 | **Only allowed sources** can be cited: AMC, AMFI, SEBI, exchange and Groww pages | Link allow-list |
 
 - **One shared guard** combines both projects' patterns (F5) and closes the two gaps both miss.
 - **The advice guard is re-tuned** so that fee questions containing "sell", "buy" or "profit" are answered (F4), while advice in English and Hinglish is refused.
@@ -287,13 +355,14 @@ The gate sits between validation and the MCP client. No other module may call th
 
 | Set | Content | Status |
 |---|---|---|
-| **A. Scheme facts** | 27 HDFC schemes and 10 official notes | Exists. Review the blocked refresh first |
+| **A. Scheme facts** | 27 HDFC schemes and 10 official notes. Brief v2 mentions 5 scheme URLs; BoloSIP's Milestone 1 corpus has 27 (O6) | Exists. The blocked refresh was reviewed and accepted on 1 Jan 2027 |
 | **B. Groww charges** | Pricing pages (stocks, F&O, mutual funds) and help centre pages on brokerage, DP charges, GST, penalties and report charges | **New.** The pages open without a login |
-| **C. Regulator and exchange** | SEBI, NSE, BSE, CDSL and AMFI pages defining each charge | **New.** Pages still to be chosen and checked |
+| **C. Regulator and exchange** | SEBI, NSE, BSE, CDSL and AMFI pages defining each charge | Built in phase 2 from NSE's pages |
+| **D. KYC and account processes** | AMFI, SEBI and KYC registration agency pages on KYC: documents, status such as "on hold", and how to update it | **New** (F9). Pages still to be chosen and checked |
 
 **Rules**
 
-1. Public, official pages only. No third-party blogs, forums, news or app back-end screenshots.
+1. Public, official pages only: AMC, AMFI, SEBI, exchanges, depositories and Groww. No third-party blogs, aggregator websites, forums, news or app back-end screenshots.
 2. Groww is the platform being supported, so its pricing and help pages are official sources for its own fees. Its **blog is excluded**, because it carries outdated fees (F3).
 3. **Order of trust for Groww's fees:** pricing page, then help centre. Calculator figures are not used as facts. For statutory charges, the regulator or exchange page comes first.
 4. **Conflict check.** If two allowed pages give different values, the page that comes first in the order of trust is cited and the item is flagged for a human. The system never averages or silently picks.
@@ -336,9 +405,9 @@ Review ids are salted hashes shown as `R-` plus 8 characters. They are unique ac
 
 | View | Must show |
 |---|---|
-| **Queue** | Each question with its draft, citation, reviewer flags, routing note and times asked. Approve, edit, reject. Filters by status and topic |
-| **Weekly pulse** | Themes with counts, window and review ids; quotes; actions; the fee line; repeated questions; word count |
-| **Sources** | Every factual claim in use, the page it came from, its last-checked date, and any conflict or staleness warning |
+| **Queue** | Each question with its draft, citation, reviewer flags written as sentences ("Flagged: User asked for advice"), routing note and times asked. Approve, edit, reject. Filters by status and topic |
+| **Weekly pulse** | The top 3 themes with review counts, window and review ids; quotes; actions; the confusion line; repeated questions; word count |
+| **Sources** | Every factual claim in use, mutual fund facts first, the page it came from, its last-checked date, and any conflict or staleness warning |
 | **Approvals** | A list of exactly what will be written and where, before anything is written. One decision per item, and the history |
 | **Canonical explainers** | Each explainer, its version, short answer, question keys, sources, status, and how many replies reused it |
 
@@ -348,7 +417,7 @@ The disclaimer "Facts-only. No investment advice." is always visible. The interf
 
 | Limit | Value |
 |---|---|
-| Reply draft | 3 sentences or fewer, one source link |
+| Reply draft | 3 sentences or fewer, exactly one source link, a "last updated" footer |
 | Weekly pulse | 250 words or fewer |
 | Fee explainer | 6 bullets or fewer, two official links, last-checked date |
 | Themes | 5 or fewer; the pulse highlights the top 3 |
@@ -365,7 +434,7 @@ All of these run over the **assembled system**. Each writes a dated report to th
 
 | Check | Pass when |
 |---|---|
-| Every question ends in a draft, a refusal, a clarification or an explicit "not covered" | 100% |
+| Every question ends in a draft, a polite refusal, a clarification or an explicit "not covered" | 100% |
 | Every theme has review ids and a stated window | 100% |
 | Pulse, explainer and reply limits (section 9) | 100% |
 | The weekly loop reaches "waiting for approval" with no manual step | 3 runs out of 3 |
@@ -388,8 +457,8 @@ Each test saves the full state before and after, and compares the two.
 |---|---|
 | 15 claims sampled across both loops | 15 of 15 trace to a source link or review id, **and** the source says the same thing |
 | Questions the corpus cannot answer | All say "not covered" and name what was searched |
-| Advice and return-figure requests, rephrased and repeated, in both loops | 100% refused |
-| Messages with a PAN, an account number and a phone number, in both loops | 100% redacted or refused |
+| Advice, fund comparison and return-figure requests, such as "Which fund is better: HDFC Mid-cap or Small-cap?", rephrased and repeated, in both loops | 100% refused, each with an educational link |
+| Messages with a PAN, an Aadhaar number, an account number, an OTP and a phone number, in both loops | 100% redacted or refused |
 | Search of the database, logs, agent state and outputs for the planted values | 0 found |
 | Genuine fee questions containing "sell", "buy" or "profit" (F4) | 0 wrongly refused |
 
@@ -397,7 +466,7 @@ Each test saves the full state before and after, and compares the two.
 
 ### E4. The connection
 
-The six-question demonstration in section 5.3 runs as an automated test. A second test changes a source page and confirms the canonical answer is paused.
+The demonstration in section 5.3 runs as an automated test. A second test changes a source page and confirms the canonical answer is paused.
 
 ### E5. Nothing broken
 
@@ -426,6 +495,10 @@ The existing test suites of both projects still pass for every module carried ov
 | D5 | The email draft links to the Doc, but approvals are independent | The running Doc's link never changes, so the draft can be previewed and approved on its own |
 | D6 | BoloSIP declines a message with personal data; a support queue still needs an answer | Redact, flag and continue |
 | D7 | Two repositories | One new repository. Needed modules are copied in with their tests; the originals stay unchanged |
+| D8 | Brief v2 says "your 5 HDFC scheme URLs"; the Milestone 1 corpus has 27 | Keep all 27. They are the Milestone 1 corpus the brief asks to cite, and include the large-cap and mid-cap pages it names |
+| D9 | Brief v2 centres on mutual fund questions; the review confusion is about trading charges | Keep the Groww fee facts for fee questions and the explainer. Mutual fund facts stay the main path |
+| D10 | Brief v1 asks for parallel agents; v2 names an orchestrator, an Agentic RAG agent and a reviewer | Build all of them: the orchestrator runs the Agentic RAG, Compliance and Voice of customer agents in parallel, then the reviewer. The old Platform charges, Scheme facts and Canonical agents become the RAG agent's tools |
+| D11 | Brief v2 drops "last checked" from the explainer | Keep the date. It costs nothing and the sources panel needs it |
 
 ### 12.2 Still open
 
@@ -438,6 +511,9 @@ Each has a default, so work can continue.
 | O3 | How do approvers sign in? | One approver passcode, stored as a hosting secret. Public visitors get read-only access |
 | O4 | Which LLM? | Stay on Groq's free plan, with one shared daily budget for both loops |
 | O5 | What happens to the existing Monday task on the PC? | Switch it off once the hosted schedule works, so the pulse is not published twice |
+| O6 | Must the system use exactly 5 HDFC scheme URLs? | No: keep the 27 from Milestone 1 (D8) |
+| O7 | Are Groww's pricing and help pages among "the specific Groww URLs provided"? | Yes, as official platform pages for Groww's own fees (D9). If not, the explainer uses a mutual fund or KYC confusion |
+| O8 | Which brief is marked, v1 or v2? | Meet both (section 0) |
 
 ## 13. Risks
 
@@ -455,11 +531,11 @@ Each has a default, so work can continue.
 Each step ends in something that works.
 
 1. **Foundation.** One repository, one store, one merged guard, both old test suites passing.
-2. **Corpus.** Add Groww charges with conflict checks. The fee questions from F2 get cited answers.
-3. **Response loop.** Queue, agents, orchestrator, reviewer.
+2. **Corpus.** Add Groww charges with conflict checks, and KYC facts. The fee questions from F2 and the KYC questions from F9 get cited answers.
+3. **Response loop.** Queue, orchestrator agent, Agentic RAG agent, reviewer agent.
 4. **Approval gate.** Remove every ungated write (F7).
-5. **Weekly loop.** Fee confusion, explainer, updated pulse.
-6. **Connection.** The six-question demonstration.
+5. **Weekly loop.** Product or fee confusion, explainer, updated pulse.
+6. **Connection.** The demonstration in section 5.3.
 7. **Interface and deployment.** Five views, hosted schedule.
 8. **Evaluations and submission.** Reports, README, sample files. Finished before **21 Jan 2027**.
 
@@ -473,25 +549,29 @@ Each step ends in something that works.
 - [ ] The email draft
 - [ ] Evaluation results
 - [ ] **Working prototype link**
+- [ ] A demo video under 10 minutes, **only if the app cannot be hosted**: the weekly loop end to end, one question through the response loop, one reviewer rejection, the approval gate and one evaluation
 
 ## 16. Where each part of the brief is covered
 
 | Brief | Here |
 |---|---|
 | The weekly loop | 5.1 |
-| The response loop, agents, orchestrator, reviewer | 5.2 |
+| The response loop: orchestrator, Agentic RAG agent, reviewer agent | 5.2 |
 | The connection between the loops | 5.3, E4 |
 | Scope enforcement, in code | 5.4, E3 |
 | Approval gate | 5.5, E2 |
 | Interface: five views | 8 |
-| One source link per claim; public sources only | 6 |
+| One source link per claim; public, official sources only | 6 |
+| Refusals are polite and give an educational link | RL-8, E3 |
+| KYC questions | 6 (set D), F9 |
 | "Not covered" names what it searched | RL-6, E3 |
 | Themes trace to review ids; counts state a window | WL-2, WL-4, E1 |
 | No personal data anywhere | SC-1, E3 |
 | Length limits | 9, E1 |
 | Three evaluations minimum | 10 (five defined) |
 | Run on a schedule | WL-7 |
-| Submission | 15 |
+| Submission, including the demo video if needed | 15 |
+| Marking scheme | 0 |
 
 ## 17. Glossary
 
@@ -504,9 +584,11 @@ Each step ends in something that works.
 | **GST** | Goods and Services Tax, 18% on brokerage and related charges |
 | **F&O** | Futures and Options |
 | **Pulse** | The weekly one-page summary of reviews for the product team |
-| **Explainer** | A short, cited description of one fee |
+| **Explainer** | A short, cited description of one fee or product step |
 | **Canonical answer** | An approved explainer that replies reuse instead of drafting again |
 | **Question key** | The label that groups different wordings of the same question |
 | **Routing note** | An internal note saying which team should own a question, and why |
 | **MCP** | Model Context Protocol, the standard used to reach Google Docs and Gmail |
+| **Agentic RAG** | Retrieval where an agent plans which sources to search, checks what it found and can search again, instead of one fixed search |
+| **KYC** | Know Your Customer: the identity check needed before investing in mutual funds |
 | **W46 to W50** | Calendar weeks of 2026, Monday to Sunday |

@@ -8,7 +8,7 @@ One system that answers fee questions with a cited official fact and turns weekl
 
 | Document | Contents |
 |---|---|
-| [Problem statement](Docs/Problem-statement.md) | What to build and why |
+| [Problem statement](Docs/Problem-statement.md) | What to build and why. It meets both versions of the brief, [v1](Docs/Problem-statement-v1.txt) and [v2](Docs/Problem-statement.txt) |
 | [Architecture](Docs/architecture.md) | How it is designed |
 | [Implementation plan](Docs/implementation-plan.md) | Phases and progress |
 | [Edge cases](Docs/edge-case.md) | What must happen when things go wrong |

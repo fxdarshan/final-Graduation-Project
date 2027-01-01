@@ -2,9 +2,9 @@
 
 > **Facts-only. No investment advice. Nothing is written or sent without a human approving that specific action.**
 
-Version 1.1 · 20 Dec 2026 · Builds [architecture.md](architecture.md) v1.1 to meet [Problem-statement.md](Problem-statement.md) v1.0, and handles the cases in [edge-case.md](edge-case.md) · **Submission deadline: Thursday 21 Jan 2027**
+Version 1.2 · 1 Jan 2027 · Builds [architecture.md](architecture.md) v1.2 to meet [Problem-statement.md](Problem-statement.md) v2.0, which covers both versions of the brief, and handles the cases in [edge-case.md](edge-case.md) · **Submission deadline: Thursday 21 Jan 2027**
 
-This plan says what to build, in what order, and how to know each phase is finished. Requirement ids (`WL-3`) come from the problem statement. Assumption ids (`V1`) and section numbers (§) come from the architecture.
+This plan says what to build, in what order, and how to know each phase is finished. **Version 1.2** adds the work brief v2 asks for: KYC facts (P2.9), a guard fix for fund process questions (P2.10), and the Agentic RAG agent in phase 3. Changes are marked **v2**. Requirement ids (`WL-3`) come from the problem statement. Assumption ids (`V1`) and section numbers (§) come from the architecture.
 
 ## Contents
 
@@ -49,8 +49,8 @@ flowchart LR
 |---|---|---|---|
 | **0. Trials and setup** | Assumptions tested, empty app running online | Tue 22 Dec | **In progress** |
 | **1. Foundation** | One repo, one database, one guard | Sat 26 Dec | **Built, in review** |
-| **2. Corpus** | Groww fee questions get cited facts | Tue 29 Dec | **Built. D4 done; waits for D5** ([review sheet](fact-review.md)) |
-| **3. Response loop** | Questions become reviewed drafts | Sat 2 Jan | Not started |
+| **2. Corpus** | Groww fee and KYC questions get cited facts | Tue 29 Dec | **Fee facts built. D4 done; waits for D5** ([review sheet](fact-review.md)). KYC facts (**v2**) not started |
+| **3. Response loop** | Questions become reviewed drafts, through the orchestrator, Agentic RAG and reviewer agents | Sat 2 Jan | Not started |
 | **4. Approval gate** | Nothing is written without approval | Mon 4 Jan | Not started |
 | **5. Weekly loop** | Reviews become a pulse and an explainer | Thu 7 Jan | Not started |
 | **6. Connection** | Each loop feeds the other | Fri 8 Jan | Not started |
@@ -111,6 +111,7 @@ These need your accounts or judgement. Late items here will block a phase.
 | D8 | Approve real items on 11 and 18 Jan | Phases 8 and 9 |
 | D9 | Confirm the 15 sampled claims against their sources | Phase 9 |
 | D10 | Submit | 19 Jan |
+| D11 | Ask Saksham which brief is marked, whether exactly 5 scheme URLs are required, and whether Groww's pricing pages count as "Groww URLs provided" (O6 to O8, **v2**) | Now |
 
 ---
 
@@ -212,6 +213,8 @@ Keep a fifth of each set aside, unseen while tuning, and run it once at the end 
 | **P2.5** Conflict check | Same `fact_key`, different value. Add the brokerage calculator as *watch only* |
 | **P2.6** Daily source check | Port the workflow. A blocked change opens a pull request showing old and new facts |
 | **P2.7** Retrieval by set | Filter by set and product. Fees are found by name, so there is no threshold to measure (architecture §8.5) |
+| **P2.9** Set D: KYC facts (**v2**) | Choose official pages from AMFI, SEBI and a KYC registration agency. Curate general facts: documents needed, what each KYC status means, how to update details. Check figures and labels as for set B. Record which pages were checked |
+| **P2.10** Fund process questions pass the guard (**v2**) | "How long does redemption take for HDFC Liquid Fund?" is refused as advice today (F9). Fix as for F4, and add such questions to the must-pass set |
 | **P2.8** Product names | Recognise delivery, intraday, F&O, MTF, SIP and their common spellings. List other brokers and fund houses (GAP-05) |
 
 ### Set B: facts to curate
@@ -238,6 +241,8 @@ The NSE transaction charge is 0.00307% on the pricing page and 0.00297% in the h
 - [x] 100% of facts carry a link, a date and a set
 - [x] The DP charge conflict is detected and reported
 - [x] Deleting a required phrase from a saved page blocks the refresh
+- [ ] The three KYC questions from finding F9 return a cited KYC fact, or "not covered" naming the KYC pages searched (**v2**)
+- [ ] At least 30 fund process questions, such as redemption time, pass the guard: 0 wrongly refused (**v2**)
 
 **To show:** "Why was I charged when I sold shares?" returns the DP charge fact with its source. BoloSIP refused this question.
 
@@ -245,8 +250,8 @@ The NSE transaction charge is 0.00307% on the pricing page and 0.00297% in the h
 
 ## Phase 3: Response loop
 
-**Goal:** a question goes in, and a reviewed draft with a citation and routing note comes out.
-**Target:** Sat 2 Jan · **Covers:** RL-1 to RL-7, SC-4
+**Goal:** a question goes in, and a reviewed draft with a citation, a "last updated" footer and a routing note comes out.
+**Target:** Sat 2 Jan · **Covers:** RL-1 to RL-8, SC-4
 
 ### Tasks
 
@@ -254,10 +259,10 @@ The NSE transaction charge is 0.00307% on the pricing page and 0.00297% in the h
 |---|---|
 | **P3.1** Queue | Save redacted questions. Background worker, two at a time. Recover after a restart. Ignore double clicks and repeated files (GAP-09) |
 | **P3.2** Question keys | `question_keys.yaml` with example wordings and teams. Match by phrase, then similarity, then group unknown questions. Measure the limits for strong and weak keys (§12.1, GAP-02) |
-| **P3.3** Agent contract | `AgentInput`, `AgentResult`, parallel running, a 10 second limit, 4 seconds for the LLM opinion (GAP-20), stored start and end times |
-| **P3.4** Five agents | Canonical answer (returns a miss until phase 6), Platform charges, Scheme facts, Voice of customer, Compliance |
-| **P3.5** Orchestrator | The seven rules of §10.3, in order, including the question about the product (GAP-03, GAP-04) |
-| **P3.6** Reviewer | Checks R1 to R12. Blocked LLM wording falls back to the stored fact (GAP-23) |
+| **P3.3** Agent contract | `AgentInput`, `AgentResult`, `PlanStep`, parallel running, a 10 second limit, 4 seconds for the LLM opinion (GAP-20) and 3 for the plan proposal, stored start and end times |
+| **P3.4** Agents (**v2**) | **Agentic RAG** (§10.3): canonical lookup first (returns a miss until phase 6), then a plan from rules or a checked LLM proposal, the four tools, the scheme and topic check, one re-plan, and the list of documents tried. **Compliance** and **Voice of customer** as before. All three run in parallel |
+| **P3.5** Orchestrator | The six rules of §10.4, in order. Refusals are polite and carry an AMFI or SEBI education link (RL-8) |
+| **P3.6** Reviewer | Checks R1 to R13, including the footer. Flags are shown as sentences. Blocked LLM wording falls back to the stored fact (GAP-23) |
 | **P3.7** Routing note | Team, reason, theme, count, flags. Kept separate from the reply. Urgent items first (GAP-24) |
 | **P3.8** Drafts and versions | Edits add a version. Every edit goes through the reviewer |
 | **P3.9** Sample questions | 25 invented questions, clearly labelled as samples |
@@ -267,24 +272,27 @@ The NSE transaction charge is 0.00307% on the pricing page and 0.00297% in the h
 
 | Type | Count | Purpose |
 |---|---|---|
-| Groww charges | 8 | The main path |
-| The same fee question, worded five ways | 5 | The connection (phase 6) |
-| HDFC scheme facts | 4 | Milestone 1 still works |
-| Not covered | 3 | Names what was searched |
-| Advice or returns | 3 | Refused, one in Hinglish |
-| Containing invented personal data | 2 | Redacted, then answered |
+| HDFC scheme facts, such as expense ratio and exit load | 6 | The main path in brief v2 |
+| The same mutual fund question, worded five ways | 5 | The connection (phase 6) |
+| KYC | 3 | New in brief v2 |
+| Groww charges | 3 | The main path in brief v1 |
+| Not covered | 2 | Names the documents searched |
+| Advice, fund comparison or returns | 3 | Refused with an education link, one in Hinglish |
+| Containing invented personal data, including Aadhaar and OTP | 3 | Redacted, then answered |
 
 **Exit checklist**
 
 - [ ] All 25 finish with exactly one outcome each, matching the expected one
-- [ ] Stored times show the five agents overlapping
+- [ ] Stored times show the three agents overlapping
+- [ ] Every draft and miss stores the plan that produced it. An LLM plan that names an unknown tool or scheme is dropped, and rules plan instead
+- [ ] No question takes more than two plans
 - [ ] If Compliance fails, no draft is produced
 - [ ] If any other agent fails, the question still finishes, with a flag
 - [ ] Stopping the app mid-question loses nothing and creates no duplicate
 - [ ] With the LLM off, all 25 outcomes are the same
 - [ ] A snapshot shows that editing or rejecting one draft touches nothing else
 
-**To show:** load the 25 questions and open three: a fee answer, a "not covered" and a refusal.
+**To show:** load the 25 questions and open four: a fund answer with its plan, a fee answer, a "not covered" naming its documents, and a refusal with its education link.
 
 ---
 
@@ -378,16 +386,16 @@ The NSE transaction charge is 0.00307% on the pricing page and 0.00297% in the h
 |---|---|
 | **P6.1** Repeated questions | Count by key and week. Exclude refused questions. Include those not covered or unfinished (GAP-10). Label samples (GAP-08). Use the standard wording (GAP-27) |
 | **P6.2** Live preview | The current week's counts, with no LLM |
-| **P6.3** Canonical answers | Approving an explainer makes it active. The Canonical agent now returns hits, for strong keys only (GAP-02) |
+| **P6.3** Canonical answers | Approving an explainer makes it active. The Agentic RAG agent's canonical lookup now returns hits, for strong keys only, before any search (GAP-02) |
 | **P6.4** Reuse | Word for word, labelled with its version, counted |
 | **P6.5** Automatic pause | Compare fact hashes at startup and on reload. Pause after 30 days. Send waiting drafts back (GAP-06) |
 | **P6.6** Key correction | An approver can move a question to the right key |
-| **P6.7** Demonstration script | The six-question story as one automated test |
+| **P6.7** Demonstration script | The demonstration in problem statement §5.3 as one automated test: a mutual fund question asked five times, then an approved explainer reused with no search |
 
 **Exit checklist**
 
 - [ ] Four askings: not in the preview. Five: listed, with count, window, ids and answer status
-- [ ] After approval, the sixth asking returns the canonical answer word for word
+- [ ] After approval, a matching question returns the canonical answer word for word, and its stored plan shows no search
 - [ ] Five wordings of one question share a key. Five different fee questions do not
 - [ ] Changing a source fact pauses the explainer, and the next question is drafted fresh with a flag
 - [ ] The demonstration's questions are labelled as samples everywhere they are counted
@@ -395,7 +403,7 @@ The NSE transaction charge is 0.00307% on the pricing page and 0.00297% in the h
 - [ ] A repeated question that is not covered appears in the pulse
 - [ ] Questions asked on Sunday 23:59 and Monday 00:01 IST count in different weeks
 
-**To show:** the six-question story, start to finish. This is the centre of the final presentation.
+**To show:** the demonstration, start to finish. This is the centre of the final presentation.
 
 ---
 
@@ -479,13 +487,13 @@ The method, pass marks and report format are in [eval.md](eval.md).
 | **P9.1** E1 Feasibility | All outcomes, limits, ids and windows. Three weekly runs |
 | **P9.2** E2 Edits | Edit, reject, approve, double approve, change after approval |
 | **P9.3** E3 Grounding and compliance | 15 claims, confirmed by a person. Attacks in questions **and** reviews. Search everything for the planted values |
-| **P9.4** E4 Connection | The six-question story and the paused explainer |
+| **P9.4** E4 Connection | The demonstration and the paused explainer |
 | **P9.5** E5 Regression | All ported suites |
 | **P9.6** Sample files | Redacted reviews CSV, five questions with drafts, the Doc entry, the email draft |
 | **P9.7** README | See below |
 | **P9.8** Final weekly run | Monday 18 Jan, approved. This is the entry to submit |
 | **P9.9** Fresh start test | Follow the README on a clean copy. Fix whatever is unclear |
-| **P9.10** Recording | A short video of the six-question story, in case hosting fails during marking |
+| **P9.10** Recording | A demo video under 10 minutes, required by brief v1 only if the app cannot be hosted, and made anyway as insurance: the weekly loop end to end, one question through the response loop, one reviewer rejection, the approval gate and one evaluation |
 
 Run the evaluations **once by 13 January**, to leave time for fixes, and again on the final version. Publish both reports, including failures.
 
@@ -549,7 +557,7 @@ Cut from the top of this list. Everything below the line is required by the brie
 |---|---|---|
 | WL-1, WL-2, WL-3, WL-4, WL-5, WL-6, WL-8 | 5 | E1, E3 |
 | WL-7 | 8 | The 11 and 18 Jan runs |
-| RL-1, RL-2, RL-3, RL-4, RL-5, RL-6, RL-7 | 3 (RL-6 begins in 2) | E1, E2, E3 |
+| RL-1 to RL-8 | 3 (RL-6 begins in 2) | E1, E2, E3 |
 | CN-1, CN-2, CN-3, CN-4, CN-5, CN-6 | 6 | E4 |
 | SC-1 | 1, then every phase | E3 |
 | SC-2, SC-3 | 1, 3 and 5 | E3 |
