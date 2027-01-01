@@ -6,6 +6,8 @@ from starlette.testclient import TestClient
 
 from supportdesk import config, guard, logs
 from supportdesk.corpus import fees
+from supportdesk.gate import executor
+from supportdesk.publish.fake import FakeWriter
 from supportdesk.store import db, write
 from supportdesk.web.app import create_app
 
@@ -105,6 +107,7 @@ def test_D5_unapproved_facts_cannot_go_live(tmp_path, monkeypatch, unapproved):
         return replace(real[name], approved=name != unapproved)
 
     monkeypatch.setattr(fees, "load", load)
+    monkeypatch.setattr(executor, "writer_for", lambda mode, path: FakeWriter())  # no mcp.toml here
     if unapproved is None:
         with make(tmp_path, PUBLISH_MODE="live") as client:
             facts = client.get("/api/health").json()["curated_facts"]

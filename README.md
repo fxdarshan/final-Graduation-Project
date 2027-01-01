@@ -4,7 +4,7 @@
 
 One system that answers fee questions with a cited official fact and turns weekly app reviews into a pulse and a fee explainer. It combines [BoloSIP](https://github.com/fxdarshan/02-BoloSIP) and [Groww Review Pulse](https://github.com/fxdarshan/03-Groww-Reviews-Dashboard).
 
-**Status: Phase 3, response loop.** The guard, database, LLM gateway, fee and KYC facts, and the response loop exist: questions go through the Agentic RAG, Compliance and Voice of customer agents, the orchestrator and the reviewer, and come out as drafts with routing notes. There is no user interface yet, only the API.
+**Status: Phase 4, approval gate.** Nothing leaves the app without an approver signing in and approving that exact action. The guard, database, LLM gateway, fee and KYC facts, and the response loop exist: questions go through the Agentic RAG, Compliance and Voice of customer agents, the orchestrator and the reviewer, and come out as drafts with routing notes. There is no user interface yet, only the API.
 
 | Document | Contents |
 |---|---|

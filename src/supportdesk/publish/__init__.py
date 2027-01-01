@@ -1,1 +1,1 @@
-"""The MCP client. Imported by gate.executor and nothing else."""
+"""Writing to Google through MCP. Only gate.executor may import this package (AG-1)."""

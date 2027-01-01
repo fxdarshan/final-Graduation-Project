@@ -51,7 +51,7 @@ flowchart LR
 | **1. Foundation** | One repo, one database, one guard | Sat 26 Dec | **Built, in review** |
 | **2. Corpus** | Groww fee and KYC questions get cited facts | Tue 29 Dec | **Fee facts built. D4 done; waits for D5** ([review sheet](fact-review.md)). KYC facts (**v2**) built, wait for D5 |
 | **3. Response loop** | Questions become reviewed drafts, through the orchestrator, Agentic RAG and reviewer agents | Sat 2 Jan | **Built, in review.** Still open: key matching by similarity and its limits (needs the model), Compliance's LLM second opinion |
-| **4. Approval gate** | Nothing is written without approval | Mon 4 Jan | Not started |
+| **4. Approval gate** | Nothing is written without approval | Mon 4 Jan | **Built, in review.** Waits for one real append to the scratch Doc, approved by Darshan |
 | **5. Weekly loop** | Reviews become a pulse and an explainer | Thu 7 Jan | Not started |
 | **6. Connection** | Each loop feeds the other | Fri 8 Jan | Not started |
 | **7. Interface** | The five views | Sat 9 Jan | Not started |
@@ -342,9 +342,17 @@ The NSE transaction charge is 0.00307% on the pricing page and 0.00297% in the h
 
 **Exit checklist**
 
-- [ ] Every test above passes, each checked with a before-and-after snapshot
-- [ ] The import test proves only the executor can reach the MCP client
+- [x] Every test above passes, each checked with a before-and-after snapshot
+- [x] The import test proves only the executor can reach the MCP client
 - [ ] One real append to the scratch Doc works from start to finish, approved by Darshan
+
+**Built 1 Jan 2027** in `src/supportdesk/gate/` and `src/supportdesk/publish/`, with the routes in `web/gate_routes.py` and `web/access.py`. Each of the nine tests above is in `tests/gate/`, with a snapshot of the database before and after.
+
+**Still open:**
+
+- **One real append to the scratch Doc.** It needs Darshan's yes, the scratch Doc's id in `RUNNING_DOC_ID`, the MCP token, and `config/mcp.toml` copied from the example.
+- **Approve draft actions from the interface.** The routes exist. The screens come in phase 7.
+- **Lockout is per app start.** A restart clears wrong tries, which helps only the owner; the passcode hash is the real protection.
 
 **To show:** approve a Doc entry in `dry_run`, then show the audit record and the untouched email action.
 

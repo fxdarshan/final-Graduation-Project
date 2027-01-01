@@ -20,6 +20,7 @@ from supportdesk import guard
 from supportdesk.response import queue, replies
 from supportdesk.store import write
 from supportdesk.store.db import FILE, connect
+from supportdesk.web.access import signed_in
 
 MAX_CHARS = 1_000
 SHOWN = (
@@ -50,6 +51,7 @@ def _submit(db: sqlite3.Connection, text: str, origin: str, submission_id: str |
     )  # type: ignore[arg-type]
 
 
+@signed_in
 async def submit(request: Request) -> JSONResponse:
     body = await request.json()
     text = str(body.get("text", "")).strip()
@@ -64,6 +66,7 @@ def load_samples(root: Path) -> list[dict]:
     return yaml.safe_load((root / "data" / "sample_questions.yaml").read_text("utf-8"))["questions"]
 
 
+@signed_in
 async def samples(request: Request) -> JSONResponse:
     rows = load_samples(request.app.state.settings.root)
     ids = [await _run(request, _submit, r["text"], "sample", f"sample-{r['id']}") for r in rows]
@@ -79,6 +82,7 @@ def _list(db: sqlite3.Connection) -> list[dict]:
     return [dict(r) for r in rows]
 
 
+@signed_in
 async def list_questions(request: Request) -> JSONResponse:
     return JSONResponse({"questions": await _run(request, _list)})
 
@@ -139,17 +143,20 @@ def _reply(outcome: str | None, runs: dict, versions: list[dict]) -> str | None:
     return None
 
 
+@signed_in
 async def question(request: Request) -> JSONResponse:
     found = await _run(request, _detail, request.path_params["qid"])
     return JSONResponse(found) if found else JSONResponse({"error": "no such question"}, 404)
 
 
+@signed_in
 async def retry(request: Request) -> JSONResponse:
     done = await _run(request, queue.retry, request.path_params["qid"])
     request.app.state.worker.wake.set()
     return JSONResponse({"retried": done}, 200 if done else 409)
 
 
+@signed_in
 async def correct_key(request: Request) -> JSONResponse:
     key = str((await request.json()).get("question_key", "")).strip()
     if (
@@ -163,6 +170,7 @@ async def correct_key(request: Request) -> JSONResponse:
     return JSONResponse({"corrected": done}, 200 if done else 409)
 
 
+@signed_in
 async def edit_draft(request: Request) -> JSONResponse:
     text = str((await request.json()).get("text", ""))
     try:
@@ -180,6 +188,7 @@ async def edit_draft(request: Request) -> JSONResponse:
     return JSONResponse({"version": version})
 
 
+@signed_in
 async def reject(request: Request) -> JSONResponse:
     done = await _run(request, queue.reject, request.path_params["qid"])
     return JSONResponse({"rejected": done}, 200 if done else 409)

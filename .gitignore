@@ -28,3 +28,6 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 *.egg-info/
+
+# The MCP tool mapping (config/mcp.example.toml shows the format)
+config/mcp.toml
