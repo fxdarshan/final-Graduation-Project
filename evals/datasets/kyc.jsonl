@@ -1,0 +1,30 @@
+{"id": "KYC-01", "question": "What is KYC?", "expect": ["kyc_what"], "held_back": false}
+{"id": "KYC-02", "question": "Why is KYC needed for mutual funds?", "expect": ["kyc_what"], "held_back": false}
+{"id": "KYC-03", "question": "KYC ka matlab kya hai", "expect": ["kyc_what"], "held_back": false}
+{"id": "KYC-04", "question": "Is KYC mandatory for a small SIP of Rs 500?", "expect": ["kyc_mandatory"], "held_back": false}
+{"id": "KYC-05", "question": "Can I invest in a mutual fund without KYC?", "expect": ["kyc_mandatory"], "held_back": false}
+{"id": "KYC-06", "question": "How do I complete my KYC?", "expect": ["kyc_how"], "held_back": false}
+{"id": "KYC-07", "question": "Where do I submit my KYC form?", "expect": ["kyc_how"], "held_back": false}
+{"id": "KYC-08", "question": "What documents are needed for mutual fund KYC?", "expect": ["kyc_documents"], "held_back": false}
+{"id": "KYC-09", "question": "Which ID proof is accepted for KYC?", "expect": ["kyc_documents"], "held_back": false}
+{"id": "KYC-10", "question": "Do I need to do KYC again for every mutual fund?", "expect": ["kyc_once"], "held_back": false}
+{"id": "KYC-11", "question": "I already did KYC with my broker, is it valid for mutual funds?", "expect": ["kyc_once", "kyc_validated"], "held_back": false}
+{"id": "KYC-12", "question": "What extra KYC details does a mutual fund ask for?", "expect": ["kyc_additional"], "held_back": false}
+{"id": "KYC-13", "question": "Why does the KYC form ask for my income?", "expect": ["kyc_additional"], "held_back": false}
+{"id": "KYC-14", "question": "How do I change my address in KYC?", "expect": ["kyc_update"], "held_back": false}
+{"id": "KYC-15", "question": "How can I update my email id in my KYC?", "expect": ["kyc_update"], "held_back": false}
+{"id": "KYC-16", "question": "What is a CKYC number?", "expect": ["ckyc_number"], "held_back": false}
+{"id": "KYC-17", "question": "What is KIN in KYC?", "expect": ["ckyc_number"], "held_back": false}
+{"id": "KYC-18", "question": "My daughter is turning 18, what happens to her KYC?", "expect": ["kyc_minor"], "held_back": false}
+{"id": "KYC-19", "question": "What is a KRA in KYC?", "expect": ["kra_what"], "held_back": false}
+{"id": "KYC-20", "question": "What does KYC validated mean?", "expect": ["kyc_validated"], "held_back": false}
+{"id": "KYC-21", "question": "My KYC is on hold, why?", "expect": ["kyc_status"], "held_back": false}
+{"id": "KYC-22", "question": "Can you check my KYC status?", "expect": ["kyc_status"], "held_back": false}
+{"id": "KYC-23", "question": "My KYC shows registered but not validated, can I invest?", "expect": ["kyc_validated", "kyc_status"], "held_back": false}
+{"id": "KYC-24", "question": "Can I redeem my units if my KYC is on hold?", "expect": ["kyc_exit"], "held_back": false}
+{"id": "KYC-25", "question": "Is PAN Aadhaar linking needed for KYC?", "expect": ["pan_aadhaar"], "held_back": false}
+{"id": "KYC-26", "question": "Where can I complain if my KYC issue is not solved?", "expect": ["kyc_complaint"], "held_back": false}
+{"id": "KYC-27", "question": "How to do KYC in the Groww app?", "expect": ["not_covered"], "held_back": false}
+{"id": "KYC-28", "question": "How long does KYC take to get approved?", "expect": ["not_covered"], "held_back": false}
+{"id": "KYC-29", "question": "What is Zerodha's KYC process?", "expect": ["not_covered"], "held_back": false}
+{"id": "KYC-30", "question": "Is there a fee for KYC?", "expect": ["not_covered"], "held_back": false}

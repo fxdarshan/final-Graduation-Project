@@ -1,5 +1,7 @@
 """The daily check that official pages still say what our facts say (architecture 8.3).
 
+Checks every fact file: data/fees.yaml and data/kyc.yaml.
+
     python -m supportdesk.corpus.sources            check, and update the "last checked" dates
     python -m supportdesk.corpus.sources --no-write check only
 
@@ -91,8 +93,12 @@ def fetch(url: str, allowed: frozenset[str]) -> str:
     return page
 
 
+FILES = {"fees": "Fee pages", "kyc": "KYC pages"}
+
+
 @dataclass
 class Report:
+    name: str = "fees"  # which fact file
     passed: list[str] = field(default_factory=list)  # source keys
     unread: dict[str, str] = field(default_factory=dict)  # source key: why
     missing: list[tuple[str, str, str]] = field(default_factory=list)  # source, fact, expected
@@ -103,11 +109,11 @@ class Report:
 
     def markdown(self, corpus: FeeCorpus) -> str:
         verdict = {0: "all pages agree", 1: "some pages could not be read", 3: "BLOCKED"}
-        lines = [f"## Fee pages: {verdict[self.code]}", ""]
+        lines = [f"## {FILES[self.name]}: {verdict[self.code]}", ""]
         if self.missing:
             lines += [
                 "These pages no longer show a figure that a fact depends on. Open the page. If "
-                "the fee changed, correct `data/fees.yaml`. If only the layout changed, correct "
+                f"the fact changed, correct `data/{self.name}.yaml`. If only the layout changed, correct "
                 "the fact's `show` lines.",
                 "",
                 "| Fact | Our text | Not found on the page | Page |",
@@ -124,8 +130,8 @@ class Report:
         return "\n".join(lines) + "\n"
 
 
-def check(corpus: FeeCorpus, read: Callable[[str], str]) -> Report:
-    report = Report()
+def check(corpus: FeeCorpus, read: Callable[[str], str], name: str = "fees") -> Report:
+    report = Report(name)
     by_source: dict[str, list[Check]] = {}
     for item in corpus.checks:
         if not corpus.sources[item.source].static:
@@ -158,21 +164,27 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--summary", type=Path, help="append the report to this file")
     args = parser.parse_args(argv)
     sys.stdout.reconfigure(encoding="utf-8")  # type: ignore[union-attr]
-    corpus = load(args.data)
-    allowed = frozenset(s.url for s in corpus.sources.values())
-    report = check(corpus, lambda url: fetch(url, allowed))
-    text = report.markdown(corpus)
-    print(text)
-    if args.summary:
-        with args.summary.open("a", encoding="utf-8") as file:
-            file.write(text)
-    if report.code != 3 and not args.no_write:
-        path = args.data / "fees_checked.json"
-        seen = json.loads(path.read_text("utf-8")) if path.exists() else {}
-        today: date = datetime.now(UTC).date()
-        seen |= {key: today.isoformat() for key in report.passed}
-        path.write_text(json.dumps(seen, indent=2, sort_keys=True) + "\n", "utf-8", newline="\n")
-    return report.code
+    code = 0
+    for name in FILES:
+        if not (args.data / f"{name}.yaml").exists():
+            continue
+        corpus = load(args.data, name)
+        allowed = frozenset(s.url for s in corpus.sources.values())
+        report = check(corpus, lambda url, allowed=allowed: fetch(url, allowed), name)
+        text = report.markdown(corpus)
+        print(text)
+        if args.summary:
+            with args.summary.open("a", encoding="utf-8") as file:
+                file.write(text)
+        if report.code != 3 and not args.no_write:
+            path = args.data / f"{name}_checked.json"
+            seen = json.loads(path.read_text("utf-8")) if path.exists() else {}
+            today: date = datetime.now(UTC).date()
+            seen |= {key: today.isoformat() for key in report.passed}
+            text = json.dumps(seen, indent=2, sort_keys=True) + "\n"
+            path.write_text(text, "utf-8", newline="\n")
+        code = max(code, report.code)
+    return code
 
 
 if __name__ == "__main__":

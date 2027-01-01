@@ -1,4 +1,5 @@
-"""Groww's charges and statutory charges: curated facts from data/fees.yaml (architecture 8).
+"""Curated facts with live page checks: Groww's charges and statutory charges from
+data/fees.yaml, and KYC facts from data/kyc.yaml (architecture 8).
 
 A person writes each fact. The daily check (sources.py) proves that its page still says so.
 """
@@ -20,9 +21,17 @@ from supportdesk import guard
 from supportdesk.guard import FactText
 
 PRODUCTS = ("delivery", "intraday", "futures", "options", "mtf", "mutual_fund")
-SETS = ("scheme", "platform", "regulator")
+SETS = ("scheme", "platform", "regulator", "process")
+PREFIX = {"platform": "groww", "regulator": "law", "process": "kyc"}
 HOSTS = frozenset(
-    {"groww.in", "www.nseindia.in", "nsearchives.nseindia.com", "www.hdfcfund.com"}
+    {
+        "groww.in",
+        "www.nseindia.in",
+        "nsearchives.nseindia.com",
+        "www.hdfcfund.com",
+        "www.amfiindia.com",
+        "www.sebi.gov.in",
+    }
 )  # exact names: groww.in.example.com is not groww.in (SRC-14)
 OLD_AFTER_DAYS = 30
 Show = tuple[tuple[str, ...], ...]
@@ -180,7 +189,7 @@ def build(raw: dict[str, Any], seen: dict[str, date] | None = None) -> FeeCorpus
             problems.append(f"{f['id']}: {bad}")
         facts.append(
             Fact(
-                id=f"groww:{f['id']}" if source.set == "platform" else f"law:{f['id']}",
+                id=f"{PREFIX[source.set]}:{f['id']}",
                 set=source.set,
                 topic=f["topic"],
                 products=tuple(f["products"]),
@@ -214,9 +223,10 @@ def build(raw: dict[str, Any], seen: dict[str, date] | None = None) -> FeeCorpus
     )
 
 
-def load(data: Path) -> FeeCorpus:
-    raw = yaml.safe_load((data / "fees.yaml").read_text("utf-8"))
-    seen_file = data / "fees_checked.json"
+def load(data: Path, name: str = "fees") -> FeeCorpus:
+    """`name`: "fees" for data/fees.yaml, "kyc" for data/kyc.yaml."""
+    raw = yaml.safe_load((data / f"{name}.yaml").read_text("utf-8"))
+    seen_file = data / f"{name}_checked.json"
     seen = json.loads(seen_file.read_text("utf-8")) if seen_file.exists() else {}
     dates = {key: date.fromisoformat(day) for key, day in seen.items()}
     return build(raw, {k: max(day, raw["checked_on"]) for k, day in dates.items()})

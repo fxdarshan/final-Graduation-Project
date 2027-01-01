@@ -1,0 +1,187 @@
+# KYC and account processes (set "process", architecture 8.2, set D).
+#
+# Written by hand from official pages, in the same format as fees.yaml. `approved: false`
+# means Darshan has not yet checked the facts against their pages.
+#
+# show: phrases the source page must still contain, in this order and close together.
+# Every fact is general. None depends on a person's own KYC record, which the system
+# cannot see.
+
+checked_on: 2027-01-01
+approved: false
+
+sources:
+  amfi_kyc:
+    name: "AMFI: Know Your Customer (KYC)"
+    url: https://www.amfiindia.com/investor/knowYourCustomer
+    set: process
+    authority: 1
+  sebi_kyc_faq:
+    name: "SEBI: FAQs on KYC norms for the securities market (May 2024)"
+    url: https://www.sebi.gov.in/sebi_data/faqfiles/may-2024/1715694256793.pdf
+    set: process
+    authority: 1
+    static: true   # a dated document that never changes, so it isn't read every day
+
+facts:
+  # What KYC is, and when it is needed --------------------------------------------------------
+  - id: kyc_what
+    topic: kyc_what
+    products: []
+    key: kyc.what
+    value: "identity and address check, mandatory under PMLA 2002"
+    text: "KYC (Know Your Customer) establishes an investor's identity and address through documents such as a photo ID like a PAN card, a proof of address and an in-person verification. AMFI notes that KYC is mandatory under the Prevention of Money Laundering Act, 2002."
+    source: amfi_kyc
+    show:
+      - ["KYC establishes an investor", "identity & address through relevant supporting documents", "PAN card"]
+      - ["KYC compliance is mandatory under the Prevention of Money Laundering Act, 2002"]
+
+  - id: kyc_mandatory
+    topic: kyc_mandatory
+    products: []
+    key: kyc.mandatory
+    value: "mandatory for every investment, any amount"
+    text: "AMFI says KYC is mandatory for every mutual fund investment, whatever the amount, whether it is a lump sum, a SIP, an STP or a switch."
+    source: amfi_kyc
+    show:
+      - ["KYC is mandatory irrespective of the amount of investment in a mutual fund", "lump-sum investment", "Systematic Investment Plan (SIP)"]
+
+  - id: kyc_how
+    topic: kyc_how
+    products: []
+    key: kyc.how
+    value: "KYC form, proofs and account opening form at any mutual fund POS or ISC, with IPV"
+    text: "To complete KYC, the filled KYC form with proof of identity, proof of address and the account opening form can be submitted at any Point of Service or Investor Service Centre of any mutual fund. An in-person verification must also be completed and certified on the KYC form."
+    source: amfi_kyc
+    show:
+      - ["proof of identity and proof of address and the Account Opening Form", "Points of Service (POS)/Investor Service Centre (ISC) of any mutual fund"]
+      - ["In Person Verification (IPV) also needs to be completed and certified"]
+
+  - id: kyc_documents
+    topic: kyc_documents
+    products: []
+    key: kyc.documents
+    value: "list printed on the KYC form; attested or self-attested copies"
+    text: "AMFI says the documents accepted as proof of identity and proof of address are listed on the KYC form itself. Copies must be attested, or self-attested copies can be submitted with the originals shown for verification."
+    source: amfi_kyc
+    show:
+      - ["proof of identity and proof of address is printed on the KYC form"]
+      - ["self-attested photocopies of the supporting documents", "carry the original documents"]
+
+  - id: kyc_once
+    topic: kyc_once
+    products: []
+    key: kyc.once
+    value: "uniform KYC done once, shared with other intermediaries"
+    text: "Under uniform KYC, an investor completes KYC only once, and the details are shared with other intermediaries such as mutual funds, stock brokers and depository participants. Any change to the KYC details must still be updated with an intermediary where the investor holds an account."
+    source: amfi_kyc
+    show:
+      - ["an investor has to undergo a Uniform KYC process only once"]
+      - ["any changes in the KYC information provided earlier need to be updated"]
+
+  - id: kyc_additional
+    topic: kyc_additional
+    products: []
+    key: kyc.additional
+    value: "income slab, occupation, PEP status, foreign tax residency; no income proof"
+    text: "Each mutual fund also asks individuals for additional KYC details: gross annual income, occupation, politically exposed person status and any tax residency outside India. Income is asked for as a slab, and no proof of income is needed."
+    source: amfi_kyc
+    show:
+      - ["Gross Annual Income details", "Occupation Details", "Politically exposed Person status"]
+      - ["in the form of income slabs", "no proof of income is required"]
+
+  - id: kyc_update
+    topic: kyc_update
+    products: []
+    key: kyc.update
+    value: "KYC Change Request form at any mutual fund POS or ISC"
+    text: "Individuals update their KYC details by submitting a KYC Change Request form at any Point of Service or Investor Service Centre of any mutual fund."
+    source: amfi_kyc
+    show:
+      - ["KYC Change Request form", "POS/ISCs of any Mutual Fund"]
+
+  - id: ckyc_number
+    topic: ckyc_number
+    products: []
+    key: kyc.ckyc_number
+    value: "14-digit number from CKYCR"
+    text: "After KYC, the Central KYC Registry gives the investor a 14-digit identification number, which is quoted when opening an account with any financial intermediary."
+    source: amfi_kyc
+    show:
+      - ["14-digit unique identification number by CKYCR"]
+
+  - id: kyc_minor
+    topic: kyc_minor
+    products: []
+    key: kyc.minor_turns_18
+    value: "own KYC and Minor Attaining Majority form at 18"
+    text: "When a minor turns 18, they must complete KYC in their own name and submit a Minor Attaining Majority form to each mutual fund before they can transact further."
+    source: amfi_kyc
+    show:
+      - ["18 years of age", "complete KYC process in his/her own capacity", "Minor Attaining Majority form"]
+
+  # KYC status, from SEBI ------------------------------------------------------------------------
+  - id: kra_what
+    topic: kra_what
+    products: []
+    key: kyc.kra
+    value: "SEBI-registered agency holding KYC records"
+    text: "A KYC Registration Agency (KRA) is a SEBI-registered intermediary that keeps the KYC records of clients for the securities market. The intermediary does the first KYC and uploads it to the KRA."
+    source: sebi_kyc_faq
+    show:
+      - ["Registration Agency is a SEBI registered intermediary"]
+
+  - id: kyc_validated
+    topic: kyc_validated
+    products: []
+    key: kyc.validated
+    value: "PAN, name, address, mobile and email verified, PAN-Aadhaar link verified"
+    text: "SEBI says a KYC record is validated when the KRA has verified its PAN, name, address, mobile number and email with official databases, and the PAN-Aadhaar link has also been verified. A validated record can be used with another intermediary without doing KYC again."
+    source: sebi_kyc_faq
+    show:
+      - ["PAN, Name, Address", "mobile number and email id"]
+      - ["PAN-Aadhaar linkage has also", "Validated Records"]
+      - ["need not undergo the KYC process again"]
+
+  - id: kyc_not_verified
+    topic: kyc_status
+    products: []
+    key: kyc.not_verified
+    value: "no further transactions until verified; status on KRA websites"
+    text: "SEBI says clients whose KYC details cannot be verified by the KRA are not allowed to transact further until the details are verified. Each KRA shows the KYC statuses and what they mean on its website, where clients can check their own status."
+    source: sebi_kyc_faq
+    show:
+      - ["cannot be verified by KRAs will not be allowed to transact further"]
+      - ["check their KYC status on the KRA website"]
+
+  - id: kyc_exit_unverified
+    topic: kyc_exit
+    products: []
+    key: kyc.exit_when_unverified
+    value: "clients existing on 31 Mar 2024 may exit existing investments"
+    text: "SEBI says clients who existed on 31 March 2024 and whose KYC details cannot be verified may still exit existing investments, such as by redemption, subject to checks by the intermediary."
+    source: sebi_kyc_faq
+    show:
+      - ["existing clients, as on March 31, 2024", "allowed to exit (sale / redemption, etc.)"]
+
+  - id: pan_aadhaar
+    topic: pan_aadhaar
+    products: []
+    key: kyc.pan_aadhaar
+    value: "can transact with existing intermediary; KYC not portable until linked"
+    text: "SEBI says a client whose PAN-Aadhaar link is not verified may still transact with their existing intermediary if the PAN is valid, but their KYC record cannot be used with other intermediaries. After linking PAN and Aadhaar, the client should inform the intermediary or update it on the KRA portal."
+    source: sebi_kyc_faq
+    show:
+      - ["allowed to transact with the existing intermediary", "subject to valid PAN", "shall not be allowed portability"]
+      - ["update this information on the KRA portal"]
+
+  - id: kyc_complaint
+    topic: kyc_complaint
+    products: []
+    key: kyc.complaint
+    value: "SCORES complaints resolved within 21 days"
+    text: "SEBI says KYC complaints raised on its SCORES system are to be resolved within 21 days of receipt."
+    source: sebi_kyc_faq
+    show:
+      - ["grievances pertaining to KYC in"]
+      - ["Within 21 days"]
