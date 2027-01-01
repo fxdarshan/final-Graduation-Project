@@ -1,0 +1,17 @@
+# Copy to config/publish.toml (git-ignored). The approval gate writes through these two
+# operations only. Each write is called once, never retried. Any tool whose name contains
+# "send" stops the app from starting. Live mode needs this file; dry_run ignores it.
+
+[servers.gws]
+transport = "http"
+url = "https://mcp-server-groww-reviews-dashboard.onrender.com/mcp"
+bearer_token_env = "PULSE_MCP_TOKEN"   # the variable's name; the token goes in .env
+timeout_seconds = 120
+
+[publish_tools."docs.append"]
+server = "gws"
+tool = "append_to_google_doc"
+
+[publish_tools."gmail.create_draft"]
+server = "gws"
+tool = "create_gmail_draft"

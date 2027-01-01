@@ -18,14 +18,15 @@ from starlette.routing import Route
 from supportdesk import __version__, trials
 from supportdesk.config import Settings
 from supportdesk.corpus import embedder, fees
+from supportdesk.gate import auth, executor
 from supportdesk.llm.budget import Ledger
 from supportdesk.llm.gateway import Gateway
 from supportdesk.response.knowledge import Knowledge
 from supportdesk.response.worker import Worker
-from supportdesk.store.db import FILE, open_database
+from supportdesk.store.db import FILE, connect, open_database
 from supportdesk.store.erase import rescan
 from supportdesk.store.volume import record_start
-from supportdesk.web import questions
+from supportdesk.web import access, gate_routes, questions
 
 DISCLAIMER = "Facts-only. No investment advice."
 HOME = f"""<!doctype html>
@@ -74,9 +75,26 @@ def load_facts(settings: Settings) -> dict[str, fees.FeeCorpus]:
     return loaded
 
 
+async def recover_actions(app: Starlette) -> None:
+    """Section 13.4: finish what an earlier start approved but never began, within the hour."""
+    known = app.state.knowledge.facts
+    db = connect(app.state.settings.data_dir / FILE)
+    try:
+        await executor.recover(
+            db, app.state.writer, lambda f: known[f].fact_hash if f in known else None
+        )
+    finally:
+        db.close()
+
+
 def create_app(settings: Settings, load_model: Callable[..., Any] = embedder.load) -> Starlette:
     @asynccontextmanager
     async def lifespan(app: Starlette) -> AsyncIterator[None]:
+        # First: an unsafe tool mapping (a send tool) stops the app before anything else (AG-7).
+        app.state.writer = executor.writer_for(
+            settings.publish_mode, settings.root / "config" / "publish.toml"
+        )
+        app.state.lockout = auth.Lockout()
         app.state.model = await run_in_threadpool(load_model, settings.model_cache)
         if settings.require_model and app.state.model is None:
             raise RuntimeError("the embedding model didn't load")
@@ -87,12 +105,13 @@ def create_app(settings: Settings, load_model: Callable[..., Any] = embedder.loa
         app.state.reviews_trial = None
         app.state.settings = settings
         app.state.knowledge = await run_in_threadpool(
-            lambda: Knowledge.load(
-                settings.root, app.state.facts, model=app.state.model, data_dir=settings.data_dir
-            )
+            lambda: Knowledge.load(settings.root, app.state.facts, model=app.state.model)
         )
         app.state.worker = Worker(settings.data_dir, app.state.knowledge, app.state.llm)
-        task = asyncio.create_task(app.state.worker.run_forever()) if app.state.database else None
+        task = None
+        if app.state.database:
+            await recover_actions(app)
+            task = asyncio.create_task(app.state.worker.run_forever())
         try:
             yield
         finally:
@@ -142,7 +161,14 @@ def create_app(settings: Settings, load_model: Callable[..., Any] = embedder.loa
             state.reviews_trial = await run_in_threadpool(trials.reviews)
         return JSONResponse(state.reviews_trial)
 
-    routes = [Route("/", home), Route("/api/health", health), *questions.ROUTES]
+    routes = [
+        Route("/", home),
+        Route("/api/health", health),
+        Route("/api/session", access.sign_in, methods=["POST"]),
+        Route("/api/session", access.sign_out, methods=["DELETE"]),
+        *questions.ROUTES,
+        *gate_routes.ROUTES,
+    ]
     if settings.trials:
         routes += [
             Route("/api/trial/address", address_trial),

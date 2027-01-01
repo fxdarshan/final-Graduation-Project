@@ -28,3 +28,7 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 *.egg-info/
+
+# Local tool mappings (the .example files show the format)
+config/mcp.toml
+config/publish.toml

@@ -8,17 +8,21 @@ import yaml
 from starlette.testclient import TestClient
 
 from supportdesk import config
+from supportdesk.gate import auth
 from supportdesk.web.app import create_app
 
 ROOT = Path(__file__).parents[2]
+PASSCODE = "a long test passcode"
+HASH = auth.make_hash(PASSCODE)
 SAMPLES = yaml.safe_load((ROOT / "data" / "sample_questions.yaml").read_text("utf-8"))["questions"]
 
 
 @pytest.fixture
 def client(tmp_path, monkeypatch):
     monkeypatch.setenv("BOLOSIP_RETRIEVER", "bm25")
-    settings = config.load({"DATA_DIR": str(tmp_path), "LLM_MODE": "off"})
-    with TestClient(create_app(settings, load_model=lambda cache: object())) as made:
+    env = {"DATA_DIR": str(tmp_path), "LLM_MODE": "off", "APPROVER_PASSCODE_HASH": HASH}
+    with TestClient(create_app(config.load(env), load_model=lambda cache: object())) as made:
+        assert made.post("/api/session", json={"passcode": PASSCODE}).status_code == 200
         yield made
 
 

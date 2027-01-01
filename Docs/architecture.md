@@ -1136,12 +1136,12 @@ Limits, thresholds and `first_week` live in `config/settings.toml`, in git. Secr
 | Secret | Purpose |
 |---|---|
 | `APPROVER_PASSCODE_HASH` | Sign-in |
-| `SESSION_SECRET` | Protects sessions |
 | `PULSE_SALT` | Keeps review ids stable. Must match Pulse's |
 | `GROQ_API_KEY` | LLM. The app runs without it, but the weekly loop waits |
 | `PULSE_MCP_TOKEN` | Access to the MCP server |
 | `RUNNING_DOC_ID` | Where entries are appended |
 | `WEEKLY_RECIPIENT` | Gmail draft recipient |
+| `PUBLIC_HOST`, `TRUSTED_PROXY_HEADER` | Not secret. The host name the app is served at, and the proxy's address header, for the sign-in checks |
 
 | Variable | Default |
 |---|---|
@@ -1189,6 +1189,9 @@ BoloSIP was deployed on Railway's **Trial** plan. Its own deployment plan said t
 | A18 | Orchestrator, then Agentic RAG, Compliance and Voice of customer in parallel, then the reviewer (**v2**) | Only brief v1's five parallel agents; only brief v2's three agents in a line | Meets both briefs while it is unclear which one is marked |
 | A19 | The LLM proposes a retrieval plan; code checks it (**v2**) | The LLM calls tools itself; rules only | "Plans intelligently" as brief v2 asks, without letting the model choose a source or a fact |
 | A20 | Only drafts are stored as reply text. Refusals, "not covered" and clarifications are built when shown, from the codes the agents stored | Store every reply as a draft | The drafts table allows only fact, canonical and human text. The codes are enough to rebuild the same fixed reply, and no reply text is kept that no fact backs (phase 3) |
+| A21 | Action types keep the database's names: `pulse_to_doc`, `explainer_to_doc`, `email_draft`, `activate_explainer`, `mark_ready` | Rename them to match section 13.1 | The schema only ever adds; a rename would need a table rebuild for no gain (phase 4) |
+| A22 | Sessions are random tokens stored as hashes; there is no `SESSION_SECRET` | Signed cookies | Nothing to leak or rotate, and signing out deletes the session on the server (phase 4) |
+| A23 | A destination is stored by name; its value comes from the environment and only its hash is kept in the action's hash | Store the Doc id and address in the payload | The recipient's address stays out of the database, and a changed Doc or recipient still voids the approval (phase 4) |
 | A3 | Copy the modules into a new repo | Submodules, packages | Both projects need edits. The originals stay as submitted |
 | A4 | `SafeText` type | Call `redact()` where needed | Forgetting becomes an error, not a leak |
 | A5 | Curated fee facts with live phrase checks | Parse the pricing page | A wrong fee is worse than a flagged one |

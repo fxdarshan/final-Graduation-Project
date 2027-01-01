@@ -20,6 +20,9 @@ class Settings:
     trials: bool  # Phase 0 trial routes
     port: int
     llm_mode: str = "auto"
+    passcode_hash: str = ""  # from `python -m supportdesk.gate.auth`; empty means no sign-in
+    public_host: str = ""  # the host name the app is served at; empty accepts any
+    proxy_header: str = ""  # such as x-forwarded-for, only behind a trusted proxy
     root: Path = Path(__file__).resolve().parents[2]  # holds data/ and config/
 
 
@@ -34,6 +37,9 @@ def load(env: Mapping[str, str] = os.environ) -> Settings:
     return Settings(
         **root,
         llm_mode=llm_mode,
+        passcode_hash=env.get("APPROVER_PASSCODE_HASH", "").strip(),
+        public_host=env.get("PUBLIC_HOST", "").strip().lower(),
+        proxy_header=env.get("TRUSTED_PROXY_HEADER", "").strip().lower(),
         publish_mode=mode,
         data_dir=Path(env.get("DATA_DIR", "data/local")),
         model_cache=Path(env.get("MODEL_CACHE", ".cache/models")),
