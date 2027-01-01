@@ -1,4 +1,7 @@
-"""Which MCP tool does each write (config/mcp.toml, git-ignored). Draft only: no send tools."""
+"""Which MCP tool does each write (config/publish.toml, git-ignored). Draft only: no send tools.
+
+It is a file of its own because Pulse's loader for config/mcp.toml refuses unknown sections.
+"""
 
 from __future__ import annotations
 
@@ -48,4 +51,4 @@ def load(path: Path) -> PublishConfig | None:
     try:
         return PublishConfig.model_validate(raw)
     except ValueError as exc:
-        raise PublishConfigError(f"config/mcp.toml: {exc}") from None
+        raise PublishConfigError(f"config/publish.toml: {exc}") from None

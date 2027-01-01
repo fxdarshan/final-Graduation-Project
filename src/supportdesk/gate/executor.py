@@ -19,7 +19,6 @@ from supportdesk.gate.actions import EXPIRES_AFTER_SECONDS, FactLookup
 from supportdesk.logs import event
 from supportdesk.publish import config as publish_config
 from supportdesk.publish.fake import FakeWriter
-from supportdesk.publish.mcp import McpWriter
 from supportdesk.publish.outcome import Outcome
 from supportdesk.store.db import now, transaction
 
@@ -36,7 +35,7 @@ class Writer(Protocol):
 
 
 def writer_for(mode: str, config_path: Path) -> Writer:
-    """dry_run writes to the fake. live needs a safe config/mcp.toml, or the app won't start.
+    """dry_run writes to the fake. live needs a safe config/publish.toml, or the app won't start.
 
     The file is checked in both modes, so a send tool is caught before anyone relies on it.
     """
@@ -45,8 +44,10 @@ def writer_for(mode: str, config_path: Path) -> Writer:
         return FakeWriter()
     if loaded is None or set(loaded.tools) != set(publish_config.OPERATIONS):
         raise PublishConfigError(
-            "live mode needs config/mcp.toml mapping docs.append and gmail.create_draft"
+            "live mode needs config/publish.toml mapping docs.append and gmail.create_draft"
         )
+    from supportdesk.publish.mcp import McpWriter  # the MCP library loads only in live mode
+
     return McpWriter(loaded)
 
 

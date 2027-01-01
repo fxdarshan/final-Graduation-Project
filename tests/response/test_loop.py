@@ -356,3 +356,17 @@ def test_weekly_count_skips_refused_and_sensitive_questions(db):
         work(db, queue.claim(db, KNOW))
     week = db.execute("SELECT iso_week FROM questions").fetchone()[0]
     assert queue.count_this_week(db, week, "scheme.exit_load.hdfc-mid-cap") == 2
+
+
+def test_the_exact_store_searches_like_bolosips_store():
+    from supportdesk.response.knowledge import ExactStore
+
+    chunks = [
+        {"id": "a:x", "scheme_id": "a"},
+        {"id": "b:x", "scheme_id": "b"},
+        {"id": "note", "scheme_id": None},
+    ]
+    store = ExactStore([[1, 0], [0.9, 0.1], [0, 1]], ["a:x", "b:x", "note"], chunks)
+    assert [i for i, _ in store.query([1, 0])] == ["a:x", "b:x", "note"]
+    assert [i for i, _ in store.query([1, 0], "b")] == ["b:x", "note"]  # one scheme, plus notes
+    assert store.query([2, 0], n=1) == [("a:x", 1.0)]

@@ -92,7 +92,7 @@ def create_app(settings: Settings, load_model: Callable[..., Any] = embedder.loa
     async def lifespan(app: Starlette) -> AsyncIterator[None]:
         # First: an unsafe tool mapping (a send tool) stops the app before anything else (AG-7).
         app.state.writer = executor.writer_for(
-            settings.publish_mode, settings.root / "config" / "mcp.toml"
+            settings.publish_mode, settings.root / "config" / "publish.toml"
         )
         app.state.lockout = auth.Lockout()
         app.state.model = await run_in_threadpool(load_model, settings.model_cache)
@@ -105,9 +105,7 @@ def create_app(settings: Settings, load_model: Callable[..., Any] = embedder.loa
         app.state.reviews_trial = None
         app.state.settings = settings
         app.state.knowledge = await run_in_threadpool(
-            lambda: Knowledge.load(
-                settings.root, app.state.facts, model=app.state.model, data_dir=settings.data_dir
-            )
+            lambda: Knowledge.load(settings.root, app.state.facts, model=app.state.model)
         )
         app.state.worker = Worker(settings.data_dir, app.state.knowledge, app.state.llm)
         task = None

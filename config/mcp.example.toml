@@ -55,13 +55,3 @@ args = { title = "$title" }
 server = "gws"
 tool = "create_gmail_draft"
 
-# --- The Support Desk (phase 4) ---------------------------------------------------------
-# The approval gate writes through these two operations only. Each write is called once,
-# never retried. Any tool whose name contains "send" stops the app from starting.
-[publish_tools."docs.append"]
-server = "gws"
-tool = "append_to_google_doc"
-
-[publish_tools."gmail.create_draft"]
-server = "gws"
-tool = "create_gmail_draft"

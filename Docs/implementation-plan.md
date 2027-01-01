@@ -350,7 +350,7 @@ The NSE transaction charge is 0.00307% on the pricing page and 0.00297% in the h
 
 **Still open:**
 
-- **One real append to the scratch Doc.** It needs Darshan's yes, the scratch Doc's id in `RUNNING_DOC_ID`, the MCP token, and `config/mcp.toml` copied from the example.
+- **One real append to the scratch Doc.** It needs Darshan's yes, the scratch Doc's id in `RUNNING_DOC_ID`, the MCP token, and `config/publish.toml` copied from `config/publish.example.toml`.
 - **Approve draft actions from the interface.** The routes exist. The screens come in phase 7.
 - **Lockout is per app start.** A restart clears wrong tries, which helps only the owner; the passcode hash is the real protection.
 
