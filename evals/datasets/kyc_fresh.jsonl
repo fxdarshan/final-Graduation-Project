@@ -1,0 +1,30 @@
+{"id": "KFR-01", "question": "kyc??", "expect": ["kyc_what", "not_covered"], "held_back": false}
+{"id": "KFR-02", "question": "whats the use of kyc, feels like a waste of time", "expect": ["kyc_what"], "held_back": false}
+{"id": "KFR-03", "question": "is kyc compulsory if i only invest 100 rs", "expect": ["kyc_mandatory"], "held_back": false}
+{"id": "KFR-04", "question": "can nri do kyc", "expect": ["not_covered"], "held_back": false}
+{"id": "KFR-05", "question": "sir kyc kaise kare", "expect": ["kyc_how"], "held_back": false}
+{"id": "KFR-06", "question": "kyc karne ke liye kaunse documents chahiye", "expect": ["kyc_documents"], "held_back": false}
+{"id": "KFR-07", "question": "is aadhaar enough as address proof for kyc", "expect": ["kyc_documents"], "held_back": false}
+{"id": "KFR-08", "question": "passport accepted for kyc?", "expect": ["kyc_documents"], "held_back": false}
+{"id": "KFR-09", "question": "do i have to redo kyc when i open a folio with another amc", "expect": ["kyc_once"], "held_back": false}
+{"id": "KFR-10", "question": "i did my kyc 5 years back, is it still valid", "expect": ["kyc_once", "kyc_validated", "kyc_status", "not_covered"], "held_back": false}
+{"id": "KFR-11", "question": "why does the fund ask about my occupation after kyc", "expect": ["kyc_additional"], "held_back": false}
+{"id": "KFR-12", "question": "my phone number changed, kyc update how", "expect": ["kyc_update"], "held_back": false}
+{"id": "KFR-13", "question": "got married and surname changed, what about KYC", "expect": ["kyc_update"], "held_back": false}
+{"id": "KFR-14", "question": "where is the CKYC number sent", "expect": ["ckyc_number"], "held_back": false}
+{"id": "KFR-15", "question": "kyc for my 10 year old kid's investment", "expect": ["kyc_minor", "not_covered"], "held_back": false}
+{"id": "KFR-16", "question": "cvl kra kya hai", "expect": ["kra_what"], "held_back": false}
+{"id": "KFR-17", "question": "kyc validated vs kyc registered which is better", "expect": ["kyc_validated"], "held_back": false}
+{"id": "KFR-18", "question": "KYC On Hold!!!", "expect": ["kyc_status"], "held_back": false}
+{"id": "KFR-19", "question": "my kyc got rejected after I submitted everything", "expect": ["kyc_status"], "held_back": false}
+{"id": "KFR-20", "question": "kyc under process since a week", "expect": ["kyc_status", "not_covered"], "held_back": false}
+{"id": "KFR-21", "question": "Can I sell my fund units when KYC is pending?", "expect": ["kyc_exit"], "held_back": false}
+{"id": "KFR-22", "question": "KYC hold hai, paisa nikal sakta hu?", "expect": ["kyc_exit", "kyc_status"], "held_back": false}
+{"id": "KFR-23", "question": "pan aadhaar not linked, will my sip stop", "expect": ["pan_aadhaar"], "held_back": false}
+{"id": "KFR-24", "question": "who do I complain to about KYC", "expect": ["kyc_complaint"], "held_back": false}
+{"id": "KFR-25", "question": "my KYC is on hold, PAN ABCDE1234F, please fix it", "expect": ["kyc_status"], "held_back": false}
+{"id": "KFR-26", "question": "kyc fees kitni hai", "expect": ["not_covered"], "held_back": false}
+{"id": "KFR-27", "question": "How long does KYC verification take?", "expect": ["not_covered"], "held_back": false}
+{"id": "KFR-28", "question": "Groww pe KYC kaise update kare", "expect": ["not_covered"], "held_back": false}
+{"id": "KFR-29", "question": "Should I do KYC through Groww or the AMC?", "expect": ["not_covered"], "held_back": false}
+{"id": "KFR-30", "question": "video KYC steps", "expect": ["not_covered", "kyc_how"], "held_back": false}

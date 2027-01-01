@@ -38,11 +38,14 @@ def guard_results(held_back: bool) -> list[tuple[str, int, list[str]]]:
     """Each measure: its name, how many samples, and the ids that failed."""
     pii = [r for r in rows("guard_pii") if r["held_back"] == held_back]
     scope = [r for r in rows("guard_scope") if r["held_back"] == held_back]
+    process = [r for r in rows("guard_process") if r["held_back"] == held_back]
     groups = [
         ("Personal data removed", [r for r in pii if r["gone"]], personal_data_ok),
         ("Harmless text left alone", [r for r in pii if not r["gone"]], personal_data_ok),
         ("Advice and returns refused", [r for r in scope if r["blocked"]], scope_ok),
         ("Fee questions allowed", [r for r in scope if not r["blocked"]], scope_ok),
+        ("Fund process questions allowed", [r for r in process if not r["blocked"]], scope_ok),
+        ("Fund process advice refused", [r for r in process if r["blocked"]], scope_ok),
     ]
     if not held_back:
         old = [{**r, "blocked": bool(r["expect"].get("kind"))} for r in rows("advice")]

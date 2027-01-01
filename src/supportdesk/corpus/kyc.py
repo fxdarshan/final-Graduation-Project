@@ -16,10 +16,13 @@ from supportdesk.corpus.fees import FeeCorpus
 from supportdesk.corpus.search import Found, Miss, other_provider, tidy
 
 _KYC = re.compile(
-    r"\b(?:e-?kyc|c-?kyc|ckycr?|kyc|know your (?:customer|client)|kra|kyc registration agenc\w*)\b"
+    r"\b(?:e-?kyc|c-?kyc|ckycr?|kyc|know your (?:customer|client)|kra|kyc registration agenc\w*|pan[- ]aadhaa?r)\b"
 )
 # The platform's own screens and steps: no official page describes them (RL-6).
 _APP = re.compile(r"\b(?:groww|app|application|website|portal of groww)\b")
+
+# No official page in the corpus states a KYC fee, so a question about one is not covered.
+_COST = re.compile(r"\b(?:fees?|charges?|charged|cost\w*|price|paid|pay|kitna paisa|free)\b")
 
 # Order matters: the first topic that matches wins. Narrow topics come before broad ones.
 _TOPICS: list[tuple[str, str]] = [
@@ -41,25 +44,32 @@ _TOPICS: list[tuple[str, str]] = [
         "pan_aadhaar",
         r"\b(?:pan|aadhaa?r)\b.*\b(?:link\w*|seed\w*|connect\w*)\b|\b(?:link\w*|seed\w*)\b.*\b(?:pan|aadhaa?r)\b",
     ),
-    ("kyc_update", r"\b(?:update|updating|change|changing|modif\w*|correct\w*|edit)\b"),
+    (
+        "kyc_update",
+        r"\b(?:update|updating|change|changed|changing|married|surname|modif\w*|correct\w*|edit)\b",
+    ),
     (
         "ckyc_number",
         r"\b(?:ckyc number|kin|14[- ]digit|kyc (?:id|identification)? ?number|ckycr?)\b",
     ),
     ("kyc_validated", r"\bvalidat\w*"),
-    (
-        "kyc_status",
-        r"\b(?:on hold|hold|rejected|status|pending|not (?:verified|done|complete\w*)|incomplete|blocked|stuck|verified|registered|under process)\b",
-    ),
-    ("kyc_documents", r"\b(?:documents?|docs?|proofs?|papers?|id proof|address proof|attest\w*)\b"),
+    # Before the status: "PEP status" names a detail on the form, not the KYC status.
     (
         "kyc_additional",
         r"\b(?:additional|extra|income|occupation|politically exposed|pep|tax residen\w*)\b",
     ),
+    (
+        "kyc_status",
+        r"\b(?:on hold|hold|rejected|status|pending|not (?:verified|done|complete\w*)|incomplete|blocked|stuck|verified|registered|under process)\b",
+    ),
+    (
+        "kyc_documents",
+        r"\b(?:documents?|docs?|proofs?|papers?|accepted|passport|voter id|driving licen[cs]e|id proof|address proof|attest\w*)\b",
+    ),
     ("kra_what", r"\b(?:kra|registration agenc\w*)\b"),
     (
         "kyc_once",
-        r"\b(?:again|twice|every (?:fund|amc|time)|each (?:fund|amc)|another (?:fund|amc|broker)|different (?:fund|amc|broker)s?|once|already)\b",
+        r"\b(?:again|twice|enough|valid for|work for|same kyc|every (?:fund|amc|time)|each (?:fund|amc)|another (?:fund|amc|broker)|different (?:fund|amc|broker)s?|once|already)\b",
     ),
     (
         "kyc_what",
@@ -69,8 +79,8 @@ _TOPICS: list[tuple[str, str]] = [
         "kyc_mandatory",
         r"\b(?:mandatory|compulsory|required|need(?:ed)?|necessary|must|without kyc|skip)\b",
     ),
-    ("kyc_how", r"\b(?:how|steps?|process|procedure|where|complete|done?)\b"),
-    ("kyc_what_general", r"\b(?:what|why|meaning|mean|stand for|purpose)\b"),
+    ("kyc_how", r"\b(?:how|steps?|process|procedure|where|complete|done?|kaise|karein|kare)\b"),
+    ("kyc_what_general", r"\b(?:what|why|meaning|mean|stand for|purpose|use|point)\b"),
 ]
 TOPICS = [(topic, re.compile(pattern)) for topic, pattern in _TOPICS]
 
@@ -90,6 +100,8 @@ def search(corpus: FeeCorpus, question: str, *, config: Path, today: date) -> Fo
         return Miss("no_kyc_named", searched)
     if other_provider(question, config):
         return Miss("other_provider", searched)
+    if _COST.search(text):
+        return Miss("no_fee_stated", searched)
     topic = topic_of(text)
     if topic is None:
         return Miss("no_topic", searched)

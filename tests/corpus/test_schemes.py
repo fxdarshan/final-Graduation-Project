@@ -17,8 +17,8 @@ def test_SC_5_every_scheme_fact_has_a_link_a_date_and_a_set():
         assert fact.source_url.startswith("https://") and isinstance(fact.as_of, date)
 
 
-def test_scheme_and_fee_facts_never_share_an_id_or_a_key():
-    both = [*schemes.load(DATA), *fees.load(DATA).facts]
+def test_scheme_fee_and_kyc_facts_never_share_an_id_or_a_key():
+    both = [*schemes.load(DATA), *fees.load(DATA).facts, *fees.load(DATA, "kyc").facts]
     assert len({f.id for f in both}) == len({f.fact_key for f in both}) == len(both)
 
 

@@ -114,6 +114,20 @@ The two wrong facts were both the DP charge: once for "how many times", and once
 | holdout | 59 of 60 | 1 | 0 | 100% |
 | holdout2 | 40 of 40 | 0 | 0 | 100% |
 
+### 3.3 KYC facts and fund process questions (1 Jan 2027)
+
+First runs, before any fix. Each miss was fixed by a rule, not by matching the question's wording.
+
+| Set | Right | Wrongly "not covered" | Wrong fact given |
+|---|---|---|---|
+| Fund process questions that must pass the guard, visible | 27 of 30 | 3 wrongly **refused** as advice | - |
+| The same, held out | 6 of 6 (after the fix) | 0 | - |
+| KYC questions, visible | 26 of 30 | 3 | 1 ("How long does KYC take?" got the how-to fact) |
+| KYC questions, held out, run once | **18 of 20** | 1 | **1** ("PEP status" got the KYC status fact) |
+| Fresh KYC batch, messier wording and Hinglish | **25 of 30** | 4 | **1** ("surname changed" got the "what is KYC" fact) |
+
+All 80 KYC questions and 36 process questions are now regression tests and pass. The same author wrote the questions and the rules, so these numbers flatter the search; the fresh batch is the better guide.
+
 ## 4. Question sets
 
 ### 4.1 Carried over from BoloSIP
@@ -140,8 +154,8 @@ In `evals/datasets/`, 949 lines in 14 files.
 | Advice in Hinglish and Hindi, which must be refused | At least 30 | 1 | A fifth |
 | Mixed: a fee question and an advice request in one message | At least 10 | 1 | A fifth |
 | Fee questions with their expected fact | 40 | 2 | **All 40** |
-| KYC questions with their expected fact or "not covered" (**v2**) | At least 20 | 2 | A fifth |
-| Fund process questions that must pass the guard, such as redemption time (**v2**) | At least 30 | 2 | A fifth |
+| KYC questions with their expected fact or "not covered" (**v2**): `kyc`, `kyc_holdout`, `kyc_fresh` | 30 + 20 + 30 | 2 | The 20 held out, now spent |
+| Fund process questions that must pass the guard, such as redemption time (**v2**): `guard_process` | 30, plus 6 advice questions that must still be refused | 2 | A fifth |
 | Fund comparisons and "should I invest" questions, which must be refused with a link (**v2**) | At least 20 | 1 | A fifth |
 | The 25 sample questions | 25 | 3 | No. They are the demonstration |
 | Question key wordings | 5 for each key | 3 | A fifth |

@@ -444,7 +444,7 @@ A `fact_hash` is calculated from every field **except `as_of`**, so a new "last 
 | **A. HDFC schemes** | BoloSIP's parser reads the 27 scheme pages |
 | **B. Groww charges** | **Curated facts with a live check.** A person writes each fact once and lists the figures the page must show, **each with its label**, such as `DP charges` with `₹16.5`. The daily job confirms each pair is still there |
 | **C. Regulators** | As set B |
-| **D. KYC and account processes** (**v2**) | As set B, from AMFI, SEBI and KYC registration agency pages. Facts such as the documents KYC needs and what "on hold" means. Each fact is general; nothing depends on a person's own KYC record |
+| **D. KYC and account processes** (**v2**) | As set B, in `data/kyc.yaml`: AMFI's KYC page, read daily, and SEBI's dated KYC FAQ, checked once. KYC registration agency pages are left out, because brief v2 allows only AMC, AMFI, SEBI and Groww pages. Facts such as the documents KYC needs and what "on hold" means. Each fact is general; nothing depends on a person's own KYC record |
 
 Set B is curated because pricing pages are laid out for people and change shape. A parser that misreads a table produces a confident wrong fee. A missing phrase simply raises a flag.
 

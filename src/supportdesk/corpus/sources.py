@@ -112,9 +112,9 @@ class Report:
         lines = [f"## {FILES[self.name]}: {verdict[self.code]}", ""]
         if self.missing:
             lines += [
-                "These pages no longer show a figure that a fact depends on. Open the page. If "
-                f"the fact changed, correct `data/{self.name}.yaml`. If only the layout changed, correct "
-                "the fact's `show` lines.",
+                "These pages no longer show a figure that a fact depends on. Open the page. "
+                f"If the fact changed, correct `data/{self.name}.yaml`. If only the layout "
+                "changed, correct the fact's `show` lines.",
                 "",
                 "| Fact | Our text | Not found on the page | Page |",
                 "|---|---|---|---|",

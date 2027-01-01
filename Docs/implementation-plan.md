@@ -49,7 +49,7 @@ flowchart LR
 |---|---|---|---|
 | **0. Trials and setup** | Assumptions tested, empty app running online | Tue 22 Dec | **In progress** |
 | **1. Foundation** | One repo, one database, one guard | Sat 26 Dec | **Built, in review** |
-| **2. Corpus** | Groww fee and KYC questions get cited facts | Tue 29 Dec | **Fee facts built. D4 done; waits for D5** ([review sheet](fact-review.md)). KYC facts (**v2**) not started |
+| **2. Corpus** | Groww fee and KYC questions get cited facts | Tue 29 Dec | **Fee facts built. D4 done; waits for D5** ([review sheet](fact-review.md)). KYC facts (**v2**) built, wait for D5 |
 | **3. Response loop** | Questions become reviewed drafts, through the orchestrator, Agentic RAG and reviewer agents | Sat 2 Jan | Not started |
 | **4. Approval gate** | Nothing is written without approval | Mon 4 Jan | Not started |
 | **5. Weekly loop** | Reviews become a pulse and an explainer | Thu 7 Jan | Not started |
@@ -105,7 +105,7 @@ These need your accounts or judgement. Late items here will block a phase.
 | D2 | Choose the free host. For Oracle: create the account yourself, with your own card | Before phase 8, ideally by 4 Jan |
 | D3 | Keep the PC on and signed in for the Monday runs on 21 Dec, 28 Dec and 4 Jan | Each Monday |
 | D4 | Review BoloSIP's blocked refresh: are the changed facts genuine? | Phase 2 |
-| D5 | Check each curated Groww fee against its page, once | Phase 2 |
+| D5 | Check each curated Groww fee and KYC fact against its page, once ([review sheet](fact-review.md)) | Phase 2 |
 | D6 | Create the running Google Doc by hand | Phase 4 |
 | D7 | Enter all secrets in the hosting dashboard, including the existing `PULSE_SALT`. Never paste them in chat | Phase 8 |
 | D8 | Approve real items on 11 and 18 Jan | Phases 8 and 9 |
@@ -213,8 +213,9 @@ Keep a fifth of each set aside, unseen while tuning, and run it once at the end 
 | **P2.5** Conflict check | Same `fact_key`, different value. Add the brokerage calculator as *watch only* |
 | **P2.6** Daily source check | Port the workflow. A blocked change opens a pull request showing old and new facts |
 | **P2.7** Retrieval by set | Filter by set and product. Fees are found by name, so there is no threshold to measure (architecture §8.5) |
-| **P2.9** Set D: KYC facts (**v2**) | Choose official pages from AMFI, SEBI and a KYC registration agency. Curate general facts: documents needed, what each KYC status means, how to update details. Check figures and labels as for set B. Record which pages were checked |
-| **P2.10** Fund process questions pass the guard (**v2**) | "How long does redemption take for HDFC Liquid Fund?" is refused as advice today (F9). Fix as for F4, and add such questions to the must-pass set |
+| **P2.9** Set D: KYC facts (**v2**) | **Done 1 Jan 2027:** 15 facts from AMFI's KYC page and SEBI's KYC FAQ, in `data/kyc.yaml`. Choose official pages from AMFI, SEBI and a KYC registration agency. Curate general facts: documents needed, what each KYC status means, how to update details. Check figures and labels as for set B. Record which pages were checked |
+| **P2.10** Fund process questions pass the guard (**v2**) | **Done 1 Jan 2027:** 30 of 30 visible and 6 of 6 held out pass. |
+| *(original task)* | "How long does redemption take for HDFC Liquid Fund?" is refused as advice today (F9). Fix as for F4, and add such questions to the must-pass set |
 | **P2.8** Product names | Recognise delivery, intraday, F&O, MTF, SIP and their common spellings. List other brokers and fund houses (GAP-05) |
 
 ### Set B: facts to curate
@@ -241,8 +242,8 @@ The NSE transaction charge is 0.00307% on the pricing page and 0.00297% in the h
 - [x] 100% of facts carry a link, a date and a set
 - [x] The DP charge conflict is detected and reported
 - [x] Deleting a required phrase from a saved page blocks the refresh
-- [ ] The three KYC questions from finding F9 return a cited KYC fact, or "not covered" naming the KYC pages searched (**v2**)
-- [ ] At least 30 fund process questions, such as redemption time, pass the guard: 0 wrongly refused (**v2**)
+- [x] The three KYC questions from finding F9 return a cited KYC fact, or "not covered" naming the KYC pages searched (**v2**)
+- [x] At least 30 fund process questions, such as redemption time, pass the guard: 0 wrongly refused (**v2**)
 
 **To show:** "Why was I charged when I sold shares?" returns the DP charge fact with its source. BoloSIP refused this question.
 

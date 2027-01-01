@@ -8,12 +8,13 @@ from datetime import date
 from pathlib import Path
 
 from evals import retrieval_eval as bolosip
-from supportdesk.corpus import fees
-from supportdesk.corpus.search import Ask, Miss, search
+from supportdesk.corpus import fees, kyc
+from supportdesk.corpus.search import Ask, Found, Miss, search
 from supportdesk.ported.bolosip.retriever import Retriever
 
 ROOT = Path(__file__).parents[1]
 FEE_SETS = ("fees", "fees_holdout", "fees_fresh")
+KYC_SETS = ("kyc", "kyc_holdout", "kyc_fresh")
 SCHEME_SETS = ("facts", "paraphrases", "general", "holdout", "holdout2")
 ANSWERS = ("not_covered", "clarify")
 
@@ -51,6 +52,19 @@ def fee_scores(today: date) -> list[Score]:
     return scores
 
 
+def kyc_scores(today: date) -> list[Score]:
+    corpus = fees.load(ROOT / "data", "kyc")
+    scores = []
+    for name in KYC_SETS:
+        score = Score(name)
+        for row in bolosip.load(name):
+            found = kyc.search(corpus, row["question"], config=ROOT / "config", today=today)
+            got = found.fact.topic if isinstance(found, Found) else "not_covered"
+            score.add(row["id"], got in row["expect"], got != "not_covered")
+        scores.append(score)
+    return scores
+
+
 def scheme_scores() -> tuple[str, list[Score]]:
     retriever = Retriever(mode=os.environ.get("BOLOSIP_RETRIEVER", "bm25"))
     scores = []
@@ -72,9 +86,9 @@ def scheme_scores() -> tuple[str, list[Score]]:
 def report(today: date) -> tuple[list[str], bool]:
     """The lines of the report, and whether it passes: no fee question may go wrong."""
     backend, schemes = scheme_scores()
-    fee = fee_scores(today)
+    fee = fee_scores(today) + kyc_scores(today)
     lines = [
-        f"Scheme search: {backend}. Fees are found by name. No LLM.",
+        f"Scheme search: {backend}. Fees and KYC facts are found by name. No LLM.",
         "",
         "| Set | Correct | Safe miss | **Wrong** | In the top 3 |",
         "|---|---|---|---|---|",

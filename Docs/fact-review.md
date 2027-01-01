@@ -1,6 +1,6 @@
 # Facts for Darshan to check
 
-Two decisions are needed before these facts can be used live. Prepared on 20 Dec 2026.
+Decisions are needed before these facts can be used live. Prepared on 20 Dec 2026.
 
 ## 1. Groww fee facts (task D5)
 
@@ -106,3 +106,40 @@ The daily refresh has been blocked since 9 Dec 2026, because 23 "stable" facts c
 **Decision (1 Jan 2027): Darshan accepted all 23.** The pages were read again that day. The 23 changes were word for word the ones reviewed here, and no other stable fact had changed.
 
 **Suggestion was: accept all 23.** Groww's scheme page is the source we cite for a fund's managers, the changes follow one pattern, and two of the three are confirmed by HDFC. The alternative is to accept only the confirmed two, but then our answer would differ from the page it links to.
+
+## 3. KYC facts (task D5, extended)
+
+There are 15 KYC facts from two official pages, read on 1 Jan 2027. As for the fees, a program confirmed that each fact's key phrases are on its page; please check that each sentence says what the page says.
+
+When all are right, set `approved: true` in [data/kyc.yaml](../data/kyc.yaml), or tell Claude. Until then the app runs only in rehearsal mode.
+
+### [AMFI: Know Your Customer (KYC)](<https://www.amfiindia.com/investor/knowYourCustomer>)
+
+| # | Fact |
+|---|---|
+| K1 | KYC (Know Your Customer) establishes an investor's identity and address through documents such as a photo ID like a PAN card, a proof of address and an in-person verification. AMFI notes that KYC is mandatory under the Prevention of Money Laundering Act, 2002. |
+| K2 | AMFI says KYC is mandatory for every mutual fund investment, whatever the amount, whether it is a lump sum, a SIP, an STP or a switch. |
+| K3 | To complete KYC, the filled KYC form with proof of identity, proof of address and the account opening form can be submitted at any Point of Service or Investor Service Centre of any mutual fund. An in-person verification must also be completed and certified on the KYC form. |
+| K4 | AMFI says the documents accepted as proof of identity and proof of address are listed on the KYC form itself. Copies must be attested, or self-attested copies can be submitted with the originals shown for verification. |
+| K5 | Under uniform KYC, an investor completes KYC only once, and the details are shared with other intermediaries such as mutual funds, stock brokers and depository participants. Any change to the KYC details must still be updated with an intermediary where the investor holds an account. |
+| K6 | Each mutual fund also asks individuals for additional KYC details: gross annual income, occupation, politically exposed person status and any tax residency outside India. Income is asked for as a slab, and no proof of income is needed. |
+| K7 | Individuals update their KYC details by submitting a KYC Change Request form at any Point of Service or Investor Service Centre of any mutual fund. |
+| K8 | After KYC, the Central KYC Registry gives the investor a 14-digit identification number, which is quoted when opening an account with any financial intermediary. |
+| K9 | When a minor turns 18, they must complete KYC in their own name and submit a Minor Attaining Majority form to each mutual fund before they can transact further. |
+
+### [SEBI: FAQs on KYC norms for the securities market (May 2024)](<https://www.sebi.gov.in/sebi_data/faqfiles/may-2024/1715694256793.pdf>)
+
+| # | Fact |
+|---|---|
+| K10 | A KYC Registration Agency (KRA) is a SEBI-registered intermediary that keeps the KYC records of clients for the securities market. The intermediary does the first KYC and uploads it to the KRA. |
+| K11 | SEBI says a KYC record is validated when the KRA has verified its PAN, name, address, mobile number and email with official databases, and the PAN-Aadhaar link has also been verified. A validated record can be used with another intermediary without doing KYC again. |
+| K12 | SEBI says clients whose KYC details cannot be verified by the KRA are not allowed to transact further until the details are verified. Each KRA shows the KYC statuses and what they mean on its website, where clients can check their own status. |
+| K13 | SEBI says clients who existed on 31 March 2024 and whose KYC details cannot be verified may still exit existing investments, such as by redemption, subject to checks by the intermediary. |
+| K14 | SEBI says a client whose PAN-Aadhaar link is not verified may still transact with their existing intermediary if the PAN is valid, but their KYC record cannot be used with other intermediaries. After linking PAN and Aadhaar, the client should inform the intermediary or update it on the KRA portal. |
+| K15 | SEBI says KYC complaints raised on its SCORES system are to be resolved within 21 days of receipt. |
+
+### Left out on purpose
+
+- **KYC registration agency pages**, such as NDML's list of KYC statuses. Brief v2 allows AMC, AMFI, SEBI and Groww pages only, and SEBI's FAQ covers the "on hold" case.
+- **HDFC Mutual Fund's KYC FAQs.** HDFC's site refuses automated reading, so the daily check could never confirm them.
+- **How long KYC takes, KYC fees, and the steps inside Groww's app.** No allowed page states them, so these questions get "not covered", naming the two pages searched.

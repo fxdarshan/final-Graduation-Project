@@ -95,14 +95,25 @@ def test_SC_1_a_pan_reaches_neither_the_database_nor_the_log_nor_the_screen(tmp_
     assert "ABCDE1234F" not in caplog.text + page + shown
 
 
-def test_D5_unapproved_facts_cannot_go_live(tmp_path, monkeypatch):
-    real = fees.load(Path(__file__).parents[1] / "data")
-    for approved in (True, False):
-        corpus = replace(real, approved=approved)
-        monkeypatch.setattr(fees, "load", lambda data, corpus=corpus: corpus)
-        if approved:
-            with make(tmp_path, PUBLISH_MODE="live") as client:
-                assert client.get("/api/health").json()["fee_facts"] >= 30
-        else:
-            with pytest.raises(fees.CorpusError, match="not approved"):
-                make(tmp_path, PUBLISH_MODE="live").__enter__()
+@pytest.mark.parametrize("unapproved", [None, "fees", "kyc"])
+def test_D5_unapproved_facts_cannot_go_live(tmp_path, monkeypatch, unapproved):
+    data = Path(__file__).parents[1] / "data"
+    real = {name: fees.load(data, name) for name in ("fees", "kyc")}
+
+    def load(folder, name="fees"):
+        return replace(real[name], approved=name != unapproved)
+
+    monkeypatch.setattr(fees, "load", load)
+    if unapproved is None:
+        with make(tmp_path, PUBLISH_MODE="live") as client:
+            facts = client.get("/api/health").json()["curated_facts"]
+        assert facts["fees"]["count"] >= 30 and facts["kyc"]["count"] >= 15
+    else:
+        with pytest.raises(fees.CorpusError, match=f"data/{unapproved}.yaml is not approved"):
+            make(tmp_path, PUBLISH_MODE="live").__enter__()
+
+
+def test_rehearsal_mode_runs_with_unapproved_facts(tmp_path):
+    with make(tmp_path) as client:
+        facts = client.get("/api/health").json()["curated_facts"]
+    assert facts["kyc"] == {"count": 15, "approved": False, "oldest": "2027-01-01"}
