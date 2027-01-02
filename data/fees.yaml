@@ -265,10 +265,10 @@ facts:
     products: [delivery, intraday]
     key: exchange.transaction.nse.equity
     value: "0.00307%"
-    text: "For stocks, the exchange transaction charge is 0.00307% on NSE, on both buying and selling. On BSE it is 0.00375% for most stock groups, and higher for some."
+    text: "For stocks, the exchange transaction charge is 0.00307% on NSE, on both buying and selling. On BSE the rate depends on the stock group."
     source: pricing
     show:
-      - ["Exchange Transaction charge", "NSE: 0.00307%", "BSE: 0.00375%", "NSE: 0.00307%", "BSE: 0.00375%"]
+      - ["Exchange Transaction charge", "NSE: 0.00307%", "BSE: 0.003%", "NSE: 0.00307%", "BSE: 0.003%"]
       - ["BSE Equity exchange transaction charges", "R, SS, ST, ZP (1%)", "(0.00375%)"]
   - id: exchange_charge_futures
     topic: exchange_charge
@@ -283,17 +283,17 @@ facts:
     products: [options]
     key: exchange.transaction.nse.options
     value: "0.03503%"
-    text: "For equity options, Groww lists an exchange transaction charge of 0.03503% of the premium on NSE and 0.0325% on BSE, on both buying and selling."
+    text: "For equity options, Groww lists an exchange transaction charge of 0.03503% of the premium on NSE and 0.0355% on BSE, on both buying and selling."
     source: pricing_fno
-    show: [["Exchange Transaction charge", "NSE: 0.03503% (on premium)", "BSE: 0.0325% (on premium)"]]
+    show: [["Exchange Transaction charge", "NSE: 0.03503% (on premium)", "BSE: 0.0355% (on premium)"]]
   - id: ipft_equity
     topic: investor_protection
     products: [delivery, intraday]
     key: exchange.ipft.nse.equity
-    value: "0.0001%"
-    text: "For stocks, Groww lists an NSE Investor Protection Fund Trust charge of 0.0001%, on both buying and selling."
+    value: "0.0000001%"
+    text: "For stocks, Groww lists an NSE Investor Protection Fund Trust charge of 0.0000001%, on both buying and selling."
     source: pricing
-    show: [["Investor Protection Fund Trust charge", "NSE: 0.0001%", "NSE: 0.0001%"]]
+    show: [["Investor Protection Fund Trust charge", "NSE: 0.0000001%", "NSE: 0.0000001%"]]
 
   # Statutory ---------------------------------------------------------------------------------
   - id: stt_delivery

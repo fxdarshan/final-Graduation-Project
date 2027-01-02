@@ -406,7 +406,6 @@ The NSE transaction charge is 0.00307% on the pricing page and 0.00297% in the h
 **Still open:**
 
 - **The live model.** There is no `GROQ_API_KEY` yet, so classifying and model wording are tested only with a stand-in. Without a key the pulse uses fixed wording from `config/theme_points.yaml`, and new reviews wait to be classified.
-- **Three stored Groww fees no longer match the pricing page** (2 Jan): `exchange_charge_equity`, `ipft_equity` and `exchange_charge_options`. The explainers don't use them. A person corrects `data/fees.yaml`.
 - **Five explainer topics have too few official pages:** MTF, subscription and account charges have one; bank charges and withdrawals have none. The pulse names them without an explainer.
 - **The weekly schedule** is phase 8. A run is started by hand until then.
 
