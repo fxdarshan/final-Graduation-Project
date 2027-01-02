@@ -76,26 +76,55 @@ def create(
     facts: Mapping[str, str] = {},
     env: Mapping[str, str] = os.environ,
 ) -> str:
-    """Store one action. An older pending action for the same subject becomes void (GAP-21)."""
+    """Store one action in a transaction of its own."""
+    with transaction(db):
+        return add(
+            db, type_, subject_id, version, payload,
+            mode=mode, destination_key=destination_key, facts=facts, env=env,
+        )  # fmt: skip
+
+
+def add(
+    db: sqlite3.Connection,
+    type_: str,
+    subject_id: str,
+    version: int,
+    payload: Mapping[str, str],
+    *,
+    mode: str,
+    destination_key: str,
+    facts: Mapping[str, str] = {},
+    env: Mapping[str, str] = os.environ,
+) -> str:
+    """Store one action inside the caller's transaction. An older pending action for the same
+    subject becomes void (GAP-21)."""
     action_id = f"A-{uuid.uuid4().hex[:12]}"
     payload = dict(payload)
     if type_ in ("pulse_to_doc", "explainer_to_doc"):  # the entry can be found in the Doc later
         payload["text"] = f"{payload['text'].rstrip()}\nRef: {reference(action_id)}"
     digest = payload_hash(type_, payload, destination_key, version, mode, env)
-    with transaction(db):
-        db.execute(
-            "UPDATE actions SET status = 'void'"
-            " WHERE type = ? AND subject_id = ? AND status = 'pending'",
-            (type_, subject_id),
-        )
-        db.execute(
-            "INSERT INTO actions VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?)",
-            (action_id, type_, subject_id, version, mode, destination_key,
-             json.dumps(payload, ensure_ascii=False), digest, now()),
-        )  # fmt: skip
-        for fact_id, fact_hash in facts.items():
-            db.execute("INSERT INTO action_facts VALUES (?, ?, ?)", (action_id, fact_id, fact_hash))
+    db.execute(
+        "UPDATE actions SET status = 'void'"
+        " WHERE type = ? AND subject_id = ? AND status = 'pending'",
+        (type_, subject_id),
+    )
+    db.execute(
+        "INSERT INTO actions VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?)",
+        (action_id, type_, subject_id, version, mode, destination_key,
+         json.dumps(payload, ensure_ascii=False), digest, now()),
+    )  # fmt: skip
+    for fact_id, fact_hash in facts.items():
+        db.execute("INSERT INTO action_facts VALUES (?, ?, ?)", (action_id, fact_id, fact_hash))
     return action_id
+
+
+def mark_written(db: sqlite3.Connection, action_id: str) -> None:
+    """A pulse that is in the Doc is published, so a later version is titled "Revised"."""
+    db.execute(
+        "UPDATE pulses SET status = 'published' WHERE status != 'void' AND pulse_id ="
+        " (SELECT subject_id FROM actions WHERE action_id = ? AND type = 'pulse_to_doc')",
+        (action_id,),
+    )
 
 
 def still_valid(
@@ -233,6 +262,8 @@ def resolve_unknown(db: sqlite3.Connection, action_id: str, *, present: bool) ->
             (state, now(), "checked_by_approver", action_id),
         )
         db.execute("UPDATE actions SET status = ? WHERE action_id = ?", (state, action_id))
+        if present:
+            mark_written(db, action_id)
     return state
 
 

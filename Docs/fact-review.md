@@ -25,7 +25,7 @@ When all are right, set `approved: true` in [data/fees.yaml](../data/fees.yaml),
 | 6 | Groww's trading API costs ₹499 per month plus GST. |
 | 7 | Groww charges ₹20 per executed transaction when a derivative is settled by physical delivery. |
 | 8 | For equity futures, Groww lists an exchange transaction charge of 0.00173% on NSE and 0% on BSE, on both buying and selling. |
-| 9 | For equity options, Groww lists an exchange transaction charge of 0.03503% of the premium on NSE and 0.0325% on BSE, on both buying and selling. |
+| 9 | For equity options, Groww lists an exchange transaction charge of 0.03503% of the premium on NSE and 0.0355% on BSE, on both buying and selling. |
 
 ### [Groww: pricing for stocks](<https://groww.in/pricing>)
 
@@ -41,8 +41,8 @@ When all are right, set `approved: true` in [data/fees.yaml](../data/fees.yaml),
 | 17 | Groww charges ₹20 per ISIN for each pledge or unpledge order. |
 | 18 | Groww's DDPI charge is ₹100 plus GST. |
 | 19 | GST is 18% of Groww's fees and some other charges, not of your trade value or profit. It applies to brokerage, DP charges, exchange transaction charges, SEBI turnover charges, delayed payment charges and auto square-off charges, among others. |
-| 20 | For stocks, the exchange transaction charge is 0.00307% on NSE, on both buying and selling. On BSE it is 0.00375% for most stock groups, and higher for some. |
-| 21 | For stocks, Groww lists an NSE Investor Protection Fund Trust charge of 0.0001%, on both buying and selling. |
+| 20 | For stocks, the exchange transaction charge is 0.00307% on NSE, on both buying and selling. On BSE the rate depends on the stock group. |
+| 21 | For stocks, Groww lists an NSE Investor Protection Fund Trust charge of 0.0000001%, on both buying and selling. |
 
 ### [Groww: pricing for mutual funds](<https://groww.in/pricing/mutual-funds>)
 

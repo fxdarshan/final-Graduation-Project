@@ -61,6 +61,48 @@ def add_question(
     return question_id
 
 
+def save_review(
+    db: sqlite3.Connection,
+    text: SafeText,
+    *,
+    review_key: str,
+    match_key: str,
+    route: Literal["play", "csv", "pulse_export"],
+    rating: int,
+    review_date: date,
+    app_version: str | None = None,
+    language: str | None = None,
+) -> Literal["added", "updated", "known", "erased"]:
+    """Store a review inside the caller's transaction. If its author changed the text or rating,
+    the row is updated and its theme and fee tags are removed, so it is read again."""
+    _require_safe(text)
+    erased = "SELECT 1 FROM erasures WHERE subject_type = 'review' AND subject_id = ?"
+    if db.execute(erased, (review_key,)).fetchone():
+        return "erased"
+    old = db.execute(
+        "SELECT text, rating FROM reviews WHERE review_key = ?", (review_key,)
+    ).fetchone()
+    if old and (old["text"], old["rating"]) == (text.value, rating):
+        return "known"
+    if old:
+        db.execute("DELETE FROM assignments WHERE review_key = ?", (review_key,))
+        db.execute("DELETE FROM review_fee_tags WHERE review_key = ?", (review_key,))
+        db.execute(
+            "UPDATE reviews SET text = ?, rating = ?, match_key = ?, review_date = ?, language = ?,"
+            " app_version = ?, was_redacted = ? WHERE review_key = ?",
+            (text, rating, match_key, review_date.isoformat(), language, app_version,
+             int(bool(text.kinds)), review_key),
+        )  # fmt: skip
+        return "updated"
+    db.execute(
+        "INSERT INTO reviews (review_key, match_key, route, rating, text, review_date,"
+        " app_version, language, was_redacted, ingested_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        (review_key, match_key, route, rating, text, review_date.isoformat(), app_version,
+         language, int(bool(text.kinds)), now()),
+    )  # fmt: skip
+    return "added"
+
+
 def add_review(
     db: sqlite3.Connection,
     text: SafeText,

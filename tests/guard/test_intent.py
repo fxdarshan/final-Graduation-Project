@@ -111,3 +111,18 @@ def test_every_stored_fact_passes_the_strict_check():
     assert len(facts) == 334
     assert [f["id"] for f in facts if guard.advice_or_returns(f["text"])] == []
     assert [f["id"] for f in facts if guard.personal_data(f["text"])] == []
+
+
+@pytest.mark.parametrize(
+    ("text", "advice"),
+    [
+        ("Buy more shares now because today", True),
+        ("Sell your holdings before Friday", True),
+        ("Fine. Buy this fund", True),
+        ("To sell your shares, open the app.", False),
+        ("Show buy and sell charges", False),
+        ("The fee applies when you sell all units.", False),
+    ],
+)
+def test_a_bare_command_to_trade_is_advice(text, advice):
+    assert ("advice" in guard.advice_or_returns(text)) is advice

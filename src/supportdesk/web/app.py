@@ -26,7 +26,8 @@ from supportdesk.response.worker import Worker
 from supportdesk.store.db import FILE, connect, open_database
 from supportdesk.store.erase import rescan
 from supportdesk.store.volume import record_start
-from supportdesk.web import access, gate_routes, questions
+from supportdesk.web import access, gate_routes, questions, weekly_routes
+from supportdesk.weekly import run as weekly
 
 DISCLAIMER = "Facts-only. No investment advice."
 HOME = f"""<!doctype html>
@@ -63,6 +64,7 @@ def prepare_database(settings: Settings) -> bool:
     return True
 
 
+STOP_SECONDS = 30
 FACT_FILES = ("fees", "kyc")  # data/fees.yaml and data/kyc.yaml
 
 
@@ -108,14 +110,26 @@ def create_app(settings: Settings, load_model: Callable[..., Any] = embedder.loa
             lambda: Knowledge.load(settings.root, app.state.facts, model=app.state.model)
         )
         app.state.worker = Worker(settings.data_dir, app.state.knowledge, app.state.llm)
-        task = None
+        # A mistake in config/explainers.yaml stops the app, like one in the facts.
+        app.state.weekly = weekly.Runner(
+            settings.data_dir,
+            weekly.Tools.load(app.state.knowledge, app.state.llm, settings.review_salt),
+        )
+        tasks = []
         if app.state.database:
             await recover_actions(app)
-            task = asyncio.create_task(app.state.worker.run_forever())
+            tasks = [
+                asyncio.create_task(app.state.worker.run_forever()),
+                asyncio.create_task(app.state.weekly.run_forever()),
+            ]
         try:
             yield
         finally:
-            if task:
+            if tasks:
+                app.state.weekly.stop()  # finishes the stage under way; the rest waits
+                with contextlib.suppress(TimeoutError):
+                    await asyncio.wait_for(asyncio.shield(tasks[1]), STOP_SECONDS)
+            for task in tasks:
                 task.cancel()
                 with contextlib.suppress(asyncio.CancelledError):
                     await task
@@ -168,6 +182,7 @@ def create_app(settings: Settings, load_model: Callable[..., Any] = embedder.loa
         Route("/api/session", access.sign_out, methods=["DELETE"]),
         *questions.ROUTES,
         *gate_routes.ROUTES,
+        *weekly_routes.ROUTES,
     ]
     if settings.trials:
         routes += [

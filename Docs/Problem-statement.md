@@ -379,7 +379,7 @@ An illustration of the target output, written from pages read on 20 Dec 2026. Th
 > - A DP charge of ₹20 applies: ₹3.5 to the depository and ₹16.5 to Groww. The depository part is ₹3.25 for women. [1]
 > - The DP charge applies per sell order, so two separate orders are charged twice. [2]
 > - Securities Transaction Tax (STT) is 0.1% of the sale value. [1]
-> - The exchange transaction charge is 0.00307% on NSE or 0.00375% on BSE. [1]
+> - The exchange transaction charge is 0.00307% on NSE. On BSE the rate depends on the stock group. [1]
 > - GST of 18% is added to brokerage, DP charges and exchange transaction charges. [1]
 >
 > Sources: [1] [Groww pricing](https://groww.in/pricing) · [2] [Groww help: DP charges](https://groww.in/help/stocks,-f&o,-ipo-&-mtf/searchable/are-dp-charges-per-stock-or-per-order) · Last checked: 20 Dec 2026

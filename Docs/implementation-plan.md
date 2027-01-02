@@ -52,7 +52,7 @@ flowchart LR
 | **2. Corpus** | Groww fee and KYC questions get cited facts | Tue 29 Dec | **Fee facts built. D4 done; waits for D5** ([review sheet](fact-review.md)). KYC facts (**v2**) built, wait for D5 |
 | **3. Response loop** | Questions become reviewed drafts, through the orchestrator, Agentic RAG and reviewer agents | Sat 2 Jan | **Built, in review.** Still open: key matching by similarity and its limits (needs the model), Compliance's LLM second opinion |
 | **4. Approval gate** | Nothing is written without approval | Mon 4 Jan | **Built, in review.** Waits for one real append to the scratch Doc, approved by Darshan |
-| **5. Weekly loop** | Reviews become a pulse and an explainer | Thu 7 Jan | Not started |
+| **5. Weekly loop** | Reviews become a pulse and an explainer | Thu 7 Jan | **Built, in review.** Still open: sorting new reviews with the live model, and the original `PULSE_SALT` |
 | **6. Connection** | Each loop feeds the other | Fri 8 Jan | Not started |
 | **7. Interface** | The five views | Sat 9 Jan | Not started |
 | **8. Go live** | Hosted, scheduled, writing to the real Doc | Sun 10 Jan | Not started |
@@ -381,14 +381,33 @@ The NSE transaction charge is 0.00307% on the pricing page and 0.00297% in the h
 
 **Exit checklist**
 
-- [ ] The loop runs three times on stored weeks and reaches "waiting for approval" with no help
-- [ ] The pulse is 250 words or fewer in all three, including the longest case
-- [ ] Every count has a window, and its evidence rows add up to it
-- [ ] Re-running W50 gives the same three top themes as the published pulse
-- [ ] On the 51 labelled reviews, fee confusion agrees with the hand label at least 85% of the time
-- [ ] A week with no fee confusion says so
-- [ ] Stopping the run at each stage and restarting gives the same result
-- [ ] Tokens used per run are recorded and fit the Monday allowance
+- [x] The loop runs three times on stored weeks and reaches "waiting for approval" with no help
+- [x] The pulse is 250 words or fewer in all three, including the longest case
+- [x] Every count has a window, and its evidence rows add up to it
+- [x] Re-running W50 gives the same three top themes as the published pulse
+- [x] On the 51 labelled reviews, fee confusion agrees with the hand label at least 85% of the time
+- [x] A week with no fee confusion says so
+- [x] Stopping the run at each stage and restarting gives the same result
+- [ ] Tokens used per run are recorded and fit the Monday allowance. Recorded: yes. The fit needs one run with the live model
+
+**Built 2 Jan 2027** in `src/supportdesk/weekly/`, with the routes in `web/weekly_routes.py` and tests in `tests/weekly/` (invented reviews only).
+
+**Measured on the stored reviews** (W48, W49 and W50, run on a copy of the database, model off):
+
+| Check | Result |
+|---|---|
+| Reviews loaded from Pulse | 12,414 of 12,414, with their ids |
+| Status after each run | Complete, items waiting for approval, no help |
+| Words in each pulse | 190, 190 and 197. The longest invented case is cut to 250 or fewer with its quotes whole |
+| W50 top three | The same themes, shares and ratings as the published pulse |
+| Fee confusion, the 51 labelled reviews | 47 agree (92.2%). Always answering "no" would give 73%. The labels were read before the rules were written |
+| Fee confusion, 60 unseen reviews | 57 agree (95%). Always answering "no" would give 88%. It found 5 of the 7 confused ones |
+
+**Still open:**
+
+- **The live model.** W50 ran twice with Groq on 2 Jan. The first try (16,514 tokens) failed: the model kept choosing a 31-word quote, and the limit is 25. The second (10,614 tokens, 206 words) passed every check. Rejected model text now falls back to the fixed wording, and the run says so. Sorting new reviews into themes has not been tried live; W50's reviews already had themes.
+- **Five explainer topics have too few official pages:** MTF, subscription and account charges have one; bank charges and withdrawals have none. The pulse names them without an explainer.
+- **The weekly schedule** is phase 8. A run is started by hand until then.
 
 **To show:** start a run for a stored week and watch it arrive at four items waiting for approval.
 

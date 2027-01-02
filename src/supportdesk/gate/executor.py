@@ -112,6 +112,8 @@ async def execute(
             (outcome.state, now(), outcome.code, outcome.external_ref, action_id),
         )
         db.execute("UPDATE actions SET status = ? WHERE action_id = ?", (outcome.state, action_id))
+        if outcome.state == "done":
+            actions.mark_written(db, action_id)
     event("action", type=action["type"], state=outcome.state, code=outcome.code)
     return outcome.state
 

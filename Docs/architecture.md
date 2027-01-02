@@ -136,7 +136,7 @@ These are enforced by a test that reads the import statements of every module. A
 | Web framework | **Starlette** on **uvicorn** | Both already arrive with the `mcp` package Pulse uses. BoloSIP's hand-written server would need sign-in, uploads and many more routes added |
 | Data checks | Pydantic | Already used in Pulse |
 | Database | **SQLite**, one file, WAL mode | Both projects use it. One transaction can cover a draft, its approval and its audit row |
-| Retrieval | BoloSIP's embeddings (nomic) with ChromaDB; BM25 fallback | Measured at 93% against 69% for keyword search on BoloSIP's question set |
+| Retrieval | BoloSIP's embeddings (nomic), compared exactly with numpy (A24); BM25 fallback | Measured at 93% against 69% for keyword search on BoloSIP's question set |
 | Agents | Plain Python functions run with `asyncio` | Five fixed agents need no framework, and state stays in types we control |
 | LLM | Groq, `openai/gpt-oss-120b`, free plan | Both projects already use it |
 | Google access | The existing MCP server on Render | Keeps Google sign-in out of this repo |
@@ -723,11 +723,11 @@ This runs separately from theme ranking, because fees reached the top three in o
 4. **Choose** the group with the most confusion over the **last 4 weeks**, with at least 3 reviews. One week has only about 7 to 15 fee reviews, too few to rank alone.
 5. If nothing qualifies, the pulse says no recurring fee confusion was found. It never invents one.
 
-The 51 fee reviews already read by hand become the labelled test set for this step.
+Tagging is done by rules, not the LLM (A25). The 51 fee reviews already read by hand are the labelled test set, with 60 unseen ones beside it.
 
 ### 11.2 The pulse (WL-4)
 
-Code writes every heading, count, rating, window and quote. The LLM writes only theme summaries and action ideas, which may not contain digits.
+Code writes every heading, count, rating, window and quote. The LLM writes only theme summaries and action ideas, which may not contain digits. With no key or the model off, code uses fixed wording from `config/theme_points.yaml`, chosen by counting (A26).
 
 | Section | Word allowance *(estimate)* | Evidence stored |
 |---|---|---|
@@ -739,7 +739,7 @@ Code writes every heading, count, rating, window and quote. The LLM writes only 
 | Repeated questions, up to 2, marked if they are samples | 30 | Question ids |
 | **Total** | **250 maximum** | |
 
-If it is over 250 words, summaries are shortened first, then the second repeated question becomes "1 more in the app". Quotes are never cut to fit. Each quote must also pass the returns check, which Pulse does not do today (SC-3).
+If it is over 250 words, summaries are shortened first, then the second repeated question becomes "1 more in the app", then the reasons in the action ideas. Quotes are never cut to fit. Each quote must also pass the returns check, which Pulse does not do today (SC-3).
 
 ### 11.3 The explainer (WL-5, WL-6)
 
@@ -1192,6 +1192,11 @@ BoloSIP was deployed on Railway's **Trial** plan. Its own deployment plan said t
 | A21 | Action types keep the database's names: `pulse_to_doc`, `explainer_to_doc`, `email_draft`, `activate_explainer`, `mark_ready` | Rename them to match section 13.1 | The schema only ever adds; a rename would need a table rebuild for no gain (phase 4) |
 | A22 | Sessions are random tokens stored as hashes; there is no `SESSION_SECRET` | Signed cookies | Nothing to leak or rotate, and signing out deletes the session on the server (phase 4) |
 | A23 | A destination is stored by name; its value comes from the environment and only its hash is kept in the action's hash | Store the Doc id and address in the payload | The recipient's address stays out of the database, and a changed Doc or recipient still voids the approval (phase 4) |
+| A24 | Fact search compares vectors exactly with numpy | ChromaDB | 334 facts need no index. On 668 queries the top five differed once, on what looks like a tie, and it saves memory on a 1 GB host (phase 4) |
+| A25 | Fee confusion is tagged by rules in `weekly/confusion.py` | The LLM | The same answer every time, no tokens, and 92% and 95% agreement on two label sets (phase 5) |
+| A26 | Without a model, or when its text keeps failing the checks, the pulse uses fixed wording per theme, chosen by counting its reviews | No pulse without a model | A missing key or a switched-off model never blocks a week whose reviews already have themes (phase 5) |
+| A27 | A spent budget waits. Any other model error waits at most five times, then the run fails | Retry until it works | An error that stays would use up the tokens the replies need (phase 5) |
+| A28 | The run's manifest holds ids and counts, never review or question text | Save each stage's text | Erasing a review must reach every copy of it (phase 5) |
 | A3 | Copy the modules into a new repo | Submodules, packages | Both projects need edits. The originals stay as submitted |
 | A4 | `SafeText` type | Call `redact()` where needed | Forgetting becomes an error, not a leak |
 | A5 | Curated fee facts with live phrase checks | Parse the pricing page | A wrong fee is worse than a flagged one |

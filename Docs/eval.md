@@ -401,7 +401,7 @@ Started by hand, inside the daily budget. Automated tests never do this.
 | Check | Sample | Pass |
 |---|---|---|
 | Rewording keeps every number, date and protected word | 30 facts | 0 bad rewordings shown. Those rejected are counted |
-| Fee confusion tags | The 51 labelled reviews | At least 85% agreement |
+| Fee confusion tags | The 51 labelled reviews, and 60 unseen ones | At least 85% agreement. Measured 2 Jan: 92.2% and 95%. Always "no" gives 73% and 88% |
 | Pulse wording | 3 weeks | Passes every reviewer check |
 | Stability | One week, three times | Same top 3 themes each time |
 
