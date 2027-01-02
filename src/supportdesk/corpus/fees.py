@@ -114,6 +114,7 @@ class FeeCorpus:
     statements: tuple[Statement, ...]
     checks: tuple[Check, ...]
     approved: bool
+    checked: dict[str, date] = field(default_factory=dict)  # source key: when it last agreed
 
     def current(self, today: date) -> list[Fact]:
         """One fact per key: the newest that has started, without undecided conflicts."""
@@ -219,7 +220,12 @@ def build(raw: dict[str, Any], seen: dict[str, date] | None = None) -> FeeCorpus
         raise CorpusError("; ".join(problems))
     checks = [c for c in checks if c.show]
     return FeeCorpus(
-        tuple(facts), sources, tuple(statements), tuple(checks), raw["approved"] is True
+        tuple(facts),
+        sources,
+        tuple(statements),
+        tuple(checks),
+        raw["approved"] is True,
+        {key: (seen or {}).get(key, raw["checked_on"]) for key in sources},
     )
 
 

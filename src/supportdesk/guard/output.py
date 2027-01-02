@@ -14,6 +14,7 @@ _ADVICE = intent._any(
     r"\s+(?:\w+\s+){0,2}(?:buy|sell|invest|hold|exit|switch|redeem|avoid)\b",
     r"\b(?:we|i)\s+(?:would\s+)?(?:recommend|suggest|advise)\b|\bconsider\s+(?:buying|selling|investing|switching|holding)\b",
     r"\b(?:do\s+not|don't|never|always|please)\s+(?:buy|sell|invest)\b|\b(?:buy|sell|invest)\s+(?:now|today|immediately)\b",
+    r"(?:^|[.!?:;]\s+)(?:buy|sell)\s+(?:more|your|this|these|those|some|all)\b",  # a bare command
     r"\b(?:avoid|stay\s+away\s+from)\s+(?:this|that|these|such)\s+(?:stock|share|fund|scheme)s?\b",
     r"\b(?:great|excellent|solid|strong|attractive)\s+(?:investment|buy|returns?|fund|stock)\b",
 )

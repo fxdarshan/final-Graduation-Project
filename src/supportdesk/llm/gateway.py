@@ -52,6 +52,7 @@ class Task:
     seconds: float
     max_tokens: int = 1_500
     quotes: bool = False  # the reply repeats customers' words, which may call a fee high
+    effort: str = ""  # empty: high for the weekly loop, low for replies
 
 
 class Busy(LLMError):
@@ -151,6 +152,12 @@ class Gateway:
     async def complete(
         self, task: Task, user: Text | Mapping[str, Text], schema: type[M]
     ) -> M | None:
+        return (await self.ask(task, user, schema))[0]
+
+    async def ask(
+        self, task: Task, user: Text | Mapping[str, Text], schema: type[M]
+    ) -> tuple[M | None, str]:
+        """The reply, or None and the reason. The weekly run waits for some reasons."""
         if reason := self.waiting_for():
             return self._fail(task, reason)
         parts = user if isinstance(user, Mapping) else {"text": user}
@@ -172,14 +179,15 @@ class Gateway:
             return self._fail(task, "daily_limit")
         except LLMError as exc:
             # These messages are written by the client and never repeat the input.
-            return self._fail(task, "model_missing" if "has no model" in str(exc) else "llm_error")
+            self._fail(task, "model_missing" if "has no model" in str(exc) else "llm_error")
+            return None, type(exc).__name__
         except Exception as exc:
             return self._fail(task, type(exc).__name__)
         if reason := self._bad_reply(task, parts, reply):
             return self._fail(task, reason)
         self.problem = None
         event("llm", task=task.name, outcome="ok", ms=round((time.monotonic() - start) * 1000))
-        return reply
+        return reply, "ok"
 
     def _not_allowed(self, parts: Mapping[str, Text]) -> str | None:
         for text in parts.values():
@@ -215,7 +223,7 @@ class Gateway:
             system=task.system + DATA_NOTE,
             user=data,
             schema=schema,
-            effort="high" if weekly else "low",
+            effort=task.effort or ("high" if weekly else "low"),
             max_tokens=task.max_tokens,
         )
 
@@ -223,9 +231,9 @@ class Gateway:
         self._http = httpx2.Client(headers={"Authorization": f"Bearer {self._key}"}, timeout=120)
         return self._http
 
-    def _fail(self, task: Task, reason: str) -> None:
+    def _fail(self, task: Task, reason: str) -> tuple[None, str]:
         if reason not in ("busy", "timeout"):
             self.problem = reason
         hint = {"setting": "llm.gateway.MODEL"} if reason == "model_missing" else {}  # BUD-08
         event("llm", task=task.name, outcome=reason, level=logging.WARNING, **hint)
-        return None
+        return None, reason

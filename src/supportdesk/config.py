@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import os
 from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 MODES = ("dry_run", "live")
@@ -23,6 +23,7 @@ class Settings:
     passcode_hash: str = ""  # from `python -m supportdesk.gate.auth`; empty means no sign-in
     public_host: str = ""  # the host name the app is served at; empty accepts any
     proxy_header: str = ""  # such as x-forwarded-for, only behind a trusted proxy
+    review_salt: str = field(default="", repr=False)  # PULSE_SALT, the same one Pulse used
     root: Path = Path(__file__).resolve().parents[2]  # holds data/ and config/
 
 
@@ -40,6 +41,7 @@ def load(env: Mapping[str, str] = os.environ) -> Settings:
         passcode_hash=env.get("APPROVER_PASSCODE_HASH", "").strip(),
         public_host=env.get("PUBLIC_HOST", "").strip().lower(),
         proxy_header=env.get("TRUSTED_PROXY_HEADER", "").strip().lower(),
+        review_salt=env.get("PULSE_SALT", "").strip(),
         publish_mode=mode,
         data_dir=Path(env.get("DATA_DIR", "data/local")),
         model_cache=Path(env.get("MODEL_CACHE", ".cache/models")),

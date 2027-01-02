@@ -76,6 +76,7 @@ facts:
       - ["Stock Trading:", "₹20 or 0.1%", "whichever is lower", "lower of ₹5 or 2.5%"]
     also_on:
       pricing: [["Equity Brokerage", "₹20", "0.1% per executed order", "minimum ₹5"]]
+      help_stocks: [["lower of ₹20 or 0.1%", "minimum charge is ₹5", "exceed 2.5%"]]
   - id: brokerage_fno
     topic: brokerage
     products: [futures, options]

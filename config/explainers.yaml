@@ -1,0 +1,110 @@
+# Explainers (architecture 11.3). Each bullet is one stored fact, word for word.
+#
+# tags: the confusion tags (weekly/confusion.py) this explainer answers.
+# cite: another official page that also states the whole fact. It must be under `also_on` for
+#   that fact in data/fees.yaml, where the daily check reads it. Needed because an explainer
+#   links to exactly two pages.
+# short_answer: the one fact reused in replies. keys: only the questions that fact answers;
+#   a key for another fee stops the app (GAP-01).
+# A topic with facts from fewer than two pages gets no explainer, and the pulse says so.
+topics:
+  sell_charges:
+    name: Charges when you sell shares
+    title: What is deducted when you sell shares
+    tags: [dp_charge, brokerage, statutory, unexplained]
+    bullets:
+      - fact: groww:dp_charge_delivery
+      - fact: groww:brokerage_equity
+        cite: help_stocks
+      - fact: law:stt_delivery
+      - fact: law:stamp_duty_delivery
+      - fact: law:sebi_turnover
+    short_answer: groww:dp_charge_delivery
+    keys: [fee.dp_charge.delivery]
+  fno_charges:
+    name: Futures and options charges
+    title: What is charged on futures and options trades
+    tags: [fno]
+    bullets:
+      - fact: groww:brokerage_fno
+      - fact: law:stt_futures
+      - fact: law:stt_options
+      - fact: groww:dp_charge_fno
+      - fact: law:stamp_duty_futures
+      - fact: law:stamp_duty_options
+    short_answer: groww:brokerage_fno
+    keys: [fee.brokerage.futures, fee.brokerage.options]
+  penalties:
+    name: Penalties and delayed payment charges
+    title: When penalties and delayed payment charges apply
+    tags: [penalty]
+    bullets:
+      - fact: groww:delayed_payment_equity
+      - fact: groww:auto_square_off
+      - fact: groww:auction
+      - fact: groww:delayed_payment_fno
+      - fact: groww:cash_shortfall
+    short_answer: groww:delayed_payment_equity
+    keys: [fee.delayed_payment.delivery, fee.delayed_payment.intraday]
+  mtf:
+    name: MTF charges
+    title: What MTF costs
+    tags: [mtf]
+    bullets:
+      - fact: groww:mtf_interest
+      - fact: groww:brokerage_mtf
+      - fact: groww:pledge
+    short_answer: groww:mtf_interest
+    keys: [fee.mtf_interest, fee.mtf_interest.mtf]
+  subscription:
+    name: Subscription charges
+    title: What the trading API costs
+    tags: [subscription]
+    bullets:
+      - fact: groww:api
+    short_answer: groww:api
+    keys: [fee.api]
+  account:
+    name: Account charges
+    title: What a Groww account costs
+    tags: [account]
+    bullets:
+      - fact: groww:account_maintenance
+      - fact: groww:account_opening
+      - fact: groww:ddpi
+    short_answer: groww:account_maintenance
+    keys: [fee.account_maintenance]
+  kyc:
+    name: KYC on hold
+    title: Why KYC can be on hold
+    tags: [kyc]
+    bullets:
+      - fact: kyc:kyc_not_verified
+      - fact: kyc:kyc_validated
+      - fact: kyc:pan_aadhaar
+      - fact: kyc:kyc_update
+      - fact: kyc:kyc_mandatory
+      - fact: kyc:kyc_complaint
+    short_answer: kyc:kyc_not_verified
+    keys: [kyc.kyc_status]
+  bank_charge:
+    name: Bank charges for failed payments
+    tags: [bank_charge]
+    bullets: []
+  withdrawal:
+    name: Withdrawals that have not arrived
+    tags: [withdrawal]
+    bullets: []
+# How the pulse names a tag.
+tag_names:
+  dp_charge: DP charge
+  brokerage: brokerage
+  statutory: taxes and statutory charges
+  fno: F&O brokerage
+  penalty: penalties
+  mtf: MTF charges
+  subscription: subscription charges
+  account: account charges
+  bank_charge: bank charges
+  kyc: KYC on hold
+  withdrawal: withdrawals

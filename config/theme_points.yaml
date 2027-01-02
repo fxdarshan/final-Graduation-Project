@@ -1,0 +1,79 @@
+# Wording for the pulse when the language model is off (LLM_MODE=off, or no key).
+#
+# Each theme lists points reviewers often make. `match` counts the week's reviews that make it;
+# the summary names the most common ones and the action answers the first. Nothing is written
+# about a point that fewer than 2 reviews make. Two points together must fit in Pulse's limit of
+# 15 words for a summary, so keep each to 6 words. No digits: the pulse prints every number itself.
+app_trading_reliability:
+  - point: orders that fail or slip
+    match: '\b(?:orders?|gtt|stop ?loss|execut\w*|slippage)\b'
+    action: Review failed and slipped orders
+    why: order problems lead this theme
+  - point: a slow, frozen or crashing app
+    match: '\b(?:slow|crash|hang|hung|freez|frozen|lag|stuck|load|glitch|bug|not work|not open)\w*'
+    action: Fix the slowest screens first
+    why: slowness and crashes lead this theme
+  - point: login and OTP problems
+    match: '\b(?:log ?in|otp|password|pin|sign ?in)\b'
+    action: Trace failed logins and OTPs
+    why: login problems lead this theme
+  - point: charts and trading tools
+    match: '\b(?:chart|indicator|watch ?list|scalper|tool|trading ?view)\w*'
+    action: Rank the requested chart tools
+    why: requests for tools lead this theme
+money_account:
+  - point: withdrawals that are slow or missing
+    match: '\bwithdr\w*'
+    action: Show the status of each withdrawal
+    why: withdrawals lead this theme
+  - point: deposits and refunds
+    match: '\b(?:deposit|refund|add(?:ed|ing)? (?:money|fund)|upi|payment|debited|credited)\w*'
+    action: Show where a payment is
+    why: payments in transit lead this theme
+  - point: KYC and account opening
+    match: '\b(?:kyc|pan|aadhaa?r|account open|open\w* account|verif|nominee|document)\w*'
+    action: Say why KYC is on hold
+    why: account opening leads this theme
+  - point: linking a bank
+    match: '\bbank\w*'
+    action: Explain bank linking errors
+    why: bank linking leads this theme
+customer_support:
+  - point: getting no reply
+    match: '\b(?:no (?:response|reply|support|help|solution|one)|not (?:respond|reply|help|resolv|support|reach)|never|wait)\w*'
+    action: Set a time limit for first replies
+    why: unanswered tickets lead this theme
+  - point: scripted or repeated answers
+    match: '\b(?:script|repeat|same|automat|bot|copy|generic|robot)\w*'
+    action: Replace the most repeated scripts
+    why: repeated answers lead this theme
+  - point: tickets closed without a fix
+    match: '\b(?:clos|ticket|unresolved|resolv|solv)\w*'
+    action: Ask before closing a ticket
+    why: unsolved tickets lead this theme
+charges_fees:
+  - point: high brokerage
+    match: '\bbro+c?k\w{0,4}ges?\b'
+    action: Show brokerage before each order
+    why: brokerage leads this theme
+  - point: charges that were not shown
+    match: '\b(?:hidden|not (?:show|display|clear|mention|explain)|unclear|confus|without)\w*'
+    action: List every charge before the order
+    why: unseen charges lead this theme
+  - point: charges in general
+    match: '\bcharg\w*|\bfees?\b'
+    action: Link each charge to its explanation
+    why: charges in general lead this theme
+ease_of_use:
+  - point: a simple, clean interface
+    match: '\b(?:simple|clean|easy|easily|smooth|interface|ui|user[- ]friendly|friendly)\b'
+    action: Keep new screens as simple
+    why: simplicity is what users praise
+  - point: help for beginners
+    match: '\b(?:beginner|new (?:user|investor)|learn|understand)\w*'
+    action: Test changes with first-time investors
+    why: beginners praise the app
+  - point: mutual funds and SIPs
+    match: '\b(?:mutual|sip|fund|invest)\w*'
+    action: Protect the SIP flow
+    why: investing flows are praised

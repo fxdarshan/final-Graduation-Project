@@ -40,7 +40,7 @@ def share_model(retriever: Retriever, model: Any) -> None:
 class ExactStore:
     """BoloSIP's vector store interface, searched exactly with numpy.
 
-    For 324 facts an exact search is instant, and it leaves out ChromaDB, whose memory use
+    For 334 facts an exact search is instant, and it leaves out ChromaDB, whose memory use
     pushed the app past the host's 1 GB. It applies BoloSIP's filter: with a scheme, only
     that scheme's facts and the official notes.
     """
