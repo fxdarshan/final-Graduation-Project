@@ -403,7 +403,14 @@ def _compose(db: sqlite3.Connection, run: Run, tools: Tools) -> None:
     ranking = _unpack(run.done["rank"]["ranking"])
     quotable = pulse.candidates(db, ranking)
     today = tools.know.today()
-    if pulse.model_is_off(tools.llm):
+    note, wording, rejected = None, "rules", None
+    if not pulse.model_is_off(tools.llm):
+        assert tools.llm is not None
+        try:
+            note, wording = pulse.model_note(tools.llm, ranking, quotable, today), MODEL
+        except pulse.ModelRejected as exc:
+            rejected = str(exc)  # names rules and lengths
+    if note is None:
         members = {
             s.theme_id: [r[0] for r in db.execute(
                 "SELECT ref_id FROM evidence WHERE owner_id = ? AND section = ? ORDER BY ref_id",
@@ -411,10 +418,6 @@ def _compose(db: sqlite3.Connection, run: Run, tools: Tools) -> None:
             for s in ranking.top
         }  # fmt: skip
         note = pulse.rules_note(db, ranking, quotable, members, tools.know.config, today)
-        wording = "rules"
-    else:
-        assert tools.llm is not None
-        note, wording = pulse.model_note(tools.llm, ranking, quotable, today), MODEL
     asked = tuple(
         pulse.Asked(
             q["key"],
@@ -449,7 +452,8 @@ def _compose(db: sqlite3.Connection, run: Run, tools: Tools) -> None:
         _finish(
             db, run,
             {"version": version, "title": page.title, "words": pulse.words(text),
-             "wording": wording, "shortened": [k for k in ("drop_summaries", "one_question",
+             "wording": wording, "model_rejected": rejected,
+             "shortened": [k for k in ("drop_summaries", "one_question",
                                                            "short_actions") if getattr(page, k)],
              "action_themes": [a.theme_id for a in note.actions]},
         )  # fmt: skip

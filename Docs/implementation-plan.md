@@ -52,7 +52,7 @@ flowchart LR
 | **2. Corpus** | Groww fee and KYC questions get cited facts | Tue 29 Dec | **Fee facts built. D4 done; waits for D5** ([review sheet](fact-review.md)). KYC facts (**v2**) built, wait for D5 |
 | **3. Response loop** | Questions become reviewed drafts, through the orchestrator, Agentic RAG and reviewer agents | Sat 2 Jan | **Built, in review.** Still open: key matching by similarity and its limits (needs the model), Compliance's LLM second opinion |
 | **4. Approval gate** | Nothing is written without approval | Mon 4 Jan | **Built, in review.** Waits for one real append to the scratch Doc, approved by Darshan |
-| **5. Weekly loop** | Reviews become a pulse and an explainer | Thu 7 Jan | **Built, in review.** Still open: a run with the live model (needs `GROQ_API_KEY`) |
+| **5. Weekly loop** | Reviews become a pulse and an explainer | Thu 7 Jan | **Built, in review.** Still open: sorting new reviews with the live model, and the original `PULSE_SALT` |
 | **6. Connection** | Each loop feeds the other | Fri 8 Jan | Not started |
 | **7. Interface** | The five views | Sat 9 Jan | Not started |
 | **8. Go live** | Hosted, scheduled, writing to the real Doc | Sun 10 Jan | Not started |
@@ -405,7 +405,7 @@ The NSE transaction charge is 0.00307% on the pricing page and 0.00297% in the h
 
 **Still open:**
 
-- **The live model.** There is no `GROQ_API_KEY` yet, so classifying and model wording are tested only with a stand-in. Without a key the pulse uses fixed wording from `config/theme_points.yaml`, and new reviews wait to be classified.
+- **The live model.** W50 ran twice with Groq on 2 Jan. The first try (16,514 tokens) failed: the model kept choosing a 31-word quote, and the limit is 25. The second (10,614 tokens, 206 words) passed every check. Rejected model text now falls back to the fixed wording, and the run says so. Sorting new reviews into themes has not been tried live; W50's reviews already had themes.
 - **Five explainer topics have too few official pages:** MTF, subscription and account charges have one; bank charges and withdrawals have none. The pulse names them without an explainer.
 - **The weekly schedule** is phase 8. A run is started by hand until then.
 

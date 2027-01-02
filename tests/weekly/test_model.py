@@ -165,11 +165,14 @@ def test_without_a_model_new_reviews_wait_and_nothing_is_guessed(tmp_path, know)
     ],
     ids=["a quote not in the review", "advice"],
 )
-def test_P5_7_text_that_fails_the_checks_never_waits_for_approval(tmp_path, know, compose):
+def test_P5_7_rejected_model_text_is_replaced_by_the_fixed_wording(tmp_path, know, compose):
     db, t, run_id, _ = begin(tmp_path, know, Groq(compose))
-    assert run.advance(db, run_id, t) in ("failed", "waiting")
-    assert db.execute("SELECT count(*) FROM pulses").fetchone()[0] == 0
-    assert db.execute("SELECT count(*) FROM actions").fetchone()[0] == 0
+    assert run.advance(db, run_id, t) == "complete"
+    made = state(db, run_id)["done"]["compose"]
+    assert made["wording"] == "rules" and made["model_rejected"]
+    body = db.execute("SELECT body FROM pulses").fetchone()[0]
+    assert "Reviewers mostly mention" in body
+    assert "one whole minute yesterday" not in body and "Buy more" not in body
 
 
 def test_a_model_error_that_stays_stops_after_five_tries(tmp_path, know):

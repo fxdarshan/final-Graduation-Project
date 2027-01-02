@@ -1194,7 +1194,7 @@ BoloSIP was deployed on Railway's **Trial** plan. Its own deployment plan said t
 | A23 | A destination is stored by name; its value comes from the environment and only its hash is kept in the action's hash | Store the Doc id and address in the payload | The recipient's address stays out of the database, and a changed Doc or recipient still voids the approval (phase 4) |
 | A24 | Fact search compares vectors exactly with numpy | ChromaDB | 334 facts need no index. On 668 queries the top five differed once, on what looks like a tie, and it saves memory on a 1 GB host (phase 4) |
 | A25 | Fee confusion is tagged by rules in `weekly/confusion.py` | The LLM | The same answer every time, no tokens, and 92% and 95% agreement on two label sets (phase 5) |
-| A26 | Without a model the pulse uses fixed wording per theme, chosen by counting its reviews | No pulse without a model | A missing key or a switched-off model never blocks a week whose reviews already have themes (phase 5) |
+| A26 | Without a model, or when its text keeps failing the checks, the pulse uses fixed wording per theme, chosen by counting its reviews | No pulse without a model | A missing key or a switched-off model never blocks a week whose reviews already have themes (phase 5) |
 | A27 | A spent budget waits. Any other model error waits at most five times, then the run fails | Retry until it works | An error that stays would use up the tokens the replies need (phase 5) |
 | A28 | The run's manifest holds ids and counts, never review or question text | Save each stage's text | Erasing a review must reach every copy of it (phase 5) |
 | A3 | Copy the modules into a new repo | Submodules, packages | Both projects need edits. The originals stay as submitted |

@@ -60,6 +60,10 @@ class PulseFailed(Exception):
     """The pulse can't be written honestly. Messages never include review text."""
 
 
+class ModelRejected(PulseFailed):
+    """The model answered, but its text kept failing the checks. Fixed wording is used instead."""
+
+
 class Wait(Exception):
     """Not a failure: the run continues later from the same stage."""
 
@@ -212,7 +216,7 @@ def model_note(gateway: Gateway, ranking: Ranking, cset: CandidateSet, today: da
     except LLMError as exc:
         raise Wait(f"model: {exc}") from None
     if made.note is None or made.status != "validated":
-        raise PulseFailed("; ".join(made.errors[:3]) or "the model's text failed its checks")
+        raise ModelRejected("; ".join(made.errors[:3]) or "the model's text failed its checks")
     return made.note
 
 

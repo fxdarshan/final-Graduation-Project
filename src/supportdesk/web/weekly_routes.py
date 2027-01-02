@@ -46,6 +46,8 @@ def _show_run(db: sqlite3.Connection, run_id: str) -> dict | None:
         "next_attempt_at": row["next_attempt_at"],
         "tokens": manifest.get("tokens", 0),
         "reviews_in": done.get("ingest"),
+        "wording": done.get("compose", {}).get("wording"),
+        "model_rejected": done.get("compose", {}).get("model_rejected"),
         "explainer": done.get("explainer"),
         "explainer_problems": done.get("check", {}).get("explainer_problems", []),
         "action_ids": done.get("actions", {}).get("action_ids", []),
